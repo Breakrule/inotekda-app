@@ -1,61 +1,138 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RUNOTEK
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+*"Tempat di mana pengetahuan lama dan inovasi baru saling bersatu."*
 
-## About Laravel
+RUNOTEK adalah aplikasi web internal yang dikembangkan untuk **BAPPERIDA Kabupaten Kotabaru**. Aplikasi ini berfungsi sebagai pusat data untuk menghimpun, mengelola, dan memonitor seluruh data inovasi yang diusulkan oleh berbagai Organisasi Perangkat Daerah (OPD).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+-----
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Aplikasi ini memiliki dua peran utama dengan hak akses yang berbeda:
 
-## Learning Laravel
+### Super Admin
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+  * Melihat dashboard utama yang berisi **grafik sebaran inovasi** dan **tabel statistik OPD**.
+  * Mengelola seluruh data inovasi, termasuk **Approve**, **Edit**, dan **Delete**.
+  * Melakukan **filter** data inovasi berdasarkan OPD dan Status.
+  * Melakukan **pencarian** inovasi atau inisiator dengan cepat menggunakan *Full-Text Search*.
+  * Mengelola akun pengguna (CRUD Pengguna).
+  * Beralih antara tema **Light & Dark Mode**.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### User Biasa
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+  * **Menginput data inovasi** baru untuk OPD-nya.
+  * Melihat daftar semua inovasi yang sudah masuk.
+  * Hanya bisa **mengedit** data inovasi yang ia input sendiri.
+  * Melihat **status persetujuan** dari inovasi yang diinput.
+  * Beralih antara tema **Light & Dark Mode**.
 
-## Laravel Sponsors
+-----
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Teknologi yang Digunakan
 
-### Premium Partners
+  * **Backend**: Laravel 11
+  * **Frontend**: Blade, Tailwind CSS, Alpine.js
+  * **Database**: MySQL (untuk mendukung Full-Text Search)
+  * **Peta**: Mapbox GL JS (untuk pencarian lokasi yang akurat)
+  * **Grafik**: Chart.js
+  * **Server Lokal**: Laragon
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+-----
 
-## Contributing
+## Panduan Instalasi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Berikut adalah langkah-langkah untuk menjalankan proyek ini di lingkungan lokal.
 
-## Code of Conduct
+1.  **Clone Repository**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+    ```bash
+    git clone https://github.com/username-anda/runotek-app.git
+    cd runotek-app
+    ```
 
-## Security Vulnerabilities
+2.  **Instal Dependensi PHP**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+    ```bash
+    composer install
+    ```
 
-## License
+3.  **Persiapan File `.env`**
+    Salin file contoh dan buat *application key*.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+    ```bash
+    cp .env.example .env
+    php artisan key:generate
+    ```
+
+4.  **Konfigurasi `.env`**
+    Buka file `.env` dan sesuaikan konfigurasi database serta tambahkan Mapbox Token Anda.
+
+    ```env
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=runotek
+    DB_USERNAME=root
+    DB_PASSWORD=
+
+    MAPBOX_TOKEN=pk.xxxxxxxxxxxxxxxxxxxx
+    ```
+
+5.  **Instal Dependensi JavaScript**
+
+    ```bash
+    npm install
+    ```
+
+6.  **Jalankan Build Aset**
+    Jalankan perintah ini dan biarkan tetap aktif di satu terminal.
+
+    ```bash
+    npm run dev
+    ```
+
+7.  **Jalankan Migrasi & Seeder**
+    Perintah ini akan membuat semua tabel di database `runotek` dan mengisi data awal (akun admin & user).
+
+    ```bash
+    php artisan migrate:fresh --seed
+    ```
+
+8.  **Buat Storage Link**
+    Penting agar file proposal yang di-upload bisa diakses.
+
+    ```bash
+    php artisan storage:link
+    ```
+
+9.  **Jalankan Aplikasi**
+    Buka terminal baru dan jalankan server pengembangan Laravel.
+
+    ```bash
+    php artisan serve
+    ```
+
+    Aplikasi Anda sekarang bisa diakses di **[http://127.0.0.1:8000](https://www.google.com/search?q=http://127.0.0.1:8000)**.
+
+-----
+
+## Akun Demo
+
+Anda bisa login menggunakan akun yang sudah dibuat oleh *seeder*:
+
+  * **Role**: Super Admin
+
+      * **Email**: `superadmin@sipisa.loc`
+      * **Password**: `password`
+
+  * **Role**: User Biasa
+
+      * **Email**: `user@sipisa.loc`
+      * **Password**: `password`
+
+-----
+
+## Copyright & Lisensi
+
+Copyright © 2025 - RUNOTEK by [REZKY MAULANA](https://www.linkedin.com/in/rezky-maulana/)
