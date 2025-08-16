@@ -123,13 +123,13 @@ Anda bisa login menggunakan akun yang sudah dibuat oleh *seeder*:
 
   * **Role**: Super Admin
 
-      * **Email**: `superadmin@sipisa.loc`
-      * **Password**: `password`
+      * **Email**: `admin@gmail.com`
+      * **Password**: `1`
 
   * **Role**: User Biasa
 
-      * **Email**: `user@sipisa.loc`
-      * **Password**: `password`
+      * **Email**: `user@gmail.com`
+      * **Password**: `2`
 
 -----
 
