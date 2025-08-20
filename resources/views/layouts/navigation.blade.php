@@ -1,15 +1,15 @@
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}" class="flex items-center">
-                        <img src="{{ asset('images/logo-lama.png') }}" alt="Logo RUNOTEK" class="block h-10 w-auto">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo Inotekda" class="block h-10 w-auto">
                         <div class="ml-3">
-                            <span
-                                class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">RUNOTEK</span>
-                            <p class="text-[10px] text-gray-500 dark:text-gray-400 leading-tight">Merunut Jejak,
-                                Mencipta Arah</p>
+                            <span class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">Inotekda
+                                Kotabaru</span>
+                            <p class="text-[10px] text-gray-500 dark:text-gray-400 leading-tight">Inovasi Bersatu,
+                                Membangun Bumi Sa-ijaan</p>
                         </div>
                     </a>
                 </div>

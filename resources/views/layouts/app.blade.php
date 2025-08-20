@@ -35,7 +35,7 @@
         </main>
         <footer class="w-full text-center p-4">
             <p class="text-sm text-gray-500 dark:text-gray-400">
-                Copyright © {{ date('Y') }} - RUNOTEK by -
+                Copyright © {{ date('Y') }} - INOTEKDA by -
                 <a href="https://bapperida.kotabarukab.go.id/" target="_blank"
                     class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">BAPPERIDA KABUPATEN KOTABARU</a> -
                 <a href="https://www.linkedin.com/in/rezky-maulana/" target="_blank"

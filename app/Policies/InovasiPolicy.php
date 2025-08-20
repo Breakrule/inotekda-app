@@ -11,7 +11,8 @@ class InovasiPolicy
     // Super Admin bisa melakukan segalanya
     public function before(User $user, string $ability): bool|null
     {
-        if ($user->isSuperAdmin()) {
+        // Izinkan semua aksi untuk super admin, KECUALI untuk 'approve'
+        if ($user->isSuperAdmin() && $ability !== 'approve') {
             return true;
         }
         return null;
@@ -30,8 +31,10 @@ class InovasiPolicy
     }
 
     // Hanya admin yang bisa menyetujui
+    // app/Policies/InovasiPolicy.php
     public function approve(User $user, Inovasi $inovasi): bool
     {
-         return false; // Di-handle oleh before() untuk admin
+        // User harus super admin DAN semua dokumen wajib harus terpenuhi
+        return $user->isSuperAdmin() && $inovasi->hasAllMandatoryDocuments();
     }
 }

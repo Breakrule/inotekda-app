@@ -31,4 +31,23 @@ class Inovasi extends Model
     {
         return $this->belongsTo(User::class);
     }
+    // app/Models/Inovasi.php
+    public function supportingDocuments()
+    {
+        return $this->hasMany(SupportingDocument::class);
+    }
+
+    public function hasAllMandatoryDocuments(): bool
+    {
+        // Ambil daftar dokumen wajib dari config
+        $mandatoryTypes = collect(config('inotekda.supporting_documents'))
+            ->where('mandatory', true)
+            ->keys();
+
+        // Ambil tipe dokumen yang sudah diunggah untuk inovasi ini
+        $uploadedTypes = $this->supportingDocuments->pluck('type');
+
+        // Cek apakah semua tipe wajib ada di dalam daftar yang sudah diunggah
+        return $mandatoryTypes->diff($uploadedTypes)->isEmpty();
+    }
 }

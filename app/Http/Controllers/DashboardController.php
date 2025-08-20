@@ -52,7 +52,7 @@ class DashboardController extends Controller
         }
 
         // Ambil data inovasi setelah difilter
-        $inovasis = $inovasiQuery->with('user')->latest()->get();
+        $inovasis = $inovasiQuery->with(['user', 'supportingDocuments'])->latest()->get();
 
         // (BARU) Ambil daftar unik OPD untuk dropdown filter
         $opdList = Inovasi::select('nama_opd')->distinct()->orderBy('nama_opd')->get();

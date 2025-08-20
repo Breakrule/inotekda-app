@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\InovasiController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SupportingDocumentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -18,6 +19,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Rute untuk Supporting Documents
+    Route::get('/inovasi/{inovasi}/data-dukung', [SupportingDocumentController::class, 'index'])->name('data-dukung.index');
+    Route::post('/inovasi/{inovasi}/data-dukung', [SupportingDocumentController::class, 'store'])->name('data-dukung.store');
+    Route::delete('/data-dukung/{document}', [SupportingDocumentController::class, 'destroy'])->name('data-dukung.destroy');
+
     // --- Rute Untuk Inovasi ---
     Route::get('/inovasi/create', [InovasiController::class, 'create'])->name('inovasi.create');
     Route::post('/inovasi', [InovasiController::class, 'store'])->name('inovasi.store');
@@ -30,4 +36,4 @@ Route::middleware('auth')->group(function () {
 });
 
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
