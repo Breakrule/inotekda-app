@@ -1,8 +1,8 @@
-# RUNOTEK
+# INOTEKDA
 
 *"Tempat di mana pengetahuan lama dan inovasi baru saling bersatu."*
 
-RUNOTEK adalah aplikasi web internal yang dikembangkan untuk **BAPPERIDA Kabupaten Kotabaru**. Aplikasi ini berfungsi sebagai pusat data untuk menghimpun, mengelola, dan memonitor seluruh data inovasi yang diusulkan oleh berbagai Organisasi Perangkat Daerah (OPD).
+INOTEKDA adalah aplikasi web internal yang dikembangkan untuk **BAPPERIDA Kabupaten Kotabaru**. Aplikasi ini berfungsi sebagai pusat data untuk menghimpun, mengelola, dan memonitor seluruh data inovasi yang diusulkan oleh berbagai Organisasi Perangkat Daerah (OPD).
 
 -----
 
@@ -47,8 +47,8 @@ Berikut adalah langkah-langkah untuk menjalankan proyek ini di lingkungan lokal.
 1.  **Clone Repository**
 
     ```bash
-    git clone https://github.com/username-anda/runotek-app.git
-    cd runotek-app
+    git clone https://github.com/username-anda/INOTEKDA-app.git
+    cd inotekda-app
     ```
 
 2.  **Instal Dependensi PHP**
@@ -72,7 +72,7 @@ Berikut adalah langkah-langkah untuk menjalankan proyek ini di lingkungan lokal.
     DB_CONNECTION=mysql
     DB_HOST=127.0.0.1
     DB_PORT=3306
-    DB_DATABASE=runotek
+    DB_DATABASE=INOTEKDA
     DB_USERNAME=root
     DB_PASSWORD=
 
@@ -93,7 +93,7 @@ Berikut adalah langkah-langkah untuk menjalankan proyek ini di lingkungan lokal.
     ```
 
 7.  **Jalankan Migrasi & Seeder**
-    Perintah ini akan membuat semua tabel di database `runotek` dan mengisi data awal (akun admin & user).
+    Perintah ini akan membuat semua tabel di database `INOTEKDA` dan mengisi data awal (akun admin & user).
 
     ```bash
     php artisan migrate:fresh --seed
@@ -135,4 +135,4 @@ Anda bisa login menggunakan akun yang sudah dibuat oleh *seeder*:
 
 ## Copyright & Lisensi
 
-Copyright © 2025 - RUNOTEK by [REZKY MAULANA](https://www.linkedin.com/in/rezky-maulana/)
+Copyright © 2025 - INOTEKDA by [REZKY MAULANA](https://www.linkedin.com/in/rezky-maulana/)
