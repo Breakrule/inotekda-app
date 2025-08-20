@@ -21,7 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role', // Tambahkan atribut role
+        'role',
+        'nama_opd', // Tambahkan atribut role
     ];
 
     /**

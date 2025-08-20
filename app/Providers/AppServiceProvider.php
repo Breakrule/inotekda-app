@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use App\Models\Inovasi;
+use App\Models\User;
 use App\Policies\InovasiPolicy;
+use App\Policies\UserPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,6 +18,7 @@ class AppServiceProvider extends ServiceProvider
     protected $policies = [
         // Daftarkan policy Anda di sini
         Inovasi::class => InovasiPolicy::class,
+        User::class => UserPolicy::class,
     ];
     public function register(): void
     {

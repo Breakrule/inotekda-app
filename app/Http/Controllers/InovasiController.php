@@ -91,7 +91,6 @@ class InovasiController extends Controller
         // 1. Validasi Input
 
         $validatedData = $request->validate([
-            'nama_opd' => 'required|string|max:255',
             'nama_inovasi' => 'required|string|max:255',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
             'inisiator' => 'required|string|max:255',
@@ -101,10 +100,13 @@ class InovasiController extends Controller
             'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120',
         ]);
 
+        // Ambil nama OPD dari user yang login
+        $validatedData['nama_opd'] = auth()->user()->nama_opd;
+
         // 2. Proses Upload File
         $path = $request->file('proposal')->store('proposals', 'public');
         $validatedData['proposal_path'] = $path;
-        $validatedData['user_id'] = Auth::id();
+        $validatedData['user_id'] = auth()->id();
         unset($validatedData['proposal']);
 
         // 3. Simpan Data ke Database

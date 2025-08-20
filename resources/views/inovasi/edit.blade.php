@@ -38,17 +38,22 @@
                         <div class="mb-4">
                             <label for="nama_opd"
                                 class="block font-medium text-sm text-gray-700 dark:text-gray-300">Nama OPD</label>
-                            <select id="nama_opd" name="nama_opd"
-                                class="block mt-1 w-full rounded-md shadow-sm border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
-                                required>
-                                <option value="" disabled>-- Pilih OPD --</option>
-                                @foreach ($opds as $opd)
-                                    <option value="{{ $opd }}"
-                                        {{ old('nama_opd', $inovasi->nama_opd) == $opd ? 'selected' : '' }}>
-                                        {{ $opd }}
-                                    </option>
-                                @endforeach
-                            </select>
+
+                            @if (auth()->user()->isSuperAdmin())
+                                <select id="nama_opd" name="nama_opd"
+                                    class="block mt-1 w-full rounded-md shadow-sm border-gray-300 dark:bg-gray-700 ..."
+                                    required>
+                                    <option value="" disabled selected>-- Pilih OPD --</option>
+                                    @foreach (config('inotekda.opds') as $opd)
+                                        <option value="{{ $opd }}"
+                                            {{ old('nama_opd') == $opd ? 'selected' : '' }}>{{ $opd }}</option>
+                                    @endforeach
+                                </select>
+                            @else
+                                <input type="text" id="nama_opd" value="{{ auth()->user()->nama_opd }}"
+                                    class="block mt-1 w-full rounded-md bg-gray-100 dark:bg-gray-900 border-gray-300"
+                                    readonly>
+                            @endif
                         </div>
 
                         <div class="mb-4">
