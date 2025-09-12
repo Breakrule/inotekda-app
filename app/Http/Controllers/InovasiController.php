@@ -101,12 +101,12 @@ class InovasiController extends Controller
         ]);
 
         // Ambil nama OPD dari user yang login
-        $validatedData['nama_opd'] = auth()->user()->nama_opd;
+        $validatedData['nama_opd'] = Auth::user()->nama_opd;
 
         // 2. Proses Upload File
         $path = $request->file('proposal')->store('proposals', 'public');
         $validatedData['proposal_path'] = $path;
-        $validatedData['user_id'] = auth()->id();
+        $validatedData['user_id'] = optional(Auth::user())->id;
         unset($validatedData['proposal']);
 
         // 3. Simpan Data ke Database
