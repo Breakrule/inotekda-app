@@ -11,7 +11,7 @@ class RevisionNoteController extends Controller
         $request->validate(['content' => 'required|string']);
         $inovasi->revisionNotes()->create([
             'user_id' => auth()->id(),
-            'content' => $request->content,
+            'content' => $request->input('content'),
         ]);
         return back()->with('success', 'Catatan berhasil ditambahkan.');
     }

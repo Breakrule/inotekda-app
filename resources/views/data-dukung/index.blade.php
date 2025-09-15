@@ -71,7 +71,11 @@
                 <!-- Daftar Catatan yang Sudah Ada -->
                 <div class="space-y-4">
                     @forelse ($inovasi->revisionNotes as $note)
-                        <div class="p-3 border-l-4 @if($note->user->isSuperAdmin()) border-indigo-500 bg-gray-50 dark:bg-gray-900 @else border-gray-300 @endif rounded-r-lg">
+                        <div @class([
+                            'p-3 border-l-4 rounded-r-lg',
+                            'border-indigo-500 bg-gray-50 dark:bg-gray-900' => $note->user->isSuperAdmin(),
+                            'border-gray-300' => !$note->user->isSuperAdmin(),
+                        ])>
                             <p class="text-sm text-gray-800 dark:text-gray-200">{{ $note->content }}</p>
                             <div class="text-xs text-gray-500 dark:text-gray-400 mt-2 flex justify-between items-center">
                                 <span>Oleh: <strong>{{ $note->user->name }}</strong> - {{ $note->created_at->diffForHumans() }}</span>
