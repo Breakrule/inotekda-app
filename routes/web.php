@@ -6,6 +6,8 @@ use App\Http\Controllers\InovasiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SupportingDocumentController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\RevisionNoteController; // Tambahkan di atas
 
 Route::get('/', function () {
     return view('welcome');
@@ -36,6 +38,15 @@ Route::middleware('auth')->group(function () {
     Route::patch('/inovasi/{inovasi}', [InovasiController::class, 'update'])->name('inovasi.update');
     Route::delete('/inovasi/{inovasi}', [InovasiController::class, 'destroy'])->name('inovasi.destroy');
     Route::patch('/inovasi/{inovasi}/approve', [InovasiController::class, 'approve'])->name('inovasi.approve');
+
+    // Rute untuk Laporan
+    Route::get('/laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');
+    Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
+
+    // ...
+    Route::post('/inovasi/{inovasi}/notes', [RevisionNoteController::class, 'store'])->name('notes.store');
+    Route::delete('/notes/{note}', [RevisionNoteController::class, 'destroy'])->name('notes.destroy');
+
 });
 
 

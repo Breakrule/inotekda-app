@@ -50,4 +50,8 @@ class Inovasi extends Model
         // Cek apakah semua tipe wajib ada di dalam daftar yang sudah diunggah
         return $mandatoryTypes->diff($uploadedTypes)->isEmpty();
     }
+    public function revisionNotes()
+{
+    return $this->hasMany(RevisionNote::class)->latest(); // Tampilkan yang terbaru dulu
+}
 }

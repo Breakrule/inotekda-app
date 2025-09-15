@@ -36,7 +36,7 @@ return [
     ],
 
     'mapbox' => [
-        'token' => env('pk.eyJ1IjoicmV6a3ltIiwiYSI6ImNtY3liNWM5cDAzYnUyam9xbzN4YnJrbWgifQ.lckIshDPYtUPJs0iQalTWg'),
+        'token' => env('MAPBOX_TOKEN'),
     ],
 
 ];

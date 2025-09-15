@@ -24,6 +24,8 @@ class SupportingDocumentController extends Controller
 
         // Kirim daftar semua tipe dokumen dan dokumen yang sudah ada ke view
         $documentTypes = config('inotekda.supporting_documents');
+        $inovasi->load('revisionNotes.user'); // Muat catatan & user pembuatnya
+
         $uploadedDocuments = $inovasi->supportingDocuments->keyBy('type');
 
         return view('data-dukung.index', compact('inovasi', 'documentTypes', 'uploadedDocuments'));

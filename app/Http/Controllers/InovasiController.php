@@ -8,6 +8,8 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage; // <-- Tambahkan ini di atas
+use App\Notifications\InovasiApprovedNotification; // Tambahkan di atas
+
 
 class InovasiController extends Controller
 {
@@ -88,8 +90,8 @@ class InovasiController extends Controller
      */
     public function store(Request $request)
     {
-        // 1. Validasi Input
-
+        $user = auth()->user();
+        // Validasi input
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
@@ -98,10 +100,16 @@ class InovasiController extends Controller
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
             'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120',
+            // (DIUBAH) Validasi nama_opd hanya jika user adalah admin
+            'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
         ]);
 
-        // Ambil nama OPD dari user yang login
-        $validatedData['nama_opd'] = Auth::user()->nama_opd;
+        // (DIUBAH) Logika baru untuk menentukan nama_opd
+        if ($user->isSuperAdmin()) {
+            $validatedData['nama_opd'] = $request->input('nama_opd');
+        } else {
+            $validatedData['nama_opd'] = $user->nama_opd;
+        }
 
         // 2. Proses Upload File
         $path = $request->file('proposal')->store('proposals', 'public');
@@ -158,6 +166,8 @@ class InovasiController extends Controller
     {
         $this->authorize('approve', $inovasi); // Cek hak akses
         $inovasi->update(['approved_at' => now()]);
+        $inovasi->user->notify(new InovasiApprovedNotification($inovasi));
+
         return back()->with('success', 'Inovasi berhasil disetujui.');
     }
 
@@ -165,24 +175,33 @@ class InovasiController extends Controller
     {
         // 1. Otorisasi: Pastikan user berhak mengupdate
         $this->authorize('update', $inovasi);
-
+        $user = auth()->user();
         // 2. Validasi (buat proposal nullable)
         $validatedData = $request->validate([
-            'nama_opd' => 'required|string|max:255',
             'nama_inovasi' => 'required|string|max:255',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
             'inisiator' => 'required|string|max:255',
             'latitude' => 'required',
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
-            'proposal' => 'nullable|file|mimes:pdf,doc,docx|max:5120', // Proposal boleh kosong
+            'proposal' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+            'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
         ]);
 
         // 3. Cek jika ada file proposal baru
+        // if ($request->hasFile('proposal')) {
+        //     Storage::disk('public')->delete($inovasi->proposal_path);
+        //     $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
+        // }
+        if ($user->isSuperAdmin()) {
+            $validatedData['nama_opd'] = $request->input('nama_opd');
+        }
+
         if ($request->hasFile('proposal')) {
             Storage::disk('public')->delete($inovasi->proposal_path);
             $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
         }
+        
         unset($validatedData['proposal']);
         $inovasi->update($validatedData);
 

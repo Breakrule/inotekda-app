@@ -25,6 +25,11 @@
                     <x-nav-link href="#" :active="false">
                         {{ __('Template Dokumen') }}
                     </x-nav-link>
+                    @can('viewAny', App\Models\User::class)
+                        <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
+                            {{ __('Manage Accounts') }}
+                        </x-nav-link>
+                    @endcan
                 </div>
             </div>
 

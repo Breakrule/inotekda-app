@@ -6,7 +6,9 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.4",
+        "barryvdh/laravel-dompdf": "^3.0",
+        "maatwebsite/excel": "4.x-dev",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "rahulhaque/laravel-filepond": "12.0",
