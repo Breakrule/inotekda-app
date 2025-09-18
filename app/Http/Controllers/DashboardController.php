@@ -3,18 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inovasi;
-use Illuminate\Http\Request; // <-- PASTIKAN INI ADA
+use App\Models\Opd; // (BARU) Tambahkan model Opd
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str; // <-- Tambahkan ini untuk Full-text search nanti
 
 class DashboardController extends Controller
 {
-    /**
-     * Menampilkan dashboard dengan chart dan tabel inovasi.
-     */
     public function index(Request $request)
     {
-        // 1. Data untuk Chart OPD dan Statistik
+        // Data untuk Chart OPD dan Statistik (tidak ada perubahan)
         $opdStats = Inovasi::query()
             ->select('nama_opd', DB::raw('COUNT(*) as total_inovasi'), DB::raw('COUNT(CASE WHEN approved_at IS NOT NULL THEN 1 END) as total_approved'))
             ->groupBy('nama_opd')->orderBy('total_inovasi', 'desc')->get();
@@ -22,7 +19,7 @@ class DashboardController extends Controller
         $chartLabels = $opdStats->pluck('nama_opd');
         $chartData = $opdStats->pluck('total_inovasi');
 
-        // 2. Query untuk Tabel Inovasi dengan Filter
+        // Query untuk Tabel Inovasi dengan Filter (tidak ada perubahan)
         $inovasiQuery = Inovasi::query();
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -40,16 +37,16 @@ class DashboardController extends Controller
         }
         $inovasis = $inovasiQuery->with(['user', 'supportingDocuments'])->latest()->get();
 
-        // 3. Data untuk dropdown filter
-        $opdList = Inovasi::select('nama_opd')->distinct()->orderBy('nama_opd')->get();
+        // (DIUBAH) Ambil daftar OPD dari database, bukan dari tabel inovasi
+        $opdList = Opd::orderBy('name')->get();
 
-        // 4. Kirim semua data yang diperlukan ke view
+        // Kirim semua data ke view
         return view('dashboard', compact(
+            'inovasis',
             'opdStats',
             'chartLabels',
             'chartData',
-            'inovasis',
-            'opdList'
+            'opdList' // <-- Pastikan 'opdList' ada di sini
         ));
     }
 }

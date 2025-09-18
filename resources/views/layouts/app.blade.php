@@ -17,12 +17,12 @@
 </head>
 
 <body class="font-sans antialiased">
-    <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div class="min-h-screen bg-background text-text-primary">
         @include('layouts.navigation')
 
         <!-- Page Heading -->
         @if (isset($header))
-            <header class="bg-white dark:bg-gray-800 shadow">
+            <header class="bg-surface shadow">
                 <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
                     {{ $header }}
                 </div>
@@ -34,12 +34,12 @@
             {{ $slot }}
         </main>
         <footer class="w-full text-center p-4">
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-text-secondary">
                 Copyright © {{ date('Y') }} - INOTEKDA by -
                 <a href="https://bapperida.kotabarukab.go.id/" target="_blank"
-                    class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">BAPPERIDA KABUPATEN KOTABARU</a> -
+                    class="font-medium text-primary hover:underline">BAPPERIDA KABUPATEN KOTABARU</a> -
                 <a href="https://www.linkedin.com/in/rezky-maulana/" target="_blank"
-                    class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">REZKY MAULANA</a>
+                    class="font-medium text-primary hover:underline">REZKY MAULANA</a>
             </p>
         </footer>
     </div>

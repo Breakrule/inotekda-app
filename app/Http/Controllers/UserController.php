@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Opd; // (BARU) Tambahkan model Opd
 use Illuminate\Validation\Rules;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
@@ -51,7 +52,8 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $this->authorize('update', $user);
-        $opds = config('inotekda.opds');
+        // (DIUBAH) Ambil daftar OPD dari database
+        $opds = Opd::orderBy('name')->get();
         return view('users.edit', compact('user', 'opds'));
     }
 

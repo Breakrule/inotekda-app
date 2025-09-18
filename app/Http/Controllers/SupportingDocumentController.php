@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Inovasi;
 use App\Models\SupportingDocument;
 use Illuminate\Http\Request;
+use App\Models\DocumentType; // (BARU) Tambahkan model DocumentType
 use Illuminate\Support\Facades\Storage;
 
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -21,11 +22,10 @@ class SupportingDocumentController extends Controller
     public function index(Inovasi $inovasi)
     {
         $this->authorize('update', $inovasi);
-
-        // Kirim daftar semua tipe dokumen dan dokumen yang sudah ada ke view
-        $documentTypes = config('inotekda.supporting_documents');
-        $inovasi->load('revisionNotes.user'); // Muat catatan & user pembuatnya
-
+        $inovasi->load('revisionNotes.user');
+        
+        // (DIUBAH) Ambil daftar tipe dokumen dari database
+        $documentTypes = DocumentType::all();
         $uploadedDocuments = $inovasi->supportingDocuments->keyBy('type');
 
         return view('data-dukung.index', compact('inovasi', 'documentTypes', 'uploadedDocuments'));

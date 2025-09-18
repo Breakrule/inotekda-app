@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity; // <-- 1. Tambahkan use statement
+use Spatie\Activitylog\LogOptions;
 
 class Inovasi extends Model
 {
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     /**
      * The attributes that are mass assignable.
@@ -37,21 +39,29 @@ class Inovasi extends Model
         return $this->hasMany(SupportingDocument::class);
     }
 
+    // app/Models/Inovasi.php
     public function hasAllMandatoryDocuments(): bool
     {
-        // Ambil daftar dokumen wajib dari config
-        $mandatoryTypes = collect(config('inotekda.supporting_documents'))
-            ->where('mandatory', true)
-            ->keys();
+        // Ambil slug dokumen wajib dari database
+        $mandatorySlugs = \App\Models\DocumentType::where('is_mandatory', true)->pluck('slug');
 
-        // Ambil tipe dokumen yang sudah diunggah untuk inovasi ini
-        $uploadedTypes = $this->supportingDocuments->pluck('type');
+        if ($mandatorySlugs->isEmpty()) {
+            return true; // Jika tidak ada yang wajib, dianggap terpenuhi
+        }
 
-        // Cek apakah semua tipe wajib ada di dalam daftar yang sudah diunggah
-        return $mandatoryTypes->diff($uploadedTypes)->isEmpty();
+        $uploadedSlugs = $this->supportingDocuments->pluck('type');
+        return $mandatorySlugs->diff($uploadedSlugs)->isEmpty();
     }
     public function revisionNotes()
-{
-    return $this->hasMany(RevisionNote::class)->latest(); // Tampilkan yang terbaru dulu
-}
+    {
+        return $this->hasMany(RevisionNote::class)->latest(); // Tampilkan yang terbaru dulu
+    }
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['nama_inovasi', 'tahapan', 'inisiator', 'nama_opd', 'approved_at']) // Catat hanya atribut ini
+            ->logOnlyDirty() // Hanya catat jika ada perubahan
+            ->setDescriptionForEvent(fn(string $eventName) => "Inovasi '{$this->nama_inovasi}' telah di-{$eventName}") // Deskripsi kustom
+            ->useLogName('Inovasi'); // Nama log
+    }
 }

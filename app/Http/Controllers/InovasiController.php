@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Opd; // (BARU) Tambahkan model Opd
 use Illuminate\Support\Facades\Storage; // <-- Tambahkan ini di atas
 use App\Notifications\InovasiApprovedNotification; // Tambahkan di atas
 
@@ -90,8 +91,7 @@ class InovasiController extends Controller
      */
     public function store(Request $request)
     {
-        $user = auth()->user();
-        // Validasi input
+        $user = Auth::user();
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
@@ -100,52 +100,30 @@ class InovasiController extends Controller
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
             'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120',
-            // (DIUBAH) Validasi nama_opd hanya jika user adalah admin
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
         ]);
-
-        // (DIUBAH) Logika baru untuk menentukan nama_opd
+        
         if ($user->isSuperAdmin()) {
             $validatedData['nama_opd'] = $request->input('nama_opd');
         } else {
             $validatedData['nama_opd'] = $user->nama_opd;
         }
-
-        // 2. Proses Upload File
+        
         $path = $request->file('proposal')->store('proposals', 'public');
         $validatedData['proposal_path'] = $path;
-        $validatedData['user_id'] = optional(Auth::user())->id;
+        $validatedData['user_id'] = $user->id;
         unset($validatedData['proposal']);
 
-        // 3. Simpan Data ke Database
-        Inovasi::create([
-            'nama_opd' => $validatedData['nama_opd'],
-            'nama_inovasi' => $validatedData['nama_inovasi'],
-            'tahapan' => $validatedData['tahapan'],
-            'inisiator' => $validatedData['inisiator'],
-            'latitude' => $validatedData['latitude'],
-            'longitude' => $validatedData['longitude'],
-            'jenis' => $validatedData['jenis'],
-            'proposal_path' => $path,
-            'user_id' => optional(Auth::user())->id, // Simpan ID user yang login
-        ]);
-        // 4. Redirect ke Dashboard dengan pesan sukses
+        Inovasi::create($validatedData);
         return redirect()->route('dashboard')->with('success', 'Data inovasi berhasil disimpan!');
     }
 
     // Method baru untuk menampilkan halaman edit
     public function edit(Inovasi $inovasi)
     {
-        // 1. Cek hak akses
         $this->authorize('update', $inovasi);
-
-        // 2. Siapkan data OPD (sama seperti di method create)
-        $opds = [
-            'Badan Perencanaan Pembangunan, Riset dan Inovasi Daerah',
-            // ... (seluruh daftar opd Anda) ...
-        ];
-
-        // 3. Kirim semua data yang diperlukan ke view
+        // (DIUBAH) Ambil daftar OPD dari database
+        $opds = Opd::orderBy('name')->get();
         return view('inovasi.edit', [
             'inovasi' => $inovasi,
             'opds' => $opds,
@@ -164,7 +142,7 @@ class InovasiController extends Controller
     // Method baru untuk menyetujui
     public function approve(Inovasi $inovasi)
     {
-        $this->authorize('approve', $inovasi); // Cek hak akses
+        $this->authorize('approve', arguments: $inovasi); // Cek hak akses
         $inovasi->update(['approved_at' => now()]);
         $inovasi->user->notify(new InovasiApprovedNotification($inovasi));
 
@@ -175,7 +153,7 @@ class InovasiController extends Controller
     {
         // 1. Otorisasi: Pastikan user berhak mengupdate
         $this->authorize('update', $inovasi);
-        $user = auth()->user();
+        $user = Auth::user();
         // 2. Validasi (buat proposal nullable)
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',

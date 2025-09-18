@@ -4,9 +4,13 @@ namespace App\Providers;
 
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use App\Models\Inovasi;
+use App\Models\DocumentType;
 use App\Models\User;
+use App\Models\Opd;
 use App\Policies\InovasiPolicy;
+use App\Policies\DocumentTypePolicy;
 use App\Policies\UserPolicy;
+use App\Policies\OpdPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
         // Daftarkan policy Anda di sini
         Inovasi::class => InovasiPolicy::class,
         User::class => UserPolicy::class,
+        Opd::class => OpdPolicy::class,
+        DocumentType::class => DocumentTypePolicy::class, // <-- TAMBAHKAN INI
+        
     ];
     public function register(): void
     {

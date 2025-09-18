@@ -8,6 +8,12 @@ use App\Http\Controllers\SupportingDocumentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\RevisionNoteController; // Tambahkan di atas
+use App\Http\Controllers\Admin\OpdController; // Tambahkan di atas
+use App\Http\Controllers\Admin\DocumentTypeController; // Tambahkan di atas
+use App\Http\Controllers\Admin\ActivityLogController; // Tambahkan di atas
+
+
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -21,6 +27,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::prefix('admin')->middleware('can:viewAny,App\Models\User')->name('admin.')->group(function () {
+        Route::resource('opds', OpdController::class);
+        Route::resource('document-types', DocumentTypeController::class)->only(['index', 'edit', 'update']);
+        Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+        //nanti disini hehe
+    });
 
     Route::resource('users', UserController::class)->except(['show']);
 

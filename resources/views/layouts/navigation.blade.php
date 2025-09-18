@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+<nav x-data="{ open: false }" class="bg-surface border-b border-secondary">
     <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
@@ -6,9 +6,9 @@
                     <a href="{{ route('dashboard') }}" class="flex items-center">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo Inotekda" class="block h-10 w-auto">
                         <div class="ml-3">
-                            <span class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">Inotekda
+                            <span class="font-semibold text-xl text-text-primary leading-tight">Inotekda
                                 Kotabaru</span>
-                            <p class="text-[10px] text-gray-500 dark:text-gray-400 leading-tight">Inovasi Bersatu,
+                            <p class="text-[10px] text-text-secondary leading-tight">Inovasi Bersatu,
                                 Membangun Bumi Sa-ijaan</p>
                         </div>
                     </a>
@@ -25,11 +25,6 @@
                     <x-nav-link href="#" :active="false">
                         {{ __('Template Dokumen') }}
                     </x-nav-link>
-                    @can('viewAny', App\Models\User::class)
-                        <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
-                            {{ __('Manage Accounts') }}
-                        </x-nav-link>
-                    @endcan
                 </div>
             </div>
 
@@ -38,7 +33,7 @@
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button
-                            class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+                            class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-text-secondary bg-surface hover:text-text-primary focus:outline-none transition ease-in-out duration-150">
                             <div>{{ Auth::user()->name }}</div>
 
                             <div class="ms-1">
@@ -56,6 +51,25 @@
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Profile') }}
                         </x-dropdown-link>
+                        <!-- (BARU) TAMBAHKAN MENU ADMIN DI SINI -->
+                        @can('viewAny', App\Models\User::class)
+                            <!-- Garis Pemisah -->
+                            <div class="border-t border-slate-200 dark:border-slate-600"></div>
+
+                            <x-dropdown-link :href="route('users.index')">
+                                {{ __('Manage Accounts') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.opds.index')">
+                                {{ __('Master OPD') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.document-types.index')">
+                                {{ __('Master Dokumen') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.index')">
+                                {{ __('Activity Logs') }}
+                            </x-dropdown-link>
+                        @endcan
+                        <!-- --------------------------------------- -->
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -72,7 +86,7 @@
 
             <div class="-me-2 flex items-center sm:hidden">
                 <button @click="open = ! open"
-                    class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
+                    class="inline-flex items-center justify-center p-2 rounded-md text-text-secondary hover:text-text-primary hover:bg-background focus:outline-none focus:bg-background focus:text-text-primary transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex"
                             stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -95,10 +109,10 @@
             </x-responsive-nav-link>
         </div>
 
-        <div class="pt-4 pb-1 border-t border-gray-200">
+        <div class="pt-4 pb-1 border-t border-secondary">
             <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+                <div class="font-medium text-base text-text-primary">{{ Auth::user()->name }}</div>
+                <div class="font-medium text-sm text-text-secondary">{{ Auth::user()->email }}</div>
             </div>
 
             <div class="mt-3 space-y-1">
