@@ -13,7 +13,8 @@
         "maatwebsite/excel": "4.x-dev",
         "rahulhaque/laravel-filepond": "12.0",
         "sopamo/laravel-filepond": "^1.5",
-        "spatie/laravel-activitylog": "^4.10"
+        "spatie/laravel-activitylog": "^4.10",
+        "spatie/laravel-sluggable": "^3.7"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

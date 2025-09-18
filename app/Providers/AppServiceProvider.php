@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Blade; // <-- 1. Tambahkan ini
 use App\Models\Inovasi;
 use App\Models\DocumentType;
 use App\Models\User;
@@ -37,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Blade::component('layouts.public', 'public-layout');
     }
 
 }

@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity; // <-- 1. Tambahkan use statement
 use Spatie\Activitylog\LogOptions;
+use Spatie\Sluggable\HasSlug; // <-- Tambahkan ini
+use Spatie\Sluggable\SlugOptions; //
 
 class Inovasi extends Model
 {
-    use HasFactory, LogsActivity;
+    use HasFactory, LogsActivity, HasSlug;
 
     /**
      * The attributes that are mass assignable.
@@ -63,5 +65,11 @@ class Inovasi extends Model
             ->logOnlyDirty() // Hanya catat jika ada perubahan
             ->setDescriptionForEvent(fn(string $eventName) => "Inovasi '{$this->nama_inovasi}' telah di-{$eventName}") // Deskripsi kustom
             ->useLogName('Inovasi'); // Nama log
+    }
+    public function getSlugOptions(): SlugOptions
+    {
+        return SlugOptions::create()
+            ->generateSlugsFrom('nama_inovasi') // Buat slug dari nama inovasi
+            ->saveSlugsTo('slug'); // Simpan di kolom 'slug'
     }
 }

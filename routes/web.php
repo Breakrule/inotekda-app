@@ -11,14 +11,15 @@ use App\Http\Controllers\RevisionNoteController; // Tambahkan di atas
 use App\Http\Controllers\Admin\OpdController; // Tambahkan di atas
 use App\Http\Controllers\Admin\DocumentTypeController; // Tambahkan di atas
 use App\Http\Controllers\Admin\ActivityLogController; // Tambahkan di atas
+use App\Http\Controllers\PortalController; // Tambahkan di atas
 
 
-
-
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/tes-layout', function () {
+    return view('layouts.public');
 });
 
+Route::get('/', [PortalController::class, 'index'])->name('portal.index');
+Route::get('/inovasi/{inovasi:slug}', [PortalController::class, 'show'])->name('portal.show');
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])->name('dashboard');
 
