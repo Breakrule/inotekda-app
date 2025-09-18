@@ -5,20 +5,11 @@
         </h2>
     </x-slot>
 
-    {{-- BARU: CSS & JS untuk Mapbox GL JS dan Geocoder --}}
-    <script src='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js'></script>
-    <link href='https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css' rel='stylesheet' />
-    <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.min.js"></script>
-    <link rel="stylesheet"
-        href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.css"
-        type="text/css">
-
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
+            <div class="bg-white dark:bg-slate-800 shadow-sm sm:rounded-lg">
+                <div class="p-6 md:p-8 text-gray-900 dark:text-gray-100">
 
-                    {{-- Menampilkan error validasi --}}
                     @if ($errors->any())
                         <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative"
                             role="alert">
@@ -34,129 +25,116 @@
                     <form method="POST" action="{{ route('inovasi.store') }}" enctype="multipart/form-data">
                         @csrf
 
+                        <!-- Nama OPD -->
                         <div class="mb-4">
-                            <label for="nama_opd"
-                                class="block font-medium text-sm text-gray-700 dark:text-gray-300">Nama OPD</label>
-
+                            <x-input-label for="nama_opd" value="Nama OPD" />
                             @if (auth()->user()->isSuperAdmin())
                                 <select id="nama_opd" name="nama_opd"
-                                    class="block mt-1 w-full rounded-md shadow-sm border-gray-300 dark:bg-gray-700 ..."
+                                    class="mt-1 block w-full rounded-md shadow-sm border-gray-300 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-500 focus:ring-indigo-500"
                                     required>
                                     <option value="" disabled selected>-- Pilih OPD --</option>
-                                    @foreach (config('inotekda.opds') as $opd)
-                                        <option value="{{ $opd }}"
-                                            {{ old('nama_opd') == $opd ? 'selected' : '' }}>{{ $opd }}</option>
+                                    @foreach ($opds as $opd)
+                                        <option value="{{ $opd->name }}"
+                                            {{ old('nama_opd') == $opd->name ? 'selected' : '' }}>{{ $opd->name }}
+                                        </option>
                                     @endforeach
                                 </select>
                             @else
                                 <input type="text" id="nama_opd" value="{{ auth()->user()->nama_opd }}"
-                                    class="block mt-1 w-full rounded-md bg-gray-100 dark:bg-gray-900 border-gray-300"
+                                    class="mt-1 block w-full rounded-md bg-gray-100 dark:bg-slate-900 border-gray-300 dark:border-slate-700"
                                     readonly>
                             @endif
+                            <x-input-error :messages="$errors->get('nama_opd')" class="mt-2" />
                         </div>
 
+                        <!-- Nama Inovasi -->
                         <div class="mb-4">
-                            <label for="nama_inovasi" class="block font-medium text-sm text-gray-700">Nama
-                                Inovasi</label>
-                            <input id="nama_inovasi" name="nama_inovasi" type="text"
-                                class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                                required value="{{ old('nama_inovasi') }}">
+                            <x-input-label for="nama_inovasi" value="Nama Inovasi" />
+                            <x-text-input id="nama_inovasi" name="nama_inovasi" type="text" class="mt-1 block w-full"
+                                :value="old('nama_inovasi')" required />
+                            <x-input-error :messages="$errors->get('nama_inovasi')" class="mt-2" />
                         </div>
 
+                        <!-- Tahapan Inovasi -->
                         <div class="mb-4">
-                            <label class="block font-medium text-sm text-gray-700">Tahapan Inovasi</label>
+                            <x-input-label value="Tahapan Inovasi" />
                             <div class="mt-2 flex space-x-4">
-                                <label for="tahapan_inisiatif" class="inline-flex items-center">
-                                    <input id="tahapan_inisiatif" type="radio"
+                                <label class="inline-flex items-center"><input type="radio"
                                         class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
                                         name="tahapan" value="Inisiatif"
-                                        {{ old('tahapan', 'Inisiatif') == 'Inisiatif' ? 'checked' : '' }}>
-                                    <span class="ms-2 text-sm text-gray-600">Inisiatif</span>
-                                </label>
-                                <label for="tahapan_uji_coba" class="inline-flex items-center">
-                                    <input id="tahapan_uji_coba" type="radio"
+                                        {{ old('tahapan', 'Inisiatif') == 'Inisiatif' ? 'checked' : '' }}><span
+                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Inisiatif</span></label>
+                                <label class="inline-flex items-center"><input type="radio"
                                         class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
                                         name="tahapan" value="Uji Coba"
-                                        {{ old('tahapan') == 'Uji Coba' ? 'checked' : '' }}>
-                                    <span class="ms-2 text-sm text-gray-600">Uji Coba</span>
-                                </label>
-                                <label for="tahapan_penerapan" class="inline-flex items-center">
-                                    <input id="tahapan_penerapan" type="radio"
+                                        {{ old('tahapan') == 'Uji Coba' ? 'checked' : '' }}><span
+                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Uji Coba</span></label>
+                                <label class="inline-flex items-center"><input type="radio"
                                         class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
                                         name="tahapan" value="Penerapan"
-                                        {{ old('tahapan') == 'Penerapan' ? 'checked' : '' }}>
-                                    <span class="ms-2 text-sm text-gray-600">Penerapan</span>
-                                </label>
+                                        {{ old('tahapan') == 'Penerapan' ? 'checked' : '' }}><span
+                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Penerapan</span></label>
                             </div>
+                            <x-input-error :messages="$errors->get('tahapan')" class="mt-2" />
                         </div>
 
+                        <!-- Nama Inisiator -->
                         <div class="mb-4">
-                            <label for="inisiator" class="block font-medium text-sm text-gray-700">Nama
-                                Inisiator</label>
-                            <input id="inisiator" name="inisiator" type="text"
-                                class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                                required value="{{ old('inisiator') }}">
+                            <x-input-label for="inisiator" value="Nama Inisiator" />
+                            <x-text-input id="inisiator" name="inisiator" type="text" class="mt-1 block w-full"
+                                :value="old('inisiator')" required />
+                            <x-input-error :messages="$errors->get('inisiator')" class="mt-2" />
                         </div>
 
+                        <!-- Koordinat (Google Maps) -->
                         <div class="mb-4">
-                            <label class="block font-medium text-sm text-gray-700">Pilih Koordinat (Klik di Peta atau
-                                Gunakan Pencarian)</label>
-                            <div id="map" style="height: 400px;" class="mt-1 z-0"></div>
-                            <input type="hidden" name="latitude" id="latitude" required
-                                value="{{ old('latitude') }}">
-                            <input type="hidden" name="longitude" id="longitude" required
-                                value="{{ old('longitude') }}">
-                            <div class="mt-2 text-sm text-gray-600">
+                            <x-input-label value="Pilih Koordinat (Gunakan Pencarian atau Klik Peta)" />
+
+                            <!-- Input Pencarian -->
+                            <x-text-input id="pac-input" type="text" placeholder="Cari Lokasi..."
+                                class="mt-1 block w-full" />
+
+                            <!-- Wadah Peta -->
+                            <div id="map" class="mt-2 rounded-lg" style="height: 400px; width: 100%;"></div>
+
+                            <input type="hidden" name="latitude" id="latitude" required>
+                            <input type="hidden" name="longitude" id="longitude" required>
+                            <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
                                 Koordinat Terpilih: <span id="koordinat-terpilih">Belum ada</span>
                             </div>
                         </div>
 
+                        <!-- Jenis Inovasi -->
                         <div class="mb-4">
-                            <label class="block font-medium text-sm text-gray-700">Jenis Inovasi</label>
+                            <x-input-label value="Jenis Inovasi" />
                             <div class="mt-2 flex space-x-4">
-                                <label for="jenis_digital" class="inline-flex items-center">
-                                    <input id="jenis_digital" type="radio"
+                                <label class="inline-flex items-center"><input type="radio"
                                         class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
                                         name="jenis" value="Digital"
-                                        {{ old('jenis', 'Digital') == 'Digital' ? 'checked' : '' }}>
-                                    <span class="ms-2 text-sm text-gray-600">Digital</span>
-                                </label>
-                                <label for="jenis_non_digital" class="inline-flex items-center">
-                                    <input id="jenis_non_digital" type="radio"
+                                        {{ old('jenis', 'Digital') == 'Digital' ? 'checked' : '' }}><span
+                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Digital</span></label>
+                                <label class="inline-flex items-center"><input type="radio"
                                         class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
                                         name="jenis" value="Non Digital"
-                                        {{ old('jenis') == 'Non Digital' ? 'checked' : '' }}>
-                                    <span class="ms-2 text-sm text-gray-600">Non Digital</span>
-                                </label>
+                                        {{ old('jenis') == 'Non Digital' ? 'checked' : '' }}><span
+                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Non Digital</span></label>
                             </div>
+                            <x-input-error :messages="$errors->get('jenis')" class="mt-2" />
                         </div>
 
+                        <!-- Upload Proposal -->
                         <div class="mb-4">
-                            <label for="proposal"
-                                class="block font-medium text-sm text-gray-700 dark:text-gray-300">Upload Proposal
-                                (PDF/DOC/DOCX, max 5MB)</label>
-
-                            <div x-data="{ fileName: '' }" class="mt-1 flex items-center">
-                                <input type="file" name="proposal" id="proposal" x-ref="fileInput"
-                                    class="hidden"
-                                    @change="fileName = $event.target.files.length > 0 ? $event.target.files[0].name : ''"
-                                    required>
-
-                                <button type="button" @click="$refs.fileInput.click()"
-                                    class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-sm font-medium text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600">
-                                    Pilih File
-                                </button>
-
-                                <span x-text="fileName"
-                                    class="ms-3 text-sm text-gray-500 dark:text-gray-400 truncate"></span>
-                            </div>
+                            <x-input-label for="proposal" value="Upload Proposal (PDF/DOC/DOCX, max 5MB)" />
+                            <x-text-input type="file" name="proposal" id="proposal" class="block mt-1 w-full"
+                                required />
+                            <x-input-error :messages="$errors->get('proposal')" class="mt-2" />
                         </div>
 
-                        <div class="flex items-center justify-end mt-4">
-                            <button type="submit"
-                                class="ml-4 inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 active:bg-gray-900 focus:outline-none focus:border-gray-900 focus:ring ring-gray-300 disabled:opacity-25 transition ease-in-out duration-150">
-                                Simpan Data Inovasi
-                            </button>
+                        <!-- Tombol Aksi -->
+                        <div class="flex items-center justify-end mt-6">
+                            <a href="{{ route('dashboard') }}"
+                                class="text-sm text-gray-600 dark:text-gray-400 hover:underline">Batal</a>
+                            <x-primary-button class="ms-4">Simpan Inovasi</x-primary-button>
                         </div>
                     </form>
                 </div>
@@ -164,74 +142,60 @@
         </div>
     </div>
 
-    <script>
-        // 1. Set Access Token dari controller
-        mapboxgl.accessToken = '{{ $mapboxToken }}';
+    @push('scripts')
+        <script>
+            function initMap() {
+                const kotabaru = {
+                    lat: -3.228,
+                    lng: 116.223
+                };
+                const map = new google.maps.Map(document.getElementById("map"), {
+                    center: kotabaru,
+                    zoom: 11,
+                    mapTypeControl: false,
+                });
+                const marker = new google.maps.Marker({
+                    position: kotabaru,
+                    map: map,
+                    draggable: true,
+                });
 
-        // 2. Inisialisasi Peta
-        const map = new mapboxgl.Map({
-            container: 'map', // ID container
-            style: 'mapbox://styles/mapbox/streets-v12', // Gaya peta standar
-            center: [116.16, -3.44], // [longitude, latitude] untuk Kotabaru
-            zoom: 9
-        });
+                const latInput = document.getElementById('latitude');
+                const lonInput = document.getElementById('longitude');
+                const koordinatDisplay = document.getElementById('koordinat-terpilih');
 
-        // 3. Inisialisasi Marker yang bisa digeser
-        const marker = new mapboxgl.Marker({
-            draggable: true
-        });
+                function updateMarkerPosition(latLng) {
+                    marker.setPosition(latLng);
+                    const lat = latLng.lat();
+                    const lng = latLng.lng();
+                    latInput.value = lat;
+                    lonInput.value = lng;
+                    koordinatDisplay.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                }
 
-        // Ambil elemen input dari form
-        const latInput = document.getElementById('latitude');
-        const lonInput = document.getElementById('longitude');
-        const koordinatDisplay = document.getElementById('koordinat-terpilih');
+                // Panggil sekali di awal untuk mengisi nilai default
+                updateMarkerPosition(marker.getPosition());
 
-        // 4. Fungsi untuk update posisi marker dan input
-        function updateMarkerPosition(lngLat) {
-            marker.setLngLat(lngLat).addTo(map);
+                // Event Listeners
+                map.addListener('click', (e) => updateMarkerPosition(e.latLng));
+                marker.addListener('dragend', () => updateMarkerPosition(marker.getPosition()));
 
-            const {
-                lng,
-                lat
-            } = lngLat;
-            lonInput.value = lng.toFixed(6);
-            latInput.value = lat.toFixed(6);
-            koordinatDisplay.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        }
-
-        // 5. Inisialisasi Geocoder (Fitur Pencarian)
-        const geocoder = new MapboxGeocoder({
-            accessToken: mapboxgl.accessToken,
-            mapboxgl: mapboxgl,
-            marker: false // Kita akan kelola marker sendiri
-        });
-
-        // Tambahkan kontrol ke peta
-        map.addControl(geocoder);
-        map.addControl(new mapboxgl.NavigationControl());
-
-        // 6. Event Listeners
-        // Saat lokasi ditemukan dari pencarian
-        geocoder.on('result', (e) => {
-            const coords = e.result.geometry.coordinates;
-            updateMarkerPosition({
-                lng: coords[0],
-                lat: coords[1]
-            });
-            map.flyTo({
-                center: coords,
-                zoom: 15
-            });
-        });
-
-        // Saat peta diklik
-        map.on('click', (e) => {
-            updateMarkerPosition(e.lngLat);
-        });
-
-        // Saat marker selesai digeser
-        marker.on('dragend', () => {
-            updateMarkerPosition(marker.getLngLat());
-        });
-    </script>
+                // Places Autocomplete
+                const input = document.getElementById("pac-input");
+                const autocomplete = new google.maps.places.Autocomplete(input);
+                autocomplete.bindTo("bounds", map);
+                autocomplete.addListener("place_changed", () => {
+                    const place = autocomplete.getPlace();
+                    if (!place.geometry || !place.geometry.location) {
+                        return;
+                    }
+                    map.setCenter(place.geometry.location);
+                    map.setZoom(17);
+                    updateMarkerPosition(place.geometry.location);
+                });
+            }
+        </script>
+        <script src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsApiKey }}&libraries=places&callback=initMap"
+            async defer></script>
+    @endpush
 </x-app-layout>

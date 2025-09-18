@@ -38,5 +38,8 @@ return [
     'mapbox' => [
         'token' => env('MAPBOX_TOKEN'),
     ],
+    'google' => [ // <-- Tambahkan blok ini
+        'maps_api_key' => env('GOOGLE_MAPS_API_KEY'),
+    ],
 
 ];
