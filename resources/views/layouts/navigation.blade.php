@@ -3,7 +3,7 @@
         <div class="flex justify-between h-16">
             <div class="flex">
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}" class="flex items-center">
+                    <a href="{{ route('portal.index') }}" class="flex items-center">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo Inotekda" class="block h-10 w-auto">
                         <div class="ml-3">
                             <span class="font-semibold text-xl text-text-primary leading-tight">Inotekda
