@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Seeders;
 
 use App\Models\User;
@@ -43,16 +44,30 @@ class DatabaseSeeder extends Seeder
             ]);
             $i++;
         }
-        
-        // Generate 10 data inovasi dummy (tidak ada perubahan di sini)
-        $opdUsers = User::where('role', 'user')->get();
-        $randomUsers = $opdUsers->shuffle()->take(10);
 
-        foreach ($randomUsers as $user) {
-            Inovasi::factory()->create([
-                'user_id' => $user->id,
-                'nama_opd' => $user->nama_opd,
-            ]);
+        // (DIUBAH) Generate 50 data inovasi dummy dengan distribusi 25/25
+        // ------------------------------------------------------------------
+        $opdUsers = User::where('role', 'user')->get();
+
+        if ($opdUsers->isNotEmpty()) {
+            // Buat 25 inovasi yang SUDAH DISETUJUI
+            for ($j = 0; $j < 25; $j++) {
+                $randomUser = $opdUsers->random();
+                Inovasi::factory()->approved()->create([ // Panggil state 'approved'
+                    'user_id' => $randomUser->id,
+                    'nama_opd' => $randomUser->nama_opd,
+                ]);
+            }
+
+            // Buat 25 inovasi yang BELUM DISETUJUI
+            for ($k = 0; $k < 25; $k++) {
+                $randomUser = $opdUsers->random();
+                Inovasi::factory()->create([ // Panggil factory biasa
+                    'user_id' => $randomUser->id,
+                    'nama_opd' => $randomUser->nama_opd,
+                ]);
+            }
         }
+        // ------------------------------------------------------------------
     }
 }

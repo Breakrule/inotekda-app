@@ -18,22 +18,28 @@ class DocumentTypeController extends Controller
         return view('admin.document-types.index', compact('documentTypes'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // (BARU) Method untuk menampilkan form tambah
     public function create()
     {
-        //
+        $this->authorize('create', DocumentType::class);
+        return view('admin.document-types.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // (BARU) Method untuk menyimpan data baru
     public function store(Request $request)
     {
-        //
-    }
+        $this->authorize('create', DocumentType::class);
 
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:document_types,name',
+            'score' => 'required|integer|min:0',
+            'is_mandatory' => 'boolean',
+        ]);
+
+        DocumentType::create($validated);
+
+        return redirect()->route('admin.document-types.index')->with('success', 'Tipe dokumen baru berhasil ditambahkan.');
+    }
     /**
      * Display the specified resource.
      */
@@ -63,7 +69,13 @@ class DocumentTypeController extends Controller
             $documentType->update(['is_mandatory' => !$documentType->is_mandatory]);
             return back()->with('success', 'Status Wajib berhasil diubah.');
         }
-
+        // (BARU) Logika untuk update skor dari halaman index
+        if ($request->has('score')) {
+            // Aturan 'min:0' ini adalah penjaga utama kita.
+            $request->validate(['score' => 'required|integer|min:0']);
+            $documentType->update(['score' => $request->score]);
+            return back()->with('success', 'Nilai dokumen berhasil diubah.');
+        }
         // Logika untuk update nama dari halaman edit
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -72,11 +84,11 @@ class DocumentTypeController extends Controller
 
         return redirect()->route('admin.document-types.index')->with('success', 'Nama dokumen berhasil diperbarui.');
     }
-    /**
-     * Remove the specified resource from storage.
-     */
+    // (BARU) Method untuk menghapus data
     public function destroy(DocumentType $documentType)
     {
-        //
+        $this->authorize('delete', DocumentType::class);
+        $documentType->delete();
+        return redirect()->route('admin.document-types.index')->with('success', 'Tipe dokumen berhasil dihapus.');
     }
 }

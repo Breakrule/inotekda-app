@@ -8,10 +8,12 @@ use App\Models\Inovasi;
 use App\Models\DocumentType;
 use App\Models\User;
 use App\Models\Opd;
+use App\Models\SupportingDocument;
 use App\Policies\InovasiPolicy;
 use App\Policies\DocumentTypePolicy;
 use App\Policies\UserPolicy;
 use App\Policies\OpdPolicy;
+use App\Policies\SupportingDocumentPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,7 +28,8 @@ class AppServiceProvider extends ServiceProvider
         User::class => UserPolicy::class,
         Opd::class => OpdPolicy::class,
         DocumentType::class => DocumentTypePolicy::class, // <-- TAMBAHKAN INI
-        
+        SupportingDocument::class => SupportingDocumentPolicy::class, // <-- TAMBAHKAN INI
+
     ];
     public function register(): void
     {
@@ -40,5 +43,4 @@ class AppServiceProvider extends ServiceProvider
     {
         Blade::component('layouts.public', 'public-layout');
     }
-
 }

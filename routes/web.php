@@ -42,7 +42,7 @@ Route::middleware('auth')->group(function () {
     // Panel Admin
     Route::prefix('admin')->middleware('can:viewAny,App\Models\User')->name('admin.')->group(function () {
         Route::resource('opds', OpdController::class);
-        Route::resource('document-types', DocumentTypeController::class)->only(['index', 'edit', 'update']);
+        Route::resource('document-types', DocumentTypeController::class)->except(['show']);
         Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
     });
 

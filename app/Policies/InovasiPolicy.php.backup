@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Inovasi;
+use App\Models\User;
+use Illuminate\Auth\Access\Response;
+
+class InovasiPolicy
+{
+    /**
+     * Perform pre-authorization checks.
+     * Super Admin diizinkan melakukan semua aksi, kecuali 'approve' yang punya logika sendiri.
+     */
+    public function before(User $user, string $ability): bool|null
+    {
+        if ($user->isSuperAdmin() && $ability !== 'approve') {
+            return true;
+        }
+        return null;
+    }
+
+    /**
+     * Determine whether the user can update the model.
+     * Diizinkan jika user adalah Super Admin (ditangani oleh 'before') ATAU pemilik inovasi.
+     */
+    public function update(User $user, Inovasi $inovasi): bool
+    {
+        dd([
+            'user_is_superadmin' => $user->isSuperAdmin(),
+            'user_id' => $user->id,
+            'inovasi_owner_id' => $inovasi->user_id,
+            'is_owner' => $user->id === $inovasi->user_id,
+        ]);
+        return $user->id === $inovasi->user_id;
+    }
+
+
+    /**
+     * Determine whether the user can delete the model.
+     * Hanya Super Admin yang bisa (ditangani oleh 'before').
+     */
+    public function delete(User $user, Inovasi $inovasi): bool
+    {
+        return false;
+    }
+
+    /**
+     * Determine whether the user can approve the model.
+     * Hanya Super Admin yang bisa DAN jika semua dokumen wajib sudah terpenuhi.
+     */
+    public function approve(User $user, Inovasi $inovasi): bool
+    {
+        return $user->isSuperAdmin() && $inovasi->hasAllMandatoryDocuments();
+    }
+}

@@ -6,13 +6,23 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
-
+use Spatie\Sluggable\HasSlug; // <-- Tambahkan ini
+use Spatie\Sluggable\SlugOptions; // <-- Tambahkan ini
 
 class DocumentType extends Model
 {
-    use HasFactory, LogsActivity; // Tambahkan LogsActivity
-    protected $fillable = ['name', 'slug', 'is_mandatory'];
+    use HasFactory, LogsActivity, HasSlug; // Tambahkan LogsActivity
+    protected $fillable = ['name', 'slug', 'is_mandatory', 'score'];
 
+    /**
+     * (BARU) Konfigurasi untuk membuat slug secara otomatis.
+     */
+    public function getSlugOptions(): SlugOptions
+    {
+        return SlugOptions::create()
+            ->generateSlugsFrom('name')
+            ->saveSlugsTo('slug');
+    }
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -21,5 +31,4 @@ class DocumentType extends Model
             ->setDescriptionForEvent(fn(string $eventName) => "Dokumen '{$this->name}' telah di-{$eventName}")
             ->useLogName('Master Data');
     }
-    // ...
 }

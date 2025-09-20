@@ -7,20 +7,25 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-
+            <!-- (BARU) Kartu Total Nilai -->
+            <div class="bg-white dark:bg-slate-800 shadow sm:rounded-lg">
+                <div class="p-6 text-center">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Total Nilai Keterisian Data Dukung</h3>
+                    <p class="mt-2 text-5xl font-bold text-indigo-600 dark:text-indigo-400">{{ $totalScore }}</p>
+                </div>
+            </div>
             <!-- Kartu Checklist Dokumen -->
             <div class="bg-white dark:bg-slate-800 shadow sm:rounded-lg">
                 <div class="p-6 md:p-8">
                     <ul class="space-y-4">
-                        {{-- (DIUBAH) Looping koleksi objek model --}}
                         @foreach ($documentTypes as $docType)
                             <li class="p-4 border rounded-lg dark:border-slate-700 flex flex-col md:flex-row md:items-center md:justify-between">
                                 <!-- Informasi Dokumen -->
                                 <div class="flex-grow mb-4 md:mb-0">
-                                    {{-- (DIUBAH) Mengakses properti objek --}}
-                                    <span class="font-semibold text-gray-800 dark:text-gray-200">{{ $docType->name }}</span>
-                                    
-                                    {{-- (DIUBAH) Mengakses properti is_mandatory --}}
+                                    <span class="font-semibold text-gray-800 dark:text-gray-200">
+                                        {{ $docType->name }}
+                                        <span class="font-normal text-gray-500">({{ $docType->score }} Poin)</span>
+                                    </span>
                                     @if ($docType->is_mandatory)
                                         <span class="ml-2 text-xs font-bold text-red-500">(WAJIB)</span>
                                     @endif

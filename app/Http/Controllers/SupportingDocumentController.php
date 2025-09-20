@@ -5,49 +5,48 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Inovasi;
 use App\Models\SupportingDocument;
+use App\Models\DocumentType;
 use Illuminate\Http\Request;
-use App\Models\DocumentType; // (BARU) Tambahkan model DocumentType
 use Illuminate\Support\Facades\Storage;
-
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class SupportingDocumentController extends Controller
 {
     use AuthorizesRequests;
-    /**
-     * Menampilkan halaman untuk mengelola data dukung.
-     */
-    // app/Http/Controllers/SupportingDocumentController.php
 
     public function index(Inovasi $inovasi)
     {
-        $this->authorize('update', $inovasi);
-        $inovasi->load('revisionNotes.user');
+        // Cukup satu kali pengecekan: apakah user boleh membuat/melihat data dukung untuk inovasi ini?
+        $this->authorize('create', new SupportingDocument(['inovasi_id' => $inovasi->id]));
         
-        // (DIUBAH) Ambil daftar tipe dokumen dari database
+        $inovasi->load('revisionNotes.user');
         $documentTypes = DocumentType::all();
         $uploadedDocuments = $inovasi->supportingDocuments->keyBy('type');
+        $totalScore = $inovasi->calculateTotalScore();
 
-        return view('data-dukung.index', compact('inovasi', 'documentTypes', 'uploadedDocuments'));
+        return view('data-dukung.index', compact('inovasi', 'documentTypes', 'uploadedDocuments', 'totalScore'));
     }
 
     public function store(Request $request, Inovasi $inovasi)
     {
-        $this->authorize('update', $inovasi);
+        // Cukup satu kali pengecekan
+        $this->authorize('create', new SupportingDocument(['inovasi_id' => $inovasi->id]));
 
         $request->validate([
             'document' => 'required|file|mimes:pdf,doc,docx,jpg,png,jpeg|max:5120',
-            'type' => 'required|string', // Validasi tipe dokumen
+            'type' => 'required|string',
         ]);
 
         $file = $request->file('document');
         $path = $file->store('data-dukung', 'public');
 
-        // Hapus dokumen lama dengan tipe yang sama jika ada
-        $inovasi->supportingDocuments()->where('type', $request->type)->delete();
+        $inovasi->supportingDocuments()->where('type', $request->type)->get()->each(function ($doc) {
+            Storage::disk('public')->delete($doc->file_path);
+            $doc->delete();
+        });
 
         $inovasi->supportingDocuments()->create([
-            'type' => $request->type, // Simpan tipe dokumen
+            'type' => $request->type,
             'document_name' => $file->getClientOriginalName(),
             'file_path' => $path,
         ]);
@@ -55,13 +54,11 @@ class SupportingDocumentController extends Controller
         return back()->with('success', 'Data dukung berhasil diunggah.');
     }
 
-    /**
-     * Menghapus data dukung.
-     */
     public function destroy(SupportingDocument $document)
     {
-        $this->authorize('update', $document->inovasi);
-
+        // Cukup satu kali pengecekan: apakah user boleh menghapus dokumen spesifik ini?
+        $this->authorize('delete', $document);
+        
         Storage::disk('public')->delete($document->file_path);
         $document->delete();
 

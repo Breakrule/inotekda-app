@@ -72,4 +72,18 @@ class Inovasi extends Model
             ->generateSlugsFrom('nama_inovasi') // Buat slug dari nama inovasi
             ->saveSlugsTo('slug'); // Simpan di kolom 'slug'
     }
+    // app/Models/Inovasi.php
+    public function calculateTotalScore(): int
+    {
+        // Ambil slug/tipe dari dokumen yang sudah diunggah
+        $uploadedTypes = $this->supportingDocuments->pluck('type');
+
+        // Jika tidak ada dokumen yang diunggah, skornya 0
+        if ($uploadedTypes->isEmpty()) {
+            return 0;
+        }
+
+        // Cari semua tipe dokumen yang sesuai dan jumlahkan nilainya
+        return \App\Models\DocumentType::whereIn('slug', $uploadedTypes)->sum('score');
+    }
 }
