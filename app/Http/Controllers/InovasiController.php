@@ -36,6 +36,7 @@ class InovasiController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
+
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
@@ -44,28 +45,28 @@ class InovasiController extends Controller
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
             'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validasi gambar sampul
         ]);
 
         // Handle upload cover image
         if ($request->hasFile('cover_image')) {
             $validatedData['cover_image_path'] = $request->file('cover_image')->store('covers', 'public');
         }
-        // Handle status unggulan (hanya untuk admin)
-        if ($user->isSuperAdmin()) {
-            $validatedData['is_featured'] = $request->has('is_featured');
-        }
-        if ($user->isSuperAdmin()) {
-            $validatedData['nama_opd'] = $request->input('nama_opd');
-        } else {
-            $validatedData['nama_opd'] = $user->nama_opd;
-        }
 
-        $path = $request->file('proposal')->store('proposals', 'public');
-        $validatedData['proposal_path'] = $path;
+        // (DIUBAH) Logika baru untuk menentukan nama_opd
+        $validatedData['nama_opd'] = $user->isSuperAdmin() ? $request->input('nama_opd') : $user->nama_opd;
+
+        // (BARU) Logika eksplisit untuk checkbox 'is_featured'
+        $validatedData['is_featured'] = $request->has('is_featured');
+
+        // Handle upload file
+        $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
+        if ($request->hasFile('cover_image')) {
+            $validatedData['cover_image_path'] = $request->file('cover_image')->store('covers', 'public');
+        }
         $validatedData['user_id'] = $user->id;
-        unset($validatedData['proposal']);
+        unset($validatedData['proposal'], $validatedData['cover_image']);
 
         Inovasi::create($validatedData);
         return redirect()->route('dashboard')->with('success', 'Data inovasi berhasil disimpan!');
@@ -117,26 +118,29 @@ class InovasiController extends Controller
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
             'proposal' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
         ]);
 
-        // 3. Cek jika ada file proposal baru
-        // if ($request->hasFile('proposal')) {
-        //     Storage::disk('public')->delete($inovasi->proposal_path);
-        //     $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
-        // }
+        // (DIUBAH) Logika baru untuk menentukan nama_opd
         if ($user->isSuperAdmin()) {
             $validatedData['nama_opd'] = $request->input('nama_opd');
         }
+        // (BARU & PENTING) Logika eksplisit untuk checkbox 'is_featured'
+        $validatedData['is_featured'] = $request->has('is_featured');
 
+        // Handle upload file
         if ($request->hasFile('proposal')) {
             Storage::disk('public')->delete($inovasi->proposal_path);
             $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
         }
+        if ($request->hasFile('cover_image')) {
+            Storage::disk('public')->delete($inovasi->cover_image_path);
+            $validatedData['cover_image_path'] = $request->file('cover_image')->store('covers', 'public');
+        }
 
-        unset($validatedData['proposal']);
+        unset($validatedData['proposal'], $validatedData['cover_image']);
         $inovasi->update($validatedData);
-
         // 5. Redirect ke dashboard
         return redirect()->route('dashboard')->with('success', 'Data inovasi berhasil diupdate!');
     }

@@ -13,28 +13,24 @@ class PortalController extends Controller
      */
     public function index(Request $request)
     {
-        // Ambil 3 inovasi terbaru yang ditandai sebagai unggulan
+        // (DIUBAH) Ambil semua inovasi unggulan untuk carousel
         $featuredInovasis = Inovasi::whereNotNull('approved_at')
             ->where('is_featured', true)
             ->latest()
-            ->take(3)
+            ->take(5) // Ambil maksimal 5 untuk carousel
             ->get();
 
-        // Query dasar untuk inovasi reguler (yang sudah disetujui dan bukan unggulan)
+        // Query untuk inovasi reguler (yang sudah disetujui dan bukan unggulan)
         $query = Inovasi::whereNotNull('approved_at')
             ->where('is_featured', false);
 
-        // Terapkan filter pencarian
+        // ... (logika filter & search tidak berubah) ...
         if ($request->filled('search')) {
             $query->where('nama_inovasi', 'like', '%' . $request->search . '%');
         }
-
-        // Terapkan filter OPD
         if ($request->filled('opd')) {
             $query->where('nama_opd', $request->opd);
         }
-
-        // Terapkan filter Jenis
         if ($request->filled('jenis')) {
             $query->where('jenis', $request->jenis);
         }
@@ -45,12 +41,11 @@ class PortalController extends Controller
             ->latest()
             ->paginate(9);
 
-        // Ambil daftar OPD untuk dropdown filter
         $opdList = Opd::orderBy('name')->get();
 
+        // Kirim koleksi inovasi unggulan yang baru
         return view('portal.index', compact('featuredInovasis', 'regularInovasis', 'opdList'));
     }
-
     /**
      * Menampilkan halaman detail untuk satu inovasi.
      */
