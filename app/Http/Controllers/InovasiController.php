@@ -15,75 +15,12 @@ use App\Notifications\InovasiApprovedNotification; // Tambahkan di atas
 class InovasiController extends Controller
 {
     use AuthorizesRequests;
-    /**
-     * Menampilkan form untuk membuat data inovasi baru.
-     */
+
     /**
      * Menampilkan form untuk membuat data inovasi baru.
      */
     public function create()
     {
-        // BARU: Definisikan daftar OPD di sini
-        // $opds = [
-        //     'Badan Perencanaan Pembangunan, Riset dan Inovasi Daerah',
-        //     'Badan Penanggulangan Bencana Daerah',
-        //     'Badan Kesatuan Bangsa dan Politik',
-        //     'Badan Pengelolaan Keuangan dan Aset Daerah',
-        //     'Badan Pendapatan Daerah',
-        //     'Badan Kepegawaian dan Pengembangan Sumber Daya Manusia',
-        //     'Sekretariat Daerah',
-        //     'Sekretariat Dewan',
-        //     'Inspektorat',
-        //     'Perusahaan Daerah Air Minum',
-        //     'RSUD Pangeran Jaya Sumitra',
-        //     'Satuan Polisi Pamong Praja dan Pemadam Kebakaran',
-        //     'Dinas Pendidikan dan Kebudayaan',
-        //     'Dinas Kesehatan',
-        //     'Dinas Pekerjaan Umum dan Penataan Ruang',
-        //     'Dinas Perumahan Rakyat, Permukiman dan Pertanahan',
-        //     'Dinas Sosial',
-        //     'Dinas Ketenagakerjaan dan Transmigrasi',
-        //     'Dinas Pemberdayaan Perempuan, Perlindungan Anak, Pengendalian Penduduk dan Keluarga Berencana',
-        //     'Dinas Lingkungan Hidup',
-        //     'Dinas Kependudukan dan Pencatatan Sipil',
-        //     'Dinas Pemberdayaan Masyarakat dan Desa',
-        //     'Dinas Perhubungan',
-        //     'Dinas Komunikasi dan Informatika',
-        //     'Dinas Koperasi, Perindustrian, Perdagangan dan Pasar',
-        //     'Dinas Penanaman Modal dan Perizinan Terpadu Satu Pintu',
-        //     'Dinas Kearsipan dan Perpustakaan',
-        //     'Dinas Perikanan',
-        //     'Dinas Pariwisata, Pemuda dan Olahraga',
-        //     'Dinas Pertanian dan Ketahanan Pangan',
-        //     '[KECAMATAN] Hampang',
-        //     '[KECAMATAN] Kelumpang Barat',
-        //     '[KECAMATAN] Kelumpang Hilir',
-        //     '[KECAMATAN] Kelumpang Hulu',
-        //     '[KECAMATAN] Kelumpang Selatan',
-        //     '[KECAMATAN] Kelumpang Tengah',
-        //     '[KECAMATAN] Kelumpang Utara',
-        //     '[KECAMATAN] Pamukan Barat',
-        //     '[KECAMATAN] Pamukan Selatan',
-        //     '[KECAMATAN] Pamukan Utara',
-        //     '[KECAMATAN] Pulau Laut Barat',
-        //     '[KECAMATAN] Pulau Laut Kepulauan',
-        //     '[KECAMATAN] Pulau Laut Selatan',
-        //     '[KECAMATAN] Pulau Laut Tanjung Selayar',
-        //     '[KECAMATAN] Pulau Laut Tengah',
-        //     '[KECAMATAN] Pulau Laut Timur',
-        //     '[KECAMATAN] Pulau Laut Utara',
-        //     '[KECAMATAN] Pulau Laut Sigam',
-        //     '[KECAMATAN] Pulau Sebuku',
-        //     '[KECAMATAN] Pulau Sembilan',
-        //     '[KECAMATAN] Sampanahan',
-        //     '[KECAMATAN] Sungai Durian'
-        // ];
-
-        // // Kirim data $opds ke view
-        // return view('inovasi.create', [
-        //     'opds' => $opds,
-        //     'mapboxToken' => config('services.mapbox.token')
-        // ]);
         // (DIUBAH) Ambil data OPD dari database sebagai objek
         $opds = Opd::orderBy('name')->get();
 
@@ -108,8 +45,17 @@ class InovasiController extends Controller
             'jenis' => 'required|in:Digital,Non Digital',
             'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120',
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Validasi gambar sampul
         ]);
 
+        // Handle upload cover image
+        if ($request->hasFile('cover_image')) {
+            $validatedData['cover_image_path'] = $request->file('cover_image')->store('covers', 'public');
+        }
+        // Handle status unggulan (hanya untuk admin)
+        if ($user->isSuperAdmin()) {
+            $validatedData['is_featured'] = $request->has('is_featured');
+        }
         if ($user->isSuperAdmin()) {
             $validatedData['nama_opd'] = $request->input('nama_opd');
         } else {

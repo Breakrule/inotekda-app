@@ -25,7 +25,6 @@
                     <form method="POST" action="{{ route('inovasi.store') }}" enctype="multipart/form-data">
                         @csrf
 
-                        <!-- Nama OPD -->
                         <div class="mb-4">
                             <x-input-label for="nama_opd" value="Nama OPD" />
                             @if (auth()->user()->isSuperAdmin())
@@ -47,90 +46,8 @@
                             <x-input-error :messages="$errors->get('nama_opd')" class="mt-2" />
                         </div>
 
-                        <!-- Nama Inovasi -->
-                        <div class="mb-4">
-                            <x-input-label for="nama_inovasi" value="Nama Inovasi" />
-                            <x-text-input id="nama_inovasi" name="nama_inovasi" type="text" class="mt-1 block w-full"
-                                :value="old('nama_inovasi')" required />
-                            <x-input-error :messages="$errors->get('nama_inovasi')" class="mt-2" />
-                        </div>
+                        @include('partials.inovasi-form-fields')
 
-                        <!-- Tahapan Inovasi -->
-                        <div class="mb-4">
-                            <x-input-label value="Tahapan Inovasi" />
-                            <div class="mt-2 flex space-x-4">
-                                <label class="inline-flex items-center"><input type="radio"
-                                        class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
-                                        name="tahapan" value="Inisiatif"
-                                        {{ old('tahapan', 'Inisiatif') == 'Inisiatif' ? 'checked' : '' }}><span
-                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Inisiatif</span></label>
-                                <label class="inline-flex items-center"><input type="radio"
-                                        class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
-                                        name="tahapan" value="Uji Coba"
-                                        {{ old('tahapan') == 'Uji Coba' ? 'checked' : '' }}><span
-                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Uji Coba</span></label>
-                                <label class="inline-flex items-center"><input type="radio"
-                                        class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
-                                        name="tahapan" value="Penerapan"
-                                        {{ old('tahapan') == 'Penerapan' ? 'checked' : '' }}><span
-                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Penerapan</span></label>
-                            </div>
-                            <x-input-error :messages="$errors->get('tahapan')" class="mt-2" />
-                        </div>
-
-                        <!-- Nama Inisiator -->
-                        <div class="mb-4">
-                            <x-input-label for="inisiator" value="Nama Inisiator" />
-                            <x-text-input id="inisiator" name="inisiator" type="text" class="mt-1 block w-full"
-                                :value="old('inisiator')" required />
-                            <x-input-error :messages="$errors->get('inisiator')" class="mt-2" />
-                        </div>
-
-                        <!-- Koordinat (Google Maps) -->
-                        <div class="mb-4">
-                            <x-input-label value="Pilih Koordinat (Gunakan Pencarian atau Klik Peta)" />
-
-                            <!-- Input Pencarian -->
-                            <x-text-input id="pac-input" type="text" placeholder="Cari Lokasi..."
-                                class="mt-1 block w-full" />
-
-                            <!-- Wadah Peta -->
-                            <div id="map" class="mt-2 rounded-lg" style="height: 400px; width: 100%;"></div>
-
-                            <input type="hidden" name="latitude" id="latitude" required>
-                            <input type="hidden" name="longitude" id="longitude" required>
-                            <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                                Koordinat Terpilih: <span id="koordinat-terpilih">Belum ada</span>
-                            </div>
-                        </div>
-
-                        <!-- Jenis Inovasi -->
-                        <div class="mb-4">
-                            <x-input-label value="Jenis Inovasi" />
-                            <div class="mt-2 flex space-x-4">
-                                <label class="inline-flex items-center"><input type="radio"
-                                        class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
-                                        name="jenis" value="Digital"
-                                        {{ old('jenis', 'Digital') == 'Digital' ? 'checked' : '' }}><span
-                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Digital</span></label>
-                                <label class="inline-flex items-center"><input type="radio"
-                                        class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
-                                        name="jenis" value="Non Digital"
-                                        {{ old('jenis') == 'Non Digital' ? 'checked' : '' }}><span
-                                        class="ms-2 text-sm text-gray-600 dark:text-gray-400">Non Digital</span></label>
-                            </div>
-                            <x-input-error :messages="$errors->get('jenis')" class="mt-2" />
-                        </div>
-
-                        <!-- Upload Proposal -->
-                        <div class="mb-4">
-                            <x-input-label for="proposal" value="Upload Proposal (PDF/DOC/DOCX, max 5MB)" />
-                            <x-text-input type="file" name="proposal" id="proposal" class="block mt-1 w-full"
-                                required />
-                            <x-input-error :messages="$errors->get('proposal')" class="mt-2" />
-                        </div>
-
-                        <!-- Tombol Aksi -->
                         <div class="flex items-center justify-end mt-6">
                             <a href="{{ route('dashboard') }}"
                                 class="text-sm text-gray-600 dark:text-gray-400 hover:underline">Batal</a>
@@ -143,58 +60,7 @@
     </div>
 
     @push('scripts')
-        <script>
-            function initMap() {
-                const kotabaru = {
-                    lat: -3.228,
-                    lng: 116.223
-                };
-                const map = new google.maps.Map(document.getElementById("map"), {
-                    center: kotabaru,
-                    zoom: 11,
-                    mapTypeControl: false,
-                });
-                const marker = new google.maps.Marker({
-                    position: kotabaru,
-                    map: map,
-                    draggable: true,
-                });
-
-                const latInput = document.getElementById('latitude');
-                const lonInput = document.getElementById('longitude');
-                const koordinatDisplay = document.getElementById('koordinat-terpilih');
-
-                function updateMarkerPosition(latLng) {
-                    marker.setPosition(latLng);
-                    const lat = latLng.lat();
-                    const lng = latLng.lng();
-                    latInput.value = lat;
-                    lonInput.value = lng;
-                    koordinatDisplay.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-                }
-
-                // Panggil sekali di awal untuk mengisi nilai default
-                updateMarkerPosition(marker.getPosition());
-
-                // Event Listeners
-                map.addListener('click', (e) => updateMarkerPosition(e.latLng));
-                marker.addListener('dragend', () => updateMarkerPosition(marker.getPosition()));
-
-                // Places Autocomplete
-                const input = document.getElementById("pac-input");
-                const autocomplete = new google.maps.places.Autocomplete(input);
-                autocomplete.bindTo("bounds", map);
-                autocomplete.addListener("place_changed", () => {
-                    const place = autocomplete.getPlace();
-                    if (!place.geometry || !place.geometry.location) {
-                        return;
-                    }
-                    map.setCenter(place.geometry.location);
-                    map.setZoom(17);
-                    updateMarkerPosition(place.geometry.location);
-                });
-            }
-        </script>
+        @include('partials.google-maps-script-create')
         <script src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsApiKey }}&libraries=places&callback=initMap"
             async defer></script>
     @endpush

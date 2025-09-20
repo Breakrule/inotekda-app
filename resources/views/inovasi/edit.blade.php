@@ -36,7 +36,8 @@
                                     <option value="" disabled>-- Pilih OPD --</option>
                                     @foreach ($opds as $opd)
                                         <option value="{{ $opd->name }}"
-                                            {{ old('nama_opd', $inovasi->nama_opd) == $opd->name ? 'selected' : '' }}>{{ $opd->name }}
+                                            {{ old('nama_opd', $inovasi->nama_opd) == $opd->name ? 'selected' : '' }}>
+                                            {{ $opd->name }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -98,8 +99,10 @@
                             <!-- Wadah Peta -->
                             <div id="map" class="mt-2 rounded-lg" style="height: 400px; width: 100%;"></div>
 
-                            <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', $inovasi->latitude) }}" required>
-                            <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', $inovasi->longitude) }}" required>
+                            <input type="hidden" name="latitude" id="latitude"
+                                value="{{ old('latitude', $inovasi->latitude) }}" required>
+                            <input type="hidden" name="longitude" id="longitude"
+                                value="{{ old('longitude', $inovasi->longitude) }}" required>
                             <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
                                 Koordinat Terpilih: <span id="koordinat-terpilih">Memuat...</span>
                             </div>
@@ -126,12 +129,37 @@
                         <!-- Upload Proposal -->
                         <div class="mb-4">
                             <x-input-label for="proposal" value="Upload Proposal Baru (Opsional)" />
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">File saat ini: <a href="{{ Storage::url($inovasi->proposal_path) }}" target="_blank" class="text-indigo-500 hover:underline">Lihat Proposal</a></p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">File saat ini: <a
+                                    href="{{ Storage::url($inovasi->proposal_path) }}" target="_blank"
+                                    class="text-indigo-500 hover:underline">Lihat Proposal</a></p>
                             <x-text-input type="file" name="proposal" id="proposal" class="block mt-1 w-full" />
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Kosongkan jika tidak ingin mengubah proposal.</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Kosongkan jika tidak ingin
+                                mengubah proposal.</p>
                             <x-input-error :messages="$errors->get('proposal')" class="mt-2" />
                         </div>
+                        <!-- (BARU) Input Gambar Sampul -->
+                        <div class="mb-4">
+                            <x-input-label for="cover_image" value="Gambar Sampul (Opsional)" />
+                            @if ($inovasi->cover_image_path)
+                                <img src="{{ Storage::url($inovasi->cover_image_path) }}" alt="Cover saat ini"
+                                    class="mt-2 w-48 h-auto rounded-md">
+                            @endif
+                            <x-text-input id="cover_image" name="cover_image" type="file"
+                                class="mt-2 block w-full" />
+                            <x-input-error :messages="$errors->get('cover_image')" class="mt-2" />
+                        </div>
 
+                        <!-- (BARU) Toggle Unggulan (Hanya untuk Admin) -->
+                        @if (auth()->user()->isSuperAdmin())
+                            <div class="mb-4">
+                                <label for="is_featured" class="inline-flex items-center">
+                                    <input id="is_featured" type="checkbox" name="is_featured" value="1"
+                                        @checked(old('is_featured', $inovasi->is_featured)) class="rounded ...">
+                                    <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">Tandai sebagai Inovasi
+                                        Unggulan</span>
+                                </label>
+                            </div>
+                        @endif
                         <!-- Tombol Aksi -->
                         <div class="flex items-center justify-end mt-6">
                             <a href="{{ route('dashboard') }}"
@@ -174,7 +202,7 @@
                     lonInput.value = lng;
                     koordinatDisplay.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
                 }
-                
+
                 // Panggil sekali di awal untuk mengisi nilai
                 updateMarkerPosition(marker.getPosition());
 
@@ -201,4 +229,3 @@
             async defer></script>
     @endpush
 </x-app-layout>
-

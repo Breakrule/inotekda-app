@@ -29,6 +29,8 @@ class Inovasi extends Model
         'proposal_path',
         'user_id', // Tambahkan user_id untuk relasi dengan User
         'approved_at', // Tambahkan approved_at untuk status persetujuan
+        'cover_image_path',
+        'is_featured',
     ];
     // Definisikan relasi ke user
     public function user()
