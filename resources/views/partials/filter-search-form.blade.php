@@ -47,37 +47,34 @@
             <div class="mt-6 flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
                 <!-- Tombol Ekspor (hanya untuk Admin) -->
                 <div>
-                    @if (auth()->user()->isSuperAdmin())
-                        <div x-data="{
-                            buildUrl(exportType) {
-                                // Ambil semua parameter filter dari URL saat ini
-                                const queryParams = new URLSearchParams(window.location.search);
-                        
-                                // Tentukan URL dasar untuk ekspor
-                                const baseUrl = exportType === 'excel' ? '{{ route('laporan.excel') }}' : '{{ route('laporan.pdf') }}';
-                        
-                                // Gabungkan URL dasar dengan parameter filter
-                                window.location.href = baseUrl + '?' + queryParams.toString();
-                            }
-                        }">
-                            <button @click="buildUrl('excel')" type="button"
-                                class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                </svg>
-                                Excel
-                            </button>
-                            <button @click="buildUrl('pdf')" type="button"
-                                class="ml-2 inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                </svg>
-                                PDF
-                            </button>
-                        </div>
-                    @endif
+                    @auth
+                        @if (auth()->user()->isSuperAdmin())
+                            <div x-data="{
+                                buildUrl(exportType) {
+                                    const baseUrl = exportType === 'excel' ? '{{ route('laporan.excel') }}' : '{{ route('laporan.pdf') }}';
+                                    const queryParams = new URLSearchParams(new FormData(document.querySelector('form'))).toString();
+                                    window.location.href = baseUrl + '?' + queryParams;
+                                }
+                            }">
+                                <button @click="buildUrl('excel')" type="button"
+                                    class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    Excel
+                                </button>
+                                <button @click="buildUrl('pdf')" type="button"
+                                    class="ml-2 inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    PDF
+                                </button>
+                            </div>
+                        @endif
+                    @endauth
                 </div>
                 <!-- Tombol Filter & Reset -->
                 <div class="text-right">
