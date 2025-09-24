@@ -47,27 +47,27 @@ class DatabaseSeeder extends Seeder
 
         // (DIUBAH) Generate 50 data inovasi dummy dengan distribusi 25/25
         // ------------------------------------------------------------------
-        $opdUsers = User::where('role', 'user')->get();
+        // $opdUsers = User::where('role', 'user')->get();
 
-        if ($opdUsers->isNotEmpty()) {
-            // Buat 25 inovasi yang SUDAH DISETUJUI
-            for ($j = 0; $j < 25; $j++) {
-                $randomUser = $opdUsers->random();
-                Inovasi::factory()->approved()->create([ // Panggil state 'approved'
-                    'user_id' => $randomUser->id,
-                    'nama_opd' => $randomUser->nama_opd,
-                ]);
-            }
+        // if ($opdUsers->isNotEmpty()) {
+        //     // Buat 25 inovasi yang SUDAH DISETUJUI
+        //     for ($j = 0; $j < 25; $j++) {
+        //         $randomUser = $opdUsers->random();
+        //         Inovasi::factory()->approved()->create([ // Panggil state 'approved'
+        //             'user_id' => $randomUser->id,
+        //             'nama_opd' => $randomUser->nama_opd,
+        //         ]);
+        //     }
 
-            // Buat 25 inovasi yang BELUM DISETUJUI
-            for ($k = 0; $k < 25; $k++) {
-                $randomUser = $opdUsers->random();
-                Inovasi::factory()->create([ // Panggil factory biasa
-                    'user_id' => $randomUser->id,
-                    'nama_opd' => $randomUser->nama_opd,
-                ]);
-            }
-        }
+        //     // Buat 25 inovasi yang BELUM DISETUJUI
+        //     for ($k = 0; $k < 25; $k++) {
+        //         $randomUser = $opdUsers->random();
+        //         Inovasi::factory()->create([ // Panggil factory biasa
+        //             'user_id' => $randomUser->id,
+        //             'nama_opd' => $randomUser->nama_opd,
+        //         ]);
+        //     }
+        // }
         // ------------------------------------------------------------------
     }
 }
