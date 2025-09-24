@@ -72,6 +72,7 @@
 
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <div class="flex items-center space-x-1">
+                        <!-- (DIUBAH) Gunakan pengecekan eksplisit -->
                         @can('update', $inovasi)
                             <div x-data="{ tooltip: false }" class="relative">
                                 <button type="button"
@@ -88,6 +89,7 @@
                                     class="absolute z-10 bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 text-xs text-white bg-gray-900 rounded-md whitespace-nowrap">
                                     Data Dukung</div>
                             </div>
+                            <!-- Tombol Edit -->
                             <div x-data="{ tooltip: false }" class="relative">
                                 <button type="button" @click="window.location.href='{{ route('inovasi.edit', $inovasi) }}'"
                                     @mouseenter="tooltip = true" @mouseleave="tooltip = false"
@@ -104,6 +106,7 @@
                                     Edit</div>
                             </div>
                         @endcan
+                        <!-- Tombol Hapus -->
                         @can('delete', $inovasi)
                             <div x-data="{ tooltip: false }" class="relative">
                                 <form action="{{ route('inovasi.destroy', $inovasi) }}" method="POST"
@@ -125,6 +128,7 @@
                                     Hapus</div>
                             </div>
                         @endcan
+                        <!-- Tombol Approve -->
                         @can('approve', $inovasi)
                             @if (!$inovasi->approved_at)
                                 <div x-data="{ tooltip: false }" class="relative">

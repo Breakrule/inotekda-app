@@ -39,14 +39,16 @@ class DashboardController extends Controller
 
         // (DIUBAH) Ambil daftar OPD dari database, bukan dari tabel inovasi
         $opdList = Opd::orderBy('name')->get();
-
+        // (BARU) Ambil ID pengguna yang sedang login
+        $authUserId = auth()->id();
         // Kirim semua data ke view
         return view('dashboard', compact(
             'inovasis',
             'opdStats',
             'chartLabels',
             'chartData',
-            'opdList' // <-- Pastikan 'opdList' ada di sini
+            'opdList',
+            'authUserId' // <-- Tambahkan ini
         ));
     }
 }

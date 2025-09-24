@@ -14,10 +14,10 @@
         "rahulhaque/laravel-filepond": "12.0",
         "sopamo/laravel-filepond": "^1.5",
         "spatie/laravel-activitylog": "^4.10",
+        "fakerphp/faker": "^1.23",
         "spatie/laravel-sluggable": "^3.7"
     },
     "require-dev": {
-        "fakerphp/faker": "^1.23",
         "laravel/breeze": "^2.3",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.13",

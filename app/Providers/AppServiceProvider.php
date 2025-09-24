@@ -31,10 +31,7 @@ class AppServiceProvider extends ServiceProvider
         SupportingDocument::class => SupportingDocumentPolicy::class, // <-- TAMBAHKAN INI
 
     ];
-    public function register(): void
-    {
-        //
-    }
+    public function register(): void {}
 
     /**
      * Bootstrap any application services.
