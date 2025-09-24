@@ -71,6 +71,12 @@
                 </td>
 
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <!-- (BARU) BLOK UNTUK DEBUGGING -->
+                    <div class="text-xs text-red-500">
+                        Auth ID: {{ auth()->id() }} <br>
+                        Inovasi User ID: {{ $inovasi->user_id }} <br>
+                        Is Owner: {{ auth()->id() === $inovasi->user_id ? 'YA' : 'TIDAK' }}
+                    </div>
                     <div class="flex items-center space-x-1">
                         <!-- (DIUBAH) Gunakan pengecekan eksplisit -->
                         @can('update', $inovasi)
@@ -91,7 +97,8 @@
                             </div>
                             <!-- Tombol Edit -->
                             <div x-data="{ tooltip: false }" class="relative">
-                                <button type="button" @click="window.location.href='{{ route('inovasi.edit', $inovasi) }}'"
+                                <button type="button"
+                                    @click="window.location.href='{{ route('inovasi.edit', $inovasi) }}'"
                                     @mouseenter="tooltip = true" @mouseleave="tooltip = false"
                                     class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200">
                                     <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor"

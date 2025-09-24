@@ -40,7 +40,7 @@ class DashboardController extends Controller
         // (DIUBAH) Ambil daftar OPD dari database, bukan dari tabel inovasi
         $opdList = Opd::orderBy('name')->get();
         // (BARU) Ambil ID pengguna yang sedang login
-        $authUserId = auth()->id();
+        $authUserId = \Illuminate\Support\Facades\Auth::check() ? \Illuminate\Support\Facades\Auth::id() : null;
         // Kirim semua data ke view
         return view('dashboard', compact(
             'inovasis',
