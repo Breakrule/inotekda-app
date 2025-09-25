@@ -39,7 +39,7 @@ class PortalController extends Controller
         $featuredIds = $featuredInovasis->pluck('id');
         $regularInovasis = $query->whereNotIn('id', $featuredIds)
             ->latest()
-            ->paginate(9);
+            ->paginate(8);
 
         $opdList = Opd::orderBy('name')->get();
 
