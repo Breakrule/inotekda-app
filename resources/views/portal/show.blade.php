@@ -12,7 +12,9 @@
                 <p class="mt-2 text-lg text-slate-600 dark:text-slate-400">Digagas oleh **{{ $inovasi->inisiator }}**
                     dari **{{ $inovasi->nama_opd }}**</p>
                 <p class="mt-1 text-sm text-slate-500">Diajukan pada: {{ $inovasi->created_at->format('d F Y') }}</p>
-
+                <div class="mt-6 prose dark:prose-invert max-w-none">
+                    {!! nl2br(e($inovasi->deskripsi)) !!}
+                </div>
                 <div class="mt-6 flex items-center space-x-2">
                     <span class="text-sm font-medium text-slate-700 dark:text-slate-300">Bagikan:</span>
                     <a href="https://api.whatsapp.com/send?text={{ urlencode($inovasi->nama_inovasi . ' - ' . route('portal.show', $inovasi)) }}"

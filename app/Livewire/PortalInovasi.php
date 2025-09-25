@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Livewire; // <-- PERBAIKAN DI SINI
+
+use Livewire\Component;
+use Livewire\WithPagination;
+use App\Models\Inovasi;
+use App\Models\Opd;
+
+class PortalInovasi extends Component
+{
+    use WithPagination;
+
+    protected $paginationTheme = 'tailwind';
+
+    public string $search = '';
+    public string $opd = '';
+    public string $jenis = '';
+
+    // Properti untuk menerima daftar OPD dari luar
+    public $opdList;
+
+    // Method 'mount' akan berjalan sekali saat komponen pertama kali dimuat
+    public function mount($opdList)
+    {
+        $this->opdList = $opdList;
+    }
+
+    // Reset paginasi setiap kali ada filter baru
+    public function updating($property): void
+    {
+        if (in_array($property, ['search', 'opd', 'jenis'])) {
+            $this->resetPage();
+        }
+    }
+
+    public function render()
+    {
+        $query = Inovasi::query()
+            ->whereNotNull('approved_at');
+
+        // Terapkan filter hanya jika ada isinya
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('nama_inovasi', 'like', '%' . $this->search . '%')
+                    ->orWhere('inisiator', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        if ($this->opd) {
+            $query->where('nama_opd', $this->opd);
+        }
+
+        if ($this->jenis) {
+            $query->where('jenis', $this->jenis);
+        }
+
+        return view('livewire.portal-inovasi', [
+            'inovasis' => $query->latest()->paginate(8),
+        ]);
+    }
+}

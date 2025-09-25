@@ -8,13 +8,14 @@
     "require": {
         "php": "^8.4",
         "barryvdh/laravel-dompdf": "^3.0",
+        "fakerphp/faker": "^1.23",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
+        "livewire/livewire": "^3.6",
         "maatwebsite/excel": "4.x-dev",
         "rahulhaque/laravel-filepond": "12.0",
         "sopamo/laravel-filepond": "^1.5",
         "spatie/laravel-activitylog": "^4.10",
-        "fakerphp/faker": "^1.23",
         "spatie/laravel-sluggable": "^3.7"
     },
     "require-dev": {

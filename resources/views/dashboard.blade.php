@@ -36,12 +36,7 @@
 
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900 dark:text-gray-100">
-                    @include('partials.filter-search-form')
-                    {{-- <div class="mt-6 overflow-x-auto"> --}}
-                    <div
-                        class="mt-6 overflow-x-auto @if ($inovasis->count() > 10) max-h-[600px] overflow-y-auto @endif">
-                        @include('partials.inovasi-table')
-                    </div>
+                    <livewire:dashboard-inovasi-table />
                 </div>
             </div>
 

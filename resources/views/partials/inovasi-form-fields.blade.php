@@ -4,7 +4,12 @@
         required />
     <x-input-error :messages="$errors->get('nama_inovasi')" class="mt-2" />
 </div>
-
+<div class="mb-4">
+    <x-input-label for="deskripsi" value="Deskripsi Singkat Inovasi" />
+    <textarea id="deskripsi" name="deskripsi" rows="4"
+        class="mt-1 block w-full rounded-md shadow-sm border-gray-300 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-500 focus:ring-indigo-500">{{ old('deskripsi', @$inovasi->deskripsi) }}</textarea>
+    <x-input-error :messages="$errors->get('deskripsi')" class="mt-2" />
+</div>
 <div class="mb-4">
     <x-input-label value="Tahapan Inovasi" />
     <div class="mt-2 flex flex-wrap gap-4">

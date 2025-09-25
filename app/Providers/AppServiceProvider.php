@@ -14,6 +14,7 @@ use App\Policies\DocumentTypePolicy;
 use App\Policies\UserPolicy;
 use App\Policies\OpdPolicy;
 use App\Policies\SupportingDocumentPolicy;
+use Illuminate\Pagination\Paginator; // <-- 1. Tambahkan ini
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,5 +40,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Blade::component('layouts.public', 'public-layout');
+        Paginator::useTailwind();
     }
 }

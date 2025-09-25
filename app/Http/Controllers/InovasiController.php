@@ -39,6 +39,7 @@ class InovasiController extends Controller
 
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
             'inisiator' => 'required|string|max:255',
             'latitude' => 'required',
@@ -112,6 +113,7 @@ class InovasiController extends Controller
         // 2. Validasi (buat proposal nullable)
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
             'inisiator' => 'required|string|max:255',
             'latitude' => 'required',

@@ -13,6 +13,7 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles {{-- <-- TAMBAHKAN INI --}}
 
     <script>
         if (localStorage.getItem('darkMode') === 'true' || (!('darkMode' in localStorage) && window.matchMedia(
@@ -22,19 +23,31 @@
             document.documentElement.classList.remove('dark');
         }
     </script>
+
 </head>
 
 <body class="font-sans antialiased">
     <div class="min-h-screen bg-slate-100 dark:bg-slate-900 transition-colors duration-300">
 
-        <header class="absolute w-full z-50">
+        <header @class([
+            'absolute w-full z-50 transition-colors duration-300',
+            // Style untuk halaman utama (portal.index)
+            'bg-transparent' => request()->routeIs('portal.index'),
+            // Style untuk semua halaman lainnya
+            'bg-white dark:bg-slate-800 shadow-md' => !request()->routeIs(
+                'portal.index'),
+        ])>
             <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-20 items-center">
                     <div class="flex items-center">
                         <a href="{{ route('portal.index') }}" class="flex items-center">
                             <img src="{{ asset('images/logo.png') }}" alt="Logo Inotekda" class="block h-10 w-auto">
                             <div class="ml-3 hidden sm:block">
-                                <span class="font-semibold text-xl text-white drop-shadow-md">Inotekda Kotabaru</span>
+                                <span @class([
+                                    'font-semibold text-xl leading-tight',
+                                    'text-white drop-shadow-md' => request()->routeIs('portal.index'),
+                                    'text-slate-800 dark:text-slate-200' => !request()->routeIs('portal.index'),
+                                ])>Inotekda Kotabaru</span>
                             </div>
                         </a>
                     </div>
@@ -42,19 +55,28 @@
                     <div class="flex items-center space-x-2">
                         <x-dark-mode-toggle />
                         @auth
-                            <a href="{{ url('/dashboard') }}"
-                                class="px-4 py-2 bg-white/20 dark:bg-slate-800/50 backdrop-blur-sm text-white dark:text-slate-200 text-xs font-semibold rounded-md hover:bg-white/30 dark:hover:bg-slate-700/50 transition-colors">Dashboard</a>
+                            <a href="{{ url('/dashboard') }}" @class([
+                                'px-4 py-2 text-xs font-semibold rounded-md transition-colors',
+                                'bg-white/20 dark:bg-slate-800/50 backdrop-blur-sm text-white dark:text-slate-200 hover:bg-white/30 dark:hover:bg-slate-700/50' => request()->routeIs(
+                                    'portal.index'),
+                                'bg-indigo-600 text-white hover:bg-indigo-500' => !request()->routeIs(
+                                    'portal.index'),
+                            ])>Dashboard</a>
                         @else
-                            <a href="{{ route('login') }}"
-                                class="px-4 py-2 bg-white/20 dark:bg-slate-800/50 backdrop-blur-sm text-white dark:text-slate-200 text-xs font-semibold rounded-md hover:bg-white/30 dark:hover:bg-slate-700/50 transition-colors">Log
-                                in</a>
+                            <a href="{{ route('login') }}" @class([
+                                'px-4 py-2 text-xs font-semibold rounded-md transition-colors',
+                                'bg-white/20 dark:bg-slate-800/50 backdrop-blur-sm text-white dark:text-slate-200 hover:bg-white/30 dark:hover:bg-slate-700/50' => request()->routeIs(
+                                    'portal.index'),
+                                'bg-indigo-600 text-white hover:bg-indigo-500' => !request()->routeIs(
+                                    'portal.index'),
+                            ])>Log in</a>
                         @endauth
                     </div>
                 </div>
             </nav>
         </header>
 
-        <main>
+        <main class="@if (!request()->routeIs('portal.index')) pt-20 @endif">
             {{ $slot }}
         </main>
 
@@ -68,6 +90,7 @@
     </div>
 
     @stack('scripts')
+    @livewireStyles {{-- <-- TAMBAHKAN INI --}}
 </body>
 
 </html>
