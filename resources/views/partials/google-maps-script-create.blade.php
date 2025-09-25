@@ -8,8 +8,8 @@
 
         const map = new google.maps.Map(document.getElementById("map"), {
             center: initialPosition,
-            zoom: 11,
-            mapTypeControl: false,
+            zoom: 15,
+            mapTypeControl: true, // <-- Ubah menjadi true
         });
         const marker = new google.maps.Marker({
             position: initialPosition,

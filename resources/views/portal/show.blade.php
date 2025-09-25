@@ -84,7 +84,7 @@
                 const map = new google.maps.Map(document.getElementById("map"), {
                     center: position,
                     zoom: 15,
-                    mapTypeControl: false,
+                    mapTypeControl: true, // <-- Ubah menjadi true
                     streetViewControl: false,
                 });
                 new google.maps.Marker({
