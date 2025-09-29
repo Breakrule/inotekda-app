@@ -2,12 +2,12 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         @forelse ($regularInovasis as $inovasi)
             <div
-                class="bg-white dark:bg-slate-800 rounded-lg shadow-md overflow-hidden group transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                class="bg-white dark:bg-slate-800 rounded-lg shadow-md overflow-hidden group transition-all duration-300 hover:shadow-xl border-2 border-transparent hover:border-indigo-500">
                 <a href="{{ route('portal.show', $inovasi) }}" class="block relative">
                     <div class="h-48 overflow-hidden">
                         <img class="absolute h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                             src="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : 'https://via.placeholder.com/400x300.png/E2E8F0/4A5568?text=Inotekda' }}"
-                            alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}" loading="lazy">
+                            alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}" loading="lazy" decoding="async">
                     </div>
                 </a>
 

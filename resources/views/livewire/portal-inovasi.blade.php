@@ -47,9 +47,22 @@
                         <div class="h-48 overflow-hidden">
                             <img class="absolute h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                 src="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : 'https://via.placeholder.com/400x300.png/E2E8F0/4A5568?text=Inotekda' }}"
-                                alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}">
+                                alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}" loading="lazy">
                         </div>
+
+                        @if ($inovasi->is_featured)
+                            <div
+                                class="absolute top-3 right-3 bg-amber-400 text-slate-900 text-xs font-bold px-2.5 py-1 rounded-full flex items-center shadow-lg">
+                                <svg class="w-3.5 h-3.5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z">
+                                    </path>
+                                </svg>
+                                <span>Unggulan</span>
+                            </div>
+                        @endif
                     </a>
+
                     <div class="p-4">
                         <h3 class="font-semibold text-lg text-slate-900 dark:text-slate-100">
                             <a href="{{ route('portal.show', $inovasi) }}"
@@ -70,7 +83,7 @@
                 </div>
             @empty
                 <p class="col-span-1 sm:col-span-2 lg:col-span-4 text-center text-slate-500 dark:text-slate-400 py-12">
-                    Tidak ada inovasi yang ditemukan sesuai kriteria. Coba reset filter.
+                    Tidak ada inovasi yang ditemukan. Coba reset filter.
                 </p>
             @endforelse
         </div>

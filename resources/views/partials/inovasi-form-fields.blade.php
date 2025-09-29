@@ -72,14 +72,14 @@
         <x-text-input type="file" name="proposal" id="proposal" class="block mt-1 w-full" />
         <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Kosongkan jika tidak ingin mengubah proposal.</p>
     @else
-        <x-input-label for="proposal" value="Upload Proposal (PDF/DOC/DOCX, max 5MB)" />
+        <x-input-label for="proposal" value="Upload Proposal (PDF/DOC/DOCX, Maks. 5MB)" />
         <x-text-input type="file" name="proposal" id="proposal" class="block mt-1 w-full" required />
     @endif
     <x-input-error :messages="$errors->get('proposal')" class="mt-2" />
 </div>
 
 <div class="mb-4">
-    <x-input-label for="cover_image" value="Gambar Sampul (Opsional, max 2MB)" />
+    <x-input-label for="cover_image" value="Gambar Sampul (Opsional, Maks. 500KB)" />
     @isset($inovasi)
         @if ($inovasi->cover_image_path)
             <img src="{{ Storage::url($inovasi->cover_image_path) }}" alt="Cover saat ini"

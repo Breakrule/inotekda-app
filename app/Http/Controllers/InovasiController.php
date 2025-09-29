@@ -45,8 +45,8 @@ class InovasiController extends Controller
             'latitude' => 'required',
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
-            'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120',
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120', // Maks. 5MB
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:500', // Maks. 500KB
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
         ]);
 
@@ -119,8 +119,8 @@ class InovasiController extends Controller
             'latitude' => 'required',
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
-            'proposal' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'proposal' => 'nullable|file|mimes:pdf,doc,docx|max:5120', // Maks. 5MB
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:500', // Maks. 500KB
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
         ]);
 

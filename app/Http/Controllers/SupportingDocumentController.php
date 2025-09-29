@@ -33,7 +33,7 @@ class SupportingDocumentController extends Controller
         $this->authorize('create', new SupportingDocument(['inovasi_id' => $inovasi->id]));
 
         $request->validate([
-            'document' => 'required|file|mimes:pdf,doc,docx,jpg,png,jpeg|max:5120',
+            'document' => 'required|file|mimes:pdf,doc,docx,jpg,png,jpeg|max:5120', // Maks. 5MB
             'type' => 'required|string',
         ]);
 
