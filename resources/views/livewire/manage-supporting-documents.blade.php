@@ -1,4 +1,37 @@
 <div>
+    <div x-data="{ show: false, title: '', message: '', showCompressButton: false }"
+        @upload-failed.window="
+            show = true;
+            title = $event.detail.title;
+            message = $event.detail.message;
+            showCompressButton = $event.detail.showCompressButton;
+        "
+        x-show="show" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div x-show="show" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200"
+            x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+            class="fixed inset-0 bg-gray-900 bg-opacity-75"></div>
+
+        <div x-show="show" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 scale-90"
+            x-transition:enter-end="opacity-100 scale-100" x-transition:leave="ease-in duration-200"
+            x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-90"
+            class="relative bg-white dark:bg-slate-800 rounded-lg shadow-xl p-6 w-full max-w-md">
+            <h3 class="text-xl font-bold text-red-600 dark:text-red-400" x-text="title"></h3>
+            <p class="mt-2 text-sm text-gray-700 dark:text-gray-300" x-text="message"></p>
+
+            <div class="mt-6 flex justify-end space-x-3">
+                <a x-show="showCompressButton" href="https://www.ilovepdf.com/compress_pdf" target="_blank"
+                    class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-500">
+                    Kompres File (PDF)
+                </a>
+                <button @click="show = false" type="button"
+                    class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-sm font-medium rounded-md hover:bg-gray-300 dark:hover:bg-gray-600">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
@@ -12,7 +45,7 @@
                 <div class="p-6 text-center">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Total Nilai Keterisian Data Dukung
                     </h3>
-                    <p class="mt-2 text-5xl font-bold text-indigo-600 dark:text-indigo-400">{{ $totalScore }}</Ganti>
+                    <p class="mt-2 text-5xl font-bold text-indigo-600 dark:text-indigo-400">{{ $totalScore }}</p>
                 </div>
             </div>
 
@@ -34,13 +67,34 @@
                                     <div class="mt-1">
                                         <span
                                             class="inline-block bg-slate-200 dark:bg-slate-700 rounded-full px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                            Tipe: {{ Str::ucfirst($docType->upload_type) }}
+                                            @if ($docType->upload_type === 'video')
+                                                Tipe: Link Video
+                                            @elseif($docType->upload_type === 'image')
+                                                Tipe: Gambar (jpg, png)
+                                            @else
+                                                Tipe: Dokumen (pdf, doc)
+                                            @endif
+
                                             @if ($docType->upload_type !== 'video' && $docType->size_limit_kb)
                                                 (Maks: {{ $docType->size_limit_kb }}KB)
                                             @endif
                                         </span>
                                     </div>
-
+                                    @if (isset($uploadedDocuments[$docType->slug]))
+                                        <p class="text-xs text-green-600 dark:text-green-400 mt-2">Sudah Diunggah:
+                                            @if ($docType->upload_type === 'video')
+                                                <a href="{{ $uploadedDocuments[$docType->slug]->file_path }}"
+                                                    target="_blank" rel="noopener noreferrer"
+                                                    class="hover:underline font-medium">{{ Str::limit($uploadedDocuments[$docType->slug]->file_path, 30) }}</a>
+                                            @else
+                                                <a href="{{ Storage::url($uploadedDocuments[$docType->slug]->file_path) }}"
+                                                    target="_blank"
+                                                    class="hover:underline font-medium">{{ $uploadedDocuments[$docType->slug]->document_name }}</a>
+                                            @endif
+                                        </p>
+                                    @else
+                                        <p class="text-xs text-yellow-600 dark:text-yellow-400 mt-2">Belum Diunggah</p>
+                                    @endif
                                 </div>
 
                                 <div class="flex-shrink-0 flex flex-col items-start md:items-end space-y-2">
@@ -90,7 +144,6 @@
             </div>
 
             @include('partials.revision-notes')
-
         </div>
     </div>
 </div>

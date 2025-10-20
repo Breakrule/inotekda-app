@@ -10,6 +10,7 @@ use App\Models\SupportingDocument;
 use App\Models\DocumentType;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Validation\ValidationException; // <-- Tambahkan ini
 
 #[Layout('layouts.app')]
 class ManageSupportingDocuments extends Component
@@ -50,49 +51,68 @@ class ManageSupportingDocuments extends Component
         $fileName = '';
         $filePath = '';
 
-        if ($documentType->upload_type === 'video') {
-            $validationKey = 'video_links.' . $type;
-            $this->validate([$validationKey => 'required|url']);
+        try {
+            // (DIUBAH) Logika validasi ditempatkan di dalam try...catch
+            if ($documentType->upload_type === 'video') {
+                $validationKey = 'video_links.' . $type;
+                $this->validate([$validationKey => 'required|url']);
+                $filePath = $this->video_links[$type];
+                $fileName = $filePath;
+            } else {
+                $validationKey = 'document.' . $type;
+                $validationRule = 'required|file';
 
-            $filePath = $this->video_links[$type];
-            $fileName = $filePath;
-        } else {
-            $validationKey = 'document.' . $type;
-            $validationRule = 'required|file';
+                if ($documentType->size_limit_kb) {
+                    $validationRule .= '|max:' . $documentType->size_limit_kb;
+                }
+                if ($documentType->upload_type === 'image') {
+                    $validationRule .= '|image|mimes:jpg,jpeg,png';
+                } elseif ($documentType->upload_type === 'document') {
+                    $validationRule .= '|mimes:pdf,doc,docx';
+                }
 
-            if ($documentType->size_limit_kb) {
-                $validationRule .= '|max:' . $documentType->size_limit_kb;
+                $this->validate([$validationKey => $validationRule]);
+
+                $file = $this->document[$type];
+                $filePath = $file->store('data-dukung', 'public');
+                $fileName = $file->getClientOriginalName();
             }
-            if ($documentType->upload_type === 'image') {
-                $validationRule .= '|image|mimes:jpg,jpeg,png';
-            } elseif ($documentType->upload_type === 'document') {
-                $validationRule .= '|mimes:pdf,doc,docx';
+
+            // Hapus file lama jika ada
+            if ($existingDoc = $this->uploadedDocuments->get($type)) {
+                if ($existingDoc->documentType?->upload_type !== 'video') {
+                    Storage::disk('public')->delete($existingDoc->file_path);
+                }
             }
 
-            $this->validate([$validationKey => $validationRule]);
+            // Gunakan updateOrCreate untuk menyimpan data
+            $this->inovasi->supportingDocuments()->updateOrCreate(
+                ['type' => $type],
+                ['document_name' => $fileName, 'file_path' => $filePath]
+            );
 
-            $file = $this->document[$type];
-            $filePath = $file->store('data-dukung', 'public');
-            $fileName = $file->getClientOriginalName();
+            $this->reset(['document', 'video_links']);
+            $this->loadData();
+            session()->flash('success', 'Data dukung berhasil disimpan.');
+        } catch (ValidationException $e) {
+            // (BARU) Menangkap error validasi
+            $errorMessage = $e->validator->errors()->first();
+            $showCompressButton = false;
+
+            // Cek apakah error karena ukuran file
+            if (str_contains($errorMessage, 'max')) {
+                $errorMessage = "File terlalu besar. Batas maksimal adalah {$documentType->size_limit_kb} KB.";
+                $showCompressButton = true;
+            }
+
+            // Kirim event ke browser untuk menampilkan pop-up
+            $this->dispatch(
+                'upload-failed',
+                title: 'Upload Gagal',
+                message: $errorMessage,
+                showCompressButton: $showCompressButton
+            );
         }
-
-        // Hapus file lama jika ada
-        if ($existingDoc = $this->uploadedDocuments->get($type)) {
-            if ($existingDoc->documentType?->upload_type !== 'video') {
-                Storage::disk('public')->delete($existingDoc->file_path);
-            }
-        }
-
-        // Gunakan updateOrCreate untuk menyimpan data
-        $this->inovasi->supportingDocuments()->updateOrCreate(
-            ['type' => $type],
-            ['document_name' => $fileName, 'file_path' => $filePath]
-        );
-
-        $this->reset(['document', 'video_links']);
-        $this->loadData();
-
-        session()->flash('success', 'Data dukung berhasil disimpan.');
     }
 
     public function deleteDocument($documentId)
