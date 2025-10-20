@@ -1,5 +1,5 @@
 <div>
-    <section class="mb-12 sticky top-[65px] z-30 py-4 bg-slate-100/80 dark:bg-slate-900/80 backdrop-blur-sm">
+    <section class="mb-12">
         <div class="bg-white dark:bg-slate-800 p-4 rounded-lg shadow-lg">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
 
@@ -89,7 +89,7 @@
         </div>
 
         <div class="mt-12">
-            {{ $inovasis->links() }}
+            {{ $inovasis->links(data: ['scrollTo' => false]) }}
         </div>
     </section>
 </div>

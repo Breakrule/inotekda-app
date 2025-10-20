@@ -5,25 +5,35 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Inovasi;
 use App\Models\Opd;
-use App\Models\SupportingDocument; // <-- Tambahkan ini
+use App\Models\SupportingDocument;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Hapus data lama (tambahkan juga SupportingDocument)
+        // Hapus data dari tabel
         User::query()->delete();
         Inovasi::query()->delete();
         Opd::query()->delete();
         SupportingDocument::query()->delete();
 
-        // (DIUBAH) Panggil MasterDataSeeder untuk mengisi tabel opds dan document_types
+        // (DIUBAH) Membersihkan file di root folder, BUKAN seluruh direktorinya
+        Storage::disk('public')->delete(Storage::disk('public')->files('covers'));
+        Storage::disk('public')->delete(Storage::disk('public')->files('proposals'));
+
+        // Pastikan folder ada (tidak akan error jika sudah ada)
+        Storage::disk('public')->makeDirectory('covers');
+        Storage::disk('public')->makeDirectory('proposals');
+
         $this->call(MasterDataSeeder::class);
 
-        // Buat Super Admin
+        // --- Buat Super Admin ---
         User::factory()->create([
             'name' => 'Super Admin',
             'email' => 'admin@gmail.com',
@@ -32,13 +42,13 @@ class DatabaseSeeder extends Seeder
             'nama_opd' => null,
         ]);
 
-        // Buat satu user untuk setiap OPD
+        // --- Buat User OPD ---
         $opds = Opd::all();
         $i = 1;
         foreach ($opds as $opd) {
             User::factory()->create([
                 'name' => "User " . $opd->name,
-                'email' => $i . '@inotekda.com',
+                'email' => $i . '@gmail.com',
                 'password' => Hash::make('kotabaru'),
                 'role' => 'user',
                 'nama_opd' => $opd->name,
@@ -46,60 +56,84 @@ class DatabaseSeeder extends Seeder
             $i++;
         }
 
-        // (DIUBAH) Generate 50 data inovasi dummy dengan skenario
-        // ------------------------------------------------------------------
+        // --- Generate 50 Inovasi Dummy ---
         $opdUsers = User::where('role', 'user')->get();
+        $imageManager = new ImageManager(new Driver());
 
-        // Pastikan ada user untuk dijadikan pemilik inovasi
+        // Daftar gambar sumber yang SUDAH ADA di storage/app/public/covers/dummy/
+        $dummyImagePaths = [
+            'covers/dummy/1.jpg',
+            'covers/dummy/2.jpg',
+            'covers/dummy/3.jpg',
+            'covers/dummy/4.jpg',
+            'covers/dummy/5.jpg',
+        ];
+
+        // Buat placeholder.pdf jika tidak ada
+        $dummyPdfPath = 'proposals/placeholder.pdf';
+        if (!Storage::disk('public')->exists($dummyPdfPath)) {
+            Storage::disk('public')->put($dummyPdfPath, 'This is a placeholder PDF.');
+        }
+
         if ($opdUsers->isNotEmpty()) {
-
-            // Definisikan data dukung dummy
-            $docSlug = 'regulasi-inovasi-daerah'; // Slug dari dokumen yang ingin kita isi
-            $dummyPdfPath = 'proposals/placeholder.pdf'; // Kita bisa pakai placeholder yang sama
+            $docSlug = 'regulasi-inovasi-daerah';
             $dummyPdfName = 'dummy_regulasi.pdf';
 
-            // 1. Buat 20 inovasi yang SUDAH DISETUJUI (dengan 1 data dukung)
-            for ($j = 0; $j < 20; $j++) {
+            for ($j = 0; $j < 50; $j++) {
                 $randomUser = $opdUsers->random();
-                $inovasi = Inovasi::factory()->approved()->create([
-                    'user_id' => $randomUser->id,
-                    'nama_opd' => $randomUser->nama_opd,
-                ]);
+                $sourcePath = $dummyImagePaths[array_rand($dummyImagePaths)];
 
-                // Tambahkan data dukung wajib
-                $inovasi->supportingDocuments()->create([
-                    'type' => $docSlug,
-                    'document_name' => $dummyPdfName,
-                    'file_path' => $dummyPdfPath,
-                ]);
-            }
+                // Pastikan file dummy ada sebelum mencoba membacanya
+                if (!Storage::disk('public')->exists($sourcePath)) {
+                    // Jika file dummy tidak ditemukan, lewati pembuatan gambar
+                    // Anda bisa tambahkan 'throw new \Exception("File dummy tidak ditemukan: $sourcePath");' jika ingin prosesnya gagal total
+                    continue;
+                }
 
-            // 2. Buat 20 inovasi yang BELUM DISETUJUI (tanpa data dukung)
-            for ($k = 0; $k < 20; $k++) {
-                $randomUser = $opdUsers->random();
-                Inovasi::factory()->create([
-                    'user_id' => $randomUser->id,
-                    'nama_opd' => $randomUser->nama_opd,
-                ]);
-            }
+                $absoluteSourcePath = Storage::disk('public')->path($sourcePath);
+                $fileName = Str::uuid() . '.jpg';
+                $largePath = 'covers/' . $fileName;
+                $thumbPath = 'covers/thumb_' . $fileName;
 
-            // 3. Buat 10 inovasi yang BELUM DISETUJUI (tapi DENGAN 1 data dukung)
-            // Ini untuk menguji tombol "Approve"
-            for ($l = 0; $l < 10; $l++) {
-                $randomUser = $opdUsers->random();
-                $inovasi = Inovasi::factory()->create([
-                    'user_id' => $randomUser->id,
-                    'nama_opd' => $randomUser->nama_opd,
-                ]);
+                // Buat dan simpan gambar besar (1600x900)
+                $imageLarge = $imageManager->read($absoluteSourcePath)->cover(1600, 900);
+                Storage::disk('public')->put($largePath, (string) $imageLarge->encode());
 
-                // Tambahkan data dukung wajib
-                $inovasi->supportingDocuments()->create([
-                    'type' => $docSlug,
-                    'document_name' => $dummyPdfName,
-                    'file_path' => $dummyPdfPath,
-                ]);
+                // Buat dan simpan thumbnail (400x300)
+                $imageThumb = $imageManager->read($absoluteSourcePath)->cover(400, 300);
+                Storage::disk('public')->put($thumbPath, (string) $imageThumb->encode());
+
+                // --- Skenario Approved (25 data) ---
+                if ($j < 25) {
+                    $inovasi = Inovasi::factory()->approved()->create([
+                        'user_id' => $randomUser->id,
+                        'nama_opd' => $randomUser->nama_opd,
+                        'cover_image_path' => $largePath,
+                        'cover_thumbnail_path' => $thumbPath,
+                    ]);
+                    $inovasi->supportingDocuments()->create([
+                        'type' => $docSlug,
+                        'document_name' => $dummyPdfName,
+                        'file_path' => $dummyPdfPath,
+                    ]);
+                } else {
+                    // --- Skenario Pending (25 data) ---
+                    $inovasi = Inovasi::factory()->create([
+                        'user_id' => $randomUser->id,
+                        'nama_opd' => $randomUser->nama_opd,
+                        'cover_image_path' => $largePath,
+                        'cover_thumbnail_path' => $thumbPath,
+                    ]);
+
+                    if ($j >= 25 && $j < 35) {
+                        $inovasi->supportingDocuments()->create([
+                            'type' => $docSlug,
+                            'document_name' => $dummyPdfName,
+                            'file_path' => $dummyPdfPath,
+                        ]);
+                    }
+                }
             }
         }
-        // ------------------------------------------------------------------
     }
 }
