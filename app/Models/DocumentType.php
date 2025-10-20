@@ -12,7 +12,7 @@ use Spatie\Sluggable\SlugOptions; // <-- Tambahkan ini
 class DocumentType extends Model
 {
     use HasFactory, LogsActivity, HasSlug; // Tambahkan LogsActivity
-    protected $fillable = ['name', 'slug', 'is_mandatory', 'score'];
+    protected $fillable = ['name', 'slug', 'is_mandatory', 'score', 'upload_type', 'size_limit_kb'];
 
     /**
      * (BARU) Konfigurasi untuk membuat slug secara otomatis.

@@ -16,4 +16,16 @@ class ActivityLogController extends Controller
         $activities = Activity::with(['causer', 'subject'])->latest()->paginate(20);
         return view('admin.activity-logs.index', compact('activities'));
     }
+
+    /**
+     * (BARU) Method untuk menghapus semua log aktivitas.
+     */
+    public function clear()
+    {
+        $this->authorize('viewAny', User::class); // Otorisasi yang sama
+
+        Activity::query()->delete(); // Hapus semua data dari tabel
+
+        return redirect()->route('admin.activity-logs.index')->with('success', 'Semua log aktivitas berhasil dihapus.');
+    }
 }

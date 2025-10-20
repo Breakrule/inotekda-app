@@ -6,41 +6,34 @@ use App\Models\Inovasi;
 use App\Models\Opd;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache; // 1. Tambahkan "use Cache"
 
 class PortalController extends Controller
 {
     /**
      * Menampilkan galeri inovasi publik dengan fitur unggulan, filter, dan pencarian.
      */
-    public function index(Request $request)
+    public function index()
     {
-        // Ambil semua inovasi unggulan, diurutkan dari yang terbaru
-        $allFeatured = Inovasi::whereNotNull('approved_at')
-            ->where('is_featured', true)
-            ->latest()
-            ->get();
+        $allFeatured = Cache::remember('portal_featured_inovasis', now()->addMinutes(10), function () {
+            return Inovasi::whereNotNull('approved_at')
+                ->where('is_featured', true)
+                ->latest()
+                ->get();
+        });
 
         // (BAGIAN KUNCI) Inovasi pertama menjadi "Hero", sisanya menjadi unggulan sekunder
         $heroInovasi = $allFeatured->shift(); // <- Variabel $heroInovasi dibuat di sini
         $featuredInovasis = $allFeatured->take(2);
 
+        // 4. Ambil daftar OPD dari cache (disimpan selama 1 jam)
+        $opdList = Cache::remember('portal_opd_list', now()->addHours(1), function () {
+            return Opd::orderBy('name')->get();
+        });
+
         // Query dasar untuk inovasi reguler
         $query = Inovasi::whereNotNull('approved_at')
             ->where('is_featured', false);
-
-        // Terapkan filter dan pencarian
-        if ($request->filled('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('nama_inovasi', 'like', '%' . $request->search . '%')
-                    ->orWhere('inisiator', 'like', '%' . $request->search . '%');
-            });
-        }
-        if ($request->filled('opd')) {
-            $query->where('nama_opd', $request->opd);
-        }
-        if ($request->filled('jenis')) {
-            $query->where('jenis', $request->jenis);
-        }
 
         $allFeaturedIds = Inovasi::where('is_featured', true)->pluck('id');
         $regularInovasis = $query->whereNotIn('id', $allFeaturedIds)
@@ -49,24 +42,25 @@ class PortalController extends Controller
 
         $opdList = Opd::orderBy('name')->get();
 
-        // Ambil data lokasi untuk peta sebaran
-        $lokasiInovasi = Inovasi::whereNotNull('approved_at')
-            ->select('nama_inovasi', 'slug', 'latitude', 'longitude', 'cover_image_path', 'nama_opd')
-            ->get()
-            ->map(function ($inovasi) {
-                $inovasi->cover_image_url = $inovasi->cover_image_path
-                    ? Storage::url($inovasi->cover_image_path)
-                    : 'https://via.placeholder.com/150x100.png/E2E8F0/4A5568?text=Inotekda';
-                return $inovasi;
-            });
+        // 5. Ambil data peta dari cache (disimpan selama 10 menit)
+        $lokasiInovasi = Cache::remember('portal_map_locations', now()->addMinutes(10), function () {
+            return Inovasi::whereNotNull('approved_at')
+                ->select('nama_inovasi', 'slug', 'latitude', 'longitude', 'cover_image_path', 'nama_opd')
+                ->get()
+                ->map(function ($inovasi) {
+                    $inovasi->cover_image_url = $inovasi->cover_image_path
+                        ? Storage::url($inovasi->cover_image_path)
+                        : 'https://via.placeholder.com/150x100.png/E2E8F0/4A5568?text=Inotekda';
+                    return $inovasi;
+                });
+        });
 
         $googleMapsApiKey = config('services.google.maps_api_key');
 
         return view('portal.index', compact(
-            'heroInovasi', // <-- Sekarang variabel ini ada untuk di-compact
+            'heroInovasi',
             'featuredInovasis',
-            'regularInovasis',
-            'opdList',
+            'opdList', // Ini akan kita kirim ke komponen Livewire
             'lokasiInovasi',
             'googleMapsApiKey'
         ));

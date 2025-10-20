@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\DocumentType;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class DocumentTypeController extends Controller
 {
@@ -33,9 +34,12 @@ class DocumentTypeController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:document_types,name',
             'score' => 'required|integer|min:0',
-            'is_mandatory' => 'boolean',
+            'is_mandatory' => 'nullable|boolean',
+            'upload_type' => ['required', Rule::in(['document', 'image', 'video'])],
+            'size_limit_kb' => ['nullable', 'integer', 'min:1', Rule::requiredIf(fn() => in_array($request->input('upload_type'), ['document', 'image']))],
         ]);
 
+        $validated['is_mandatory'] = $request->has('is_mandatory');
         DocumentType::create($validated);
 
         return redirect()->route('admin.document-types.index')->with('success', 'Tipe dokumen baru berhasil ditambahkan.');
@@ -76,10 +80,15 @@ class DocumentTypeController extends Controller
             $documentType->update(['score' => $request->score]);
             return back()->with('success', 'Nilai dokumen berhasil diubah.');
         }
-        // Logika untuk update nama dari halaman edit
+        // Logika untuk update dari form edit
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255|unique:document_types,name,' . $documentType->id,
+            'is_mandatory' => 'nullable|boolean',
+            'upload_type' => ['required', Rule::in(['document', 'image', 'video'])],
+            'size_limit_kb' => ['nullable', 'integer', 'min:1', Rule::requiredIf(fn() => in_array($request->input('upload_type'), ['document', 'image']))],
         ]);
+
+        $validated['is_mandatory'] = $request->has('is_mandatory');
         $documentType->update($validated);
 
         return redirect()->route('admin.document-types.index')->with('success', 'Nama dokumen berhasil diperbarui.');

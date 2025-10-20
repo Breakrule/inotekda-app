@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\InovasiController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\SupportingDocumentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\RevisionNoteController;
@@ -12,16 +11,16 @@ use App\Http\Controllers\Admin\OpdController;
 use App\Http\Controllers\Admin\DocumentTypeController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\PortalController;
+use App\Livewire\ManageSupportingDocuments;
 
 /*
 |--------------------------------------------------------------------------
 | Rute Publik (Bisa Diakses Siapa Saja)
 |--------------------------------------------------------------------------
 */
-Route::get('/', [PortalController::class, 'index'])->name('portal.index');
 
-// (DIUBAH) Rute spesifik 'create' harus ada SEBELUM rute dinamis '{slug}'
-Route::get('/inovasi/create', [InovasiController::class, 'create'])->middleware('auth')->name('inovasi.create');
+Route::get('/', [PortalController::class, 'index'])->name('portal.index');
+// Rute detail publik, ini yang menyebabkan konflik
 Route::get('/inovasi/{inovasi:slug}', [PortalController::class, 'show'])->name('portal.show');
 
 
@@ -30,40 +29,48 @@ Route::get('/inovasi/{inovasi:slug}', [PortalController::class, 'show'])->name('
 | Rute Internal (Memerlukan Login)
 |--------------------------------------------------------------------------
 */
+
+// Rute 'dashboard'
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
-    // Profile
+// Grup untuk semua rute yang memerlukan login
+Route::middleware(['auth', 'verified'])->group(function () {
+
+    // (DIUBAH) URL untuk 'create' inovasi kini unik dan tidak konflik
+    Route::get('/dashboard/inovasi/create', [InovasiController::class, 'create'])->name('inovasi.create');
+
+    // --- Rute Profil Pengguna ---
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Panel Admin
+    // --- Rute Panel Admin ---
     Route::prefix('admin')->middleware('can:viewAny,App\Models\User')->name('admin.')->group(function () {
         Route::resource('opds', OpdController::class);
         Route::resource('document-types', DocumentTypeController::class)->except(['show']);
         Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::delete('activity-logs', [ActivityLogController::class, 'clear'])->name('activity-logs.clear'); // <-- TAMBAHKAN INI
     });
 
-    // Manajemen Akun
+    // --- Rute Manajemen Akun ---
     Route::resource('users', UserController::class)->except(['show']);
 
-    // Rute Inovasi (Aksi)
+    // --- Rute Aksi Inovasi ---
     Route::post('/inovasi', [InovasiController::class, 'store'])->name('inovasi.store');
-    Route::get('/inovasi/{inovasi}/edit', [InovasiController::class, 'edit'])->name('inovasi.edit');
-    Route::patch('/inovasi/{inovasi}', [InovasiController::class, 'update'])->name('inovasi.update');
-    Route::delete('/inovasi/{inovasi}', [InovasiController::class, 'destroy'])->name('inovasi.destroy');
-    Route::patch('/inovasi/{inovasi}/approve', [InovasiController::class, 'approve'])->name('inovasi.approve');
 
-    // Data Dukung & Catatan Revisi
-    Route::get('/inovasi/{inovasi}/data-dukung', [SupportingDocumentController::class, 'index'])->name('data-dukung.index');
-    Route::post('/inovasi/{inovasi}/data-dukung', [SupportingDocumentController::class, 'store'])->name('data-dukung.store');
-    Route::delete('/data-dukung/{document}', [SupportingDocumentController::class, 'destroy'])->name('data-dukung.destroy');
-    Route::post('/inovasi/{inovasi}/notes', [RevisionNoteController::class, 'store'])->name('notes.store');
+    Route::prefix('inovasi/{inovasi}')->group(function () {
+        Route::get('edit', [InovasiController::class, 'edit'])->name('inovasi.edit');
+        Route::patch('/', [InovasiController::class, 'update'])->name('inovasi.update');
+        Route::delete('/', [InovasiController::class, 'destroy'])->name('inovasi.destroy');
+        Route::patch('approve', [InovasiController::class, 'approve'])->name('inovasi.approve');
+        Route::get('data-dukung', ManageSupportingDocuments::class)->name('data-dukung.index');
+        Route::post('notes', [RevisionNoteController::class, 'store'])->name('notes.store');
+    });
+
     Route::delete('/notes/{note}', [RevisionNoteController::class, 'destroy'])->name('notes.destroy');
 
-    // Laporan
+    // --- Rute Laporan ---
     Route::get('/laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');
     Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
 });

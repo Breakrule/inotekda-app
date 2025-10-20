@@ -45,8 +45,8 @@
                     class="bg-white dark:bg-slate-800 rounded-lg shadow-md overflow-hidden group transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
                     <a href="{{ route('portal.show', $inovasi) }}" class="block relative">
                         <div class="h-48 overflow-hidden">
-                            <img class="absolute h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                src="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : 'https://via.placeholder.com/400x300.png/E2E8F0/4A5568?text=Inotekda' }}"
+                            <img class="absolute h-full w-full object-cover ..."
+                                src="{{ $inovasi->cover_thumbnail_path ? Storage::url($inovasi->cover_thumbnail_path) : Storage::url($inovasi->cover_image_path) }}"
                                 alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}" loading="lazy">
                         </div>
 

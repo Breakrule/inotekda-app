@@ -2,8 +2,10 @@
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="bg-white dark:bg-slate-800 rounded-lg shadow-xl overflow-hidden">
             @if ($inovasi->cover_image_path)
-                <img class="h-64 lg:h-96 w-full object-cover" src="{{ Storage::url($inovasi->cover_image_path) }}"
-                    alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}">
+                <div class="h-80 w-full bg-slate-200 dark:bg-slate-900 flex items-center justify-center">
+                    <img class="h-full w-auto object-contain" src="{{ Storage::url($inovasi->cover_image_path) }}"
+                        alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}">
+                </div>
             @endif
 
             <div class="p-6 md:p-8">

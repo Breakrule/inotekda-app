@@ -19,4 +19,13 @@ class SupportingDocument extends Model
     {
         return $this->belongsTo(Inovasi::class);
     }
+
+    /**
+     * (BARU) Relasi ke model DocumentType.
+     * Menghubungkan kolom 'type' di tabel ini dengan kolom 'slug' di tabel document_types.
+     */
+    public function documentType()
+    {
+        return $this->belongsTo(DocumentType::class, 'type', 'slug');
+    }
 }

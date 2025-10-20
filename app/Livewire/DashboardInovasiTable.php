@@ -9,7 +9,7 @@ use App\Models\Opd;
 
 class DashboardInovasiTable extends Component
 {
-    use WithPagination;
+    use WithPagination; // <-- Baris ini sudah benar
 
     public string $search = '';
     public string $opd = '';

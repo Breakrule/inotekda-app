@@ -3,27 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inovasi;
+use App\Models\Opd;
+use App\Notifications\InovasiApprovedNotification;
 use Illuminate\Http\Request;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Opd; // (BARU) Tambahkan model Opd
-use Illuminate\Support\Facades\Storage; // <-- Tambahkan ini di atas
-use App\Notifications\InovasiApprovedNotification; // Tambahkan di atas
-
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth; // <-- Pastikan ini ada
+use Illuminate\Support\Str; // <-- Tambahkan ini untuk generate nama file
+use Intervention\Image\Laravel\Facades\Image;
 
 class InovasiController extends Controller
 {
-    use AuthorizesRequests;
-
     /**
-     * Menampilkan form untuk membuat data inovasi baru.
+     * Menampilkan form untuk membuat inovasi baru.
      */
     public function create()
     {
-        // (DIUBAH) Ambil data OPD dari database sebagai objek
         $opds = Opd::orderBy('name')->get();
-
         return view('inovasi.create', [
             'opds' => $opds,
             'googleMapsApiKey' => config('services.google.maps_api_key')
@@ -31,7 +26,7 @@ class InovasiController extends Controller
     }
 
     /**
-     * Menyimpan data inovasi baru ke database.
+     * Menyimpan inovasi baru ke database.
      */
     public function store(Request $request)
     {
@@ -45,41 +40,59 @@ class InovasiController extends Controller
             'latitude' => 'required',
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
-            'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120', // Maks. 5MB
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:500', // Maks. 500KB
+            'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Ukuran asli
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
         ]);
 
-        // Handle upload cover image
-        if ($request->hasFile('cover_image')) {
-            $validatedData['cover_image_path'] = $request->file('cover_image')->store('covers', 'public');
-        }
-
-        // (DIUBAH) Logika baru untuk menentukan nama_opd
+        // Handle Logika OPD
         $validatedData['nama_opd'] = $user->isSuperAdmin() ? $request->input('nama_opd') : $user->nama_opd;
 
-        // (BARU) Logika eksplisit untuk checkbox 'is_featured'
+        // Handle Logika Featured
         $validatedData['is_featured'] = $request->has('is_featured');
 
-        // Handle upload file
-        $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
-        if ($request->hasFile('cover_image')) {
-            $validatedData['cover_image_path'] = $request->file('cover_image')->store('covers', 'public');
-        }
+        // Handle User ID
         $validatedData['user_id'] = $user->id;
-        unset($validatedData['proposal'], $validatedData['cover_image']);
+
+        // Handle Upload Proposal
+        $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
+        unset($validatedData['proposal']);
+
+        // (DIUBAH) Handle Upload Gambar Sampul (Resize & Thumbnail)
+        if ($request->hasFile('cover_image')) {
+            $file = $request->file('cover_image');
+            // Buat nama file unik
+            $fileName = Str::uuid() . '.' . $file->extension();
+
+            $largePath = 'covers/' . $fileName;
+            $thumbPath = 'covers/thumb_' . $fileName;
+
+            // 1. Buat Gambar Besar (1600x900)
+            $imageLarge = Image::read($file)->cover(1600, 900);
+            Storage::disk('public')->put($largePath, (string) $imageLarge->encode());
+
+            // 2. Buat Thumbnail (400x300)
+            $imageThumb = Image::read($file)->cover(400, 300);
+            Storage::disk('public')->put($thumbPath, (string) $imageThumb->encode());
+
+            $validatedData['cover_image_path'] = $largePath;
+            $validatedData['cover_thumbnail_path'] = $thumbPath;
+
+            unset($validatedData['cover_image']);
+        }
 
         Inovasi::create($validatedData);
+
         return redirect()->route('dashboard')->with('success', 'Data inovasi berhasil disimpan!');
     }
 
-    // Method baru untuk menampilkan halaman edit
+    /**
+     * Menampilkan form untuk mengedit inovasi.
+     */
     public function edit(Inovasi $inovasi)
     {
         $this->authorize('update', $inovasi);
-        // (DIUBAH) Ambil data OPD dari database sebagai objek
         $opds = Opd::orderBy('name')->get();
-
         return view('inovasi.edit', [
             'inovasi' => $inovasi,
             'opds' => $opds,
@@ -87,30 +100,14 @@ class InovasiController extends Controller
         ]);
     }
 
-    // Method baru untuk menghapus data
-    public function destroy(Inovasi $inovasi)
-    {
-        $this->authorize('delete', $inovasi); // Cek hak akses
-        $inovasi->delete();
-        return back()->with('success', 'Inovasi berhasil dihapus.');
-    }
-
-    // Method baru untuk menyetujui
-    public function approve(Inovasi $inovasi)
-    {
-        $this->authorize('approve', arguments: $inovasi); // Cek hak akses
-        $inovasi->update(['approved_at' => now()]);
-        $inovasi->user->notify(new InovasiApprovedNotification($inovasi));
-
-        return back()->with('success', 'Inovasi berhasil disetujui.');
-    }
-
+    /**
+     * Memperbarui inovasi di database.
+     */
     public function update(Request $request, Inovasi $inovasi)
     {
-        // 1. Otorisasi: Pastikan user berhak mengupdate
         $this->authorize('update', $inovasi);
         $user = Auth::user();
-        // 2. Validasi (buat proposal nullable)
+
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
@@ -119,31 +116,74 @@ class InovasiController extends Controller
             'latitude' => 'required',
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
-            'proposal' => 'nullable|file|mimes:pdf,doc,docx|max:5120', // Maks. 5MB
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:500', // Maks. 500KB
+            'proposal' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
         ]);
 
-        // (DIUBAH) Logika baru untuk menentukan nama_opd
         if ($user->isSuperAdmin()) {
             $validatedData['nama_opd'] = $request->input('nama_opd');
         }
-        // (BARU & PENTING) Logika eksplisit untuk checkbox 'is_featured'
         $validatedData['is_featured'] = $request->has('is_featured');
 
-        // Handle upload file
+        // Handle Proposal (jika ada file baru)
         if ($request->hasFile('proposal')) {
             Storage::disk('public')->delete($inovasi->proposal_path);
             $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
         }
+
+        // (DIUBAH) Handle Gambar Sampul (jika ada file baru)
         if ($request->hasFile('cover_image')) {
-            Storage::disk('public')->delete($inovasi->cover_image_path);
-            $validatedData['cover_image_path'] = $request->file('cover_image')->store('covers', 'public');
+            // 1. Hapus gambar lama (besar dan thumbnail)
+            Storage::disk('public')->delete([$inovasi->cover_image_path, $inovasi->cover_thumbnail_path]);
+
+            // 2. Buat gambar baru
+            $file = $request->file('cover_image');
+            $fileName = Str::uuid() . '.' . $file->extension();
+            $largePath = 'covers/' . $fileName;
+            $thumbPath = 'covers/thumb_' . $fileName;
+
+            $imageLarge = Image::read($file)->cover(1600, 900);
+            Storage::disk('public')->put($largePath, (string) $imageLarge->encode());
+
+            $imageThumb = Image::read($file)->cover(400, 300);
+            Storage::disk('public')->put($thumbPath, (string) $imageThumb->encode());
+
+            $validatedData['cover_image_path'] = $largePath;
+            $validatedData['cover_thumbnail_path'] = $thumbPath;
         }
 
         unset($validatedData['proposal'], $validatedData['cover_image']);
         $inovasi->update($validatedData);
-        // 5. Redirect ke dashboard
+
         return redirect()->route('dashboard')->with('success', 'Data inovasi berhasil diupdate!');
+    }
+
+    /**
+     * Menghapus inovasi.
+     */
+    public function destroy(Inovasi $inovasi)
+    {
+        $this->authorize('delete', $inovasi);
+        // Hapus file terkait sebelum menghapus record
+        Storage::disk('public')->delete($inovasi->proposal_path);
+        Storage::disk('public')->delete([$inovasi->cover_image_path, $inovasi->cover_thumbnail_path]);
+        // (Opsional: hapus juga data dukung)
+
+        $inovasi->delete();
+        return back()->with('success', 'Inovasi berhasil dihapus.');
+    }
+
+    /**
+     * Menyetujui inovasi.
+     */
+    public function approve(Inovasi $inovasi)
+    {
+        $this->authorize('approve', $inovasi);
+        $inovasi->update(['approved_at' => now()]);
+
+        $inovasi->user->notify(new InovasiApprovedNotification($inovasi));
+
+        return back()->with('success', 'Inovasi berhasil disetujui.');
     }
 }

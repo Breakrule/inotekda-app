@@ -81,9 +81,10 @@
 <div class="mb-4">
     <x-input-label for="cover_image" value="Gambar Sampul (Opsional, Maks. 500KB)" />
     @isset($inovasi)
-        @if ($inovasi->cover_image_path)
-            <img src="{{ Storage::url($inovasi->cover_image_path) }}" alt="Cover saat ini"
-                class="mt-2 w-48 h-auto rounded-md">
+        @if ($inovasi->cover_thumbnail_path)
+            <img src="{{ Storage::url($inovasi->cover_thumbnail_path) }}" alt="Cover saat ini" ...>
+        @elseif ($inovasi->cover_image_path)
+            <img src="{{ Storage::url($inovasi->cover_image_path) }}" alt="Cover saat ini" ...>
         @endif
     @endisset
     <x-text-input id="cover_image" name="cover_image" type="file" class="mt-2 block w-full" />

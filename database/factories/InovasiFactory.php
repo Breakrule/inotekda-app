@@ -27,6 +27,7 @@ class InovasiFactory extends Factory
             'approved_at' => null, // Secara default, inovasi tidak disetujui
             // (BARU) Pilih satu gambar secara acak dari daftar
             'cover_image_path' => fake()->randomElement($dummyImages),
+            'cover_thumbnail_path' => fake()->randomElement($dummyImages), // <-- TAMBAHKAN INI
         ];
     }
 
