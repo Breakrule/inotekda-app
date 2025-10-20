@@ -71,12 +71,6 @@
                 </td>
 
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <!-- (BARU) BLOK UNTUK DEBUGGING -->
-                    <div class="text-xs text-red-500">
-                        Auth ID: {{ auth()->id() }} <br>
-                        Inovasi User ID: {{ $inovasi->user_id }} <br>
-                        Is Owner: {{ auth()->id() === $inovasi->user_id ? 'YA' : 'TIDAK' }}
-                    </div>
                     <div class="flex items-center space-x-1">
                         <!-- (DIUBAH) Gunakan pengecekan eksplisit -->
                         @can('update', $inovasi)

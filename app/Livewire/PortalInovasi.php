@@ -56,7 +56,7 @@ class PortalInovasi extends Component
         }
 
         return view('livewire.portal-inovasi', [
-            'inovasis' => $query->latest()->paginate(8),
+            'inovasis' => $query->latest()->paginate(12),
         ]);
     }
 }
