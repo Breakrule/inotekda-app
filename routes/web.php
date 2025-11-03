@@ -10,8 +10,10 @@ use App\Http\Controllers\RevisionNoteController;
 use App\Http\Controllers\Admin\OpdController;
 use App\Http\Controllers\Admin\DocumentTypeController;
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Livewire\Admin\ManageDocumentTypes;
 use App\Http\Controllers\PortalController;
 use App\Livewire\ManageSupportingDocuments;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -48,7 +50,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // --- Rute Panel Admin ---
     Route::prefix('admin')->middleware('can:viewAny,App\Models\User')->name('admin.')->group(function () {
         Route::resource('opds', OpdController::class);
-        Route::resource('document-types', DocumentTypeController::class)->except(['show']);
+        // Rute 'index' sekarang ditangani oleh Livewire
+        Route::get('document-types', ManageDocumentTypes::class)->name('document-types.index');
+        // Rute resource lainnya (create, store, edit, update, destroy) tetap ditangani oleh Controller
+        Route::resource('document-types', DocumentTypeController::class)->except(['show', 'index']);
         Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::delete('activity-logs', [ActivityLogController::class, 'clear'])->name('activity-logs.clear'); // <-- TAMBAHKAN INI
     });
