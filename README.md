@@ -1,159 +1,133 @@
-# Inotekda Kotabaru
+# Aplikasi Inovasi Daerah (Inotekda) Kotabaru
 
 **"Inovasi Bersatu, Membangun Bumi Sa-ijaan"**
 
-Inotekda Kotabaru adalah aplikasi web internal yang dirancang khusus untuk **BAPPERIDA Kabupaten Kotabaru**. Aplikasi ini berfungsi sebagai platform digital terpusat untuk menghimpun, mengelola, memvalidasi, dan memonitor seluruh data inovasi dari berbagai Organisasi Perangkat Daerah (OPD) di lingkungan pemerintah daerah.
+Aplikasi Inotekda Kotabaru adalah platform web terpadu yang dirancang untuk BAPPERIDA Kabupaten Kotabaru. Aplikasi ini memiliki dua fungsi utama:
+1.  **Sistem Manajemen Internal**: Sebagai alat bantu bagi Super Admin (BAPPERIDA) dan User OPD untuk menginput, mengelola, memvalidasi, dan memonitor data inovasi daerah.
+2.  **Portal Publik**: Sebagai etalase publik untuk memamerkan inovasi-inovasi yang telah disetujui kepada masyarakat.
 
-Tujuan utamanya adalah untuk menstandarisasi proses, meningkatkan transparansi, dan menyediakan data yang akurat bagi pimpinan dalam mengambil keputusan terkait pengembangan inovasi daerah.
+Aplikasi ini dibangun dengan fokus pada performa, *user experience* modern, dan kemandirian admin.
 
+---
 
+## Tumpukan Teknologi (Tech Stack)
+
+Aplikasi ini dibangun menggunakan tumpukan teknologi modern yang berpusat pada ekosistem Laravel.
+
+### Backend (Sisi Server)
+* **Framework**: Laravel 12
+* **Bahasa**: PHP 8.4
+* **Komponen Interaktif**: **Livewire 3** (digunakan untuk semua filter, pencarian, dan tabel dinamis tanpa *refresh* halaman).
+* **Database**: MySQL (dikonfigurasi dengan *Full-Text Search*).
+* **Manipulasi Gambar**: `Intervention/Image` (untuk membuat *thumbnail* 1600x900px dan 400x300px secara otomatis).
+* **Paket Utama**:
+    * `spatie/laravel-activitylog`: Untuk fitur Audit Trail (Log Aktivitas).
+    * `spatie/laravel-sluggable`: Untuk URL yang ramah di Portal Publik.
+    * `maatwebsite/excel`: Untuk ekspor data ke Excel.
+    * `barryvdh/laravel-dompdf`: Untuk ekspor data ke PDF.
+
+### Frontend (Sisi Klien)
+* **CSS Framework**: Tailwind CSS (dengan mode Terang/Gelap).
+* **JavaScript**: Alpine.js (untuk interaksi UI ringan seperti modal, *dropdown*, dan *pop-up*).
+* **Build Tool**: Vite (untuk kompilasi aset CSS/JS).
+* **Layanan API**:
+    * **Google Maps API**: Digunakan untuk input koordinat (dengan *autocomplete*) dan Peta Sebaran Inovasi di portal.
+    * **Swiper.js**: Untuk *carousel* "Inovasi Unggulan" di halaman utama.
 
 ---
 
 ## Fitur Utama
 
-Aplikasi ini dibangun dengan fungsionalitas yang kaya dan dirancang untuk alur kerja yang efisien antara pengguna OPD dan Super Admin.
+### 1. Portal Publik (Frontend)
+* **Hero Section Dinamis**: Menampilkan *carousel* inovasi yang ditandai sebagai "Unggulan" oleh admin.
+* **Pencarian & Filter Livewire**: Pencarian *real-time* (saat mengetik) yang mencakup Nama Inovasi dan Inisiator. Filter juga bersifat dinamis tanpa *refresh* halaman.
+* **Galeri Inovasi**: Tampilan galeri modern dengan 12 inovasi per halaman.
+* **Optimasi Gambar**:
+    * Kartu galeri memuat *thumbnail* **400x300px** (`object-contain`) agar ringan dan tidak terpotong.
+    * Semua gambar galeri menggunakan `loading="lazy"` untuk mempercepat *load* awal halaman.
+* **Peta Sebaran Inovasi**: Peta Google Maps interaktif yang menampilkan semua lokasi inovasi.
+    * **Info Window Kustom**: Menampilkan foto, nama, OPD, dan link detail saat pin diklik.
+    * **Spiderfier**: Mengatasi masalah pin yang tumpang tindih (lokasi sama) dengan melebarkannya saat diklik.
+* **Halaman Detail Inovasi**: Halaman detail untuk setiap inovasi, lengkap dengan gambar sampul (versi besar **1600x900px**), deskripsi, daftar dokumen, dan peta lokasi.
+* **Desain Responsif**: Sepenuhnya dapat diakses di perangkat *mobile*.
 
-### 1. Dashboard Monitoring Interaktif
-Dashboard utama adalah pusat informasi yang memberikan gambaran lengkap secara visual dan data tabel.
-- **Kartu Statistik Utama**: Menampilkan data kunci secara menonjol, seperti Total Inovasi, Jumlah Disetujui, dan Jumlah Menunggu Persetujuan.
-- **Panel Aksi Cepat**: Notifikasi khusus untuk Super Admin yang menampilkan jumlah inovasi yang memerlukan persetujuan.
-- **Grafik Tren Inovasi**: Grafik garis (*line chart*) yang menampilkan tren inovasi yang diinput selama 12 bulan terakhir.
-- **Grafik Sebaran OPD**: Grafik lingkaran (*doughnut chart*) interaktif yang menunjukkan persentase kontribusi inovasi dari setiap OPD.
-- **Tabel Statistik OPD**: Daftar peringkat OPD berdasarkan jumlah total inovasi dan jumlah yang telah disetujui.
-- **Filter & Pencarian Lanjutan**: Pengguna dapat memfilter data inovasi berdasarkan **OPD** dan **Status**, serta melakukan pencarian *server-side* yang cepat berdasarkan **Nama Inovasi** atau **Nama Inisiator**.
+### 2. Dashboard & Alur Kerja Internal (Backend)
+* **Sistem Peran (RBAC)**:
+    * **Super Admin**: Kontrol penuh, dapat melihat semua data dan mengelola sistem.
+    * **User OPD**: Hanya dapat melihat inovasi dari OPD-nya sendiri (melalui menu "Inovasi Saya") dan menginput inovasi baru.
+* **Dashboard Analitik**: Menampilkan ringkasan (Total, Approved, Pending), *Doughnut Chart* (Sebaran OPD), dan *Line Chart* (Tren Inovasi).
+* **Tabel Inovasi Livewire**: Filter dan pencarian di dashboard juga bersifat *real-time* tanpa *refresh* halaman.
+* **Paginasi Mulus**: Paginasi di Livewire tidak "melompat ke atas" (`scrollTo: false`), memberikan pengalaman *scrolling* yang lancar.
+* **Manajemen Input Inovasi**:
+    * Form input dengan peta Google Maps (Places Autocomplete).
+    * Logika *auto-resize* gambar saat diunggah (membuat versi 1600x900px dan 400x300px).
+* **Manajemen Data Dukung (Full Livewire)**:
+    * Seluruh halaman (upload, hapus) dikelola oleh Livewire tanpa *refresh* halaman.
+    * **Input Dinamis**: Form input otomatis berubah menjadi **Input File** atau **Input URL** berdasarkan tipe dokumen (Dokumen, Gambar, Video).
+    * **Validasi Real-time**: Menampilkan *pop-up* error modal jika file terlalu besar atau format salah, lengkap dengan tombol untuk situs kompresi.
 
-### 2. Manajemen Inovasi & Data Dukung
-Alur kerja inti dari aplikasi ini, mulai dari pengajuan hingga persetujuan.
-- **Input Inovasi Terikat OPD**: Pengguna biasa hanya dapat menginput inovasi untuk OPD tempat mereka terdaftar, memastikan integritas data.
-- **Checklist Data Dukung**: Setiap inovasi memiliki halaman khusus untuk mengelola 20 jenis dokumen pendukung yang spesifik, yang dibedakan antara **Wajib** dan Opsional.
-- **Logika Persetujuan Cerdas**: Super Admin tidak dapat menyetujui sebuah inovasi jika **seluruh dokumen wajib belum terpenuhi**.
-- **Sistem Catatan Revisi**: Super Admin dapat meninggalkan catatan atau feedback di halaman data dukung untuk memberikan arahan perbaikan kepada pengguna OPD.
+### 3. Panel Admin (Manajemen Master Data)
+* **Manajemen Akun**: CRUD penuh untuk akun pengguna.
+* **Manajemen Master OPD**: CRUD penuh untuk daftar OPD.
+* **Manajemen Master Dokumen**:
+    * CRUD penuh untuk 20+ tipe dokumen pendukung.
+    * Admin dapat mengatur **Nama Dokumun**, **Status Wajib**, **Nilai (Score)**, **Tipe Unggahan** (Dokumen/Gambar/Video), dan **Batas Ukuran File** (dalam KB).
 
-### 3. Sistem Peran & Hak Akses (RBAC)
-Aplikasi ini memiliki dua tingkat otorisasi yang jelas:
-- **Super Admin**:
-  - Akses penuh ke semua fitur dan data.
-  - Kewenangan untuk **menyetujui (approve)**, mengedit, dan menghapus semua inovasi.
-  - Dapat **mengelola akun pengguna** (membuat, mengedit, menghapus user untuk setiap OPD).
-- **User Biasa (Perwakilan OPD)**:
-  - Hanya dapat melihat dan mengelola inovasi yang diinput olehnya.
-  - Dapat mengunggah dan mengelola data dukung untuk inovasinya.
-
-### 4. Fitur Profesional & Jangka Panjang
-Fitur tambahan yang membuat aplikasi ini matang dan siap untuk penggunaan jangka panjang.
-- **Laporan & Ekspor Data**: Super Admin dapat mengekspor data inovasi (yang sudah terfilter) ke format **Excel** dan **PDF**.
-- **Manajemen Akun**: Antarmuka CRUD (Create, Read, Update, Delete) penuh bagi Super Admin untuk mengelola akun pengguna.
-- **Notifikasi Email**: Sistem secara otomatis mengirim email kepada pengguna saat inovasinya disetujui.
-- **Tema Terang & Gelap**: Pengguna dapat memilih tema tampilan yang nyaman, dan preferensi ini akan tersimpan.
-
----
-
-## Teknologi yang Digunakan
-- **Backend**: Laravel 12
-- **Frontend**: Blade, Tailwind CSS, Alpine.js
-- **Database**: MySQL
-- **Pustaka Eksternal**:
-  - **Chart.js**: Untuk semua visualisasi data grafik.
-  - **Mapbox GL JS**: Untuk input koordinat dengan pencarian lokasi.
-  - **Maatwebsite/Excel**: Untuk fungsionalitas ekspor ke Excel.
-  - **Barryvdh/laravel-dompdf**: Untuk fungsionalitas ekspor ke PDF.
+### 4. Fitur Profesional & Keamanan
+* **Laporan & Ekspor**: Mengunduh data yang sudah terfilter di dashboard sebagai file **Excel** atau **PDF** (interaktif dengan *hyperlink* ke portal).
+* **Audit Trail**: Halaman "Log Aktivitas" yang mencatat semua aksi penting (Create, Update, Delete, Approve) di seluruh aplikasi.
+* **Notifikasi Email**: Sistem mengirim email ke pengguna saat inovasi mereka disetujui (dikonfigurasi dengan SMTP server).
 
 ---
 
-## Panduan Instalasi & Penggunaan
+## Panduan Instalasi Lokal (Menggunakan Laragon)
 
-Berikut adalah langkah-langkah lengkap untuk menjalankan proyek ini dari awal di lingkungan pengembangan lokal (direkomendasikan menggunakan **Laragon** di Windows).
+1.  **Instal Prasyarat**:
+    * Laragon (Full)
+    * Node.js (LTS)
+    * Composer
+    * Git
 
-### A. Prasyarat
-Pastikan perangkat lunak berikut sudah terinstal di komputer Anda:
-1.  **Laragon**: Unduh edisi Full dari [laragon.org](https://laragon.org/download/).
-2.  **Git**: Unduh dari [git-scm.com](https://git-scm.com/download/win).
-3.  **Node.js (LTS)**: Unduh versi LTS dari [nodejs.org](https://nodejs.org/).
-4.  **Composer**: Unduh dari [getcomposer.org](https://getcomposer.org/download/).
+2.  **Clone Proyek**:
+    * Buka terminal Laragon, masuk ke folder `www` (`cd C:\laragon\www`).
+    * Jalankan: `git clone [URL_GITHUB_ANDA] inotekda-app`
+    * Masuk ke folder: `cd inotekda-app`
 
-### B. Langkah-langkah Instalasi
-1.  **Clone Repository**
-    Buka terminal (rekomendasi: Terminal bawaan Laragon), masuk ke direktori `www`, lalu jalankan:
-    ```bash
-    git clone [URL_REPOSITORY_GITHUB_ANDA]
-    cd [NAMA_FOLDER_PROYEK]
-    ```
+3.  **Setup Backend**:
+    * `composer install`
+    * `copy .env.example .env`
+    * `php artisan key:generate`
+    * Buat database baru di Laragon (misal: `inotekda_db`).
+    * Atur file `.env` Anda dengan kredensial database (username `root`, password kosong) dan **Google Maps API Key**.
+    * Atur `APP_URL=http://inotekda-app.test`
 
-2.  **Instal Dependensi**
-    Jalankan perintah berikut untuk menginstal semua package yang dibutuhkan.
-    ```bash
-    composer install
-    npm install
-    ```
+4.  **Setup Frontend**:
+    * `npm install`
+    * `npm run build` (atau `npm run dev` untuk pengembangan)
 
-3.  **Konfigurasi Lingkungan (`.env`)**
-    ```bash
-    # Salin file contoh
-    copy .env.example .env
+5.  **Finalisasi Database & Storage**:
+    * **Siapkan Gambar Dummy**: Buat folder `storage/app/public/covers/dummy/` dan isi dengan 5 gambar (`1.jpg`, `2.jpg`, dst.).
+    * **Jalankan Migrasi & Seeder**:
+        ```bash
+        php artisan migrate:fresh --seed
+        ```
+    * **Buat Symbolic Link (Wajib untuk Gambar)**:
+        ```bash
+        php artisan storage:link
+        ```
+        *(Jika gagal, jalankan terminal sebagai Administrator, hapus `public/storage` jika ada, lalu jalankan lagi).*
 
-    # Generate kunci aplikasi unik
-    php artisan key:generate
-    ```
-
-4.  **Atur File `.env`**
-    Buka file `.env` dan sesuaikan baris-baris berikut:
-    ```env
-    DB_CONNECTION=mysql
-    DB_HOST=127.0.0.1
-    DB_PORT=3306
-    DB_DATABASE=inotekda  # Pastikan nama database ini sudah Anda buat di Laragon
-    DB_USERNAME=root
-    DB_PASSWORD=
-
-    # Jangan lupa isi Mapbox Token Anda!
-    MAPBOX_TOKEN=pk.xxxxxxxxxxxxxxxxxxxx
-
-    # Konfigurasi Mailtrap untuk notifikasi email
-    MAIL_MAILER=smtp
-    MAIL_HOST=sandbox.smtp.mailtrap.io
-    MAIL_PORT=2525
-    MAIL_USERNAME=...
-    MAIL_PASSWORD=...
-    ```
-
-5.  **Migrasi & Seeding Database**
-    Perintah ini akan membuat semua tabel dan mengisi data awal (akun admin, akun OPD, dan 10 inovasi dummy).
-    ```bash
-    php artisan migrate:fresh --seed
-    ```
-
-6.  **Buat Symbolic Link**
-    Penting agar file proposal dan data dukung bisa diakses.
-    ```bash
-    php artisan storage:link
-    ```
-
-### C. Menjalankan Aplikasi
-1.  **Jalankan Aset Frontend**: Buka satu terminal dan jalankan perintah ini (biarkan tetap berjalan).
-    ```bash
-    npm run dev
-    ```
-
-2.  **Jalankan Server Backend**: Buka terminal **baru** dan jalankan server Laravel.
-    ```bash
-    php artisan serve
-    ```
-    Aplikasi Anda kini siap diakses di **http://127.0.0.1:8000**.
+6.  **Akses Aplikasi**:
+    * Pastikan Laragon berjalan.
+    * Akses "Pretty URL" Anda di browser: **`http://inotekda-app.test`**
 
 ---
 
-## Akun Demo
-Gunakan akun berikut untuk login dan menguji fungsionalitas:
+## Akun Demo (Lokal)
 
-* **Role**: Super Admin
-    * **Email**: `admin@gmail.com`
-    * **Password**: `1`
-
-* **Role**: User Biasa (Contoh)
-    * **Email**: `1@inotekda.loc` (atau `2@inotekda.loc`, dst.)
-    * **Password**: `kotabaru`
-
----
-
-**Copyright © 2025 - Inotekda Kotabaru**
+* **Super Admin**:
+    * Email: `admin@gmail.com`
+    * Password: `1`
+* **User OPD**:
+    * Email: `1@inotekda.loc`
+    * Password: `kotabaru`
