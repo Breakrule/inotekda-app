@@ -42,6 +42,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // (DIUBAH) URL untuk 'create' inovasi kini unik dan tidak konflik
     Route::get('/dashboard/inovasi/create', [InovasiController::class, 'create'])->name('inovasi.create');
 
+    // (BARU) Rute untuk "Inovasi Saya"
+    Route::get('/inovasi-saya', [InovasiController::class, 'myInnovations'])->name('inovasi.saya');
+
     // --- Rute Profil Pengguna ---
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

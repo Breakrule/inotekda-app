@@ -186,4 +186,22 @@ class InovasiController extends Controller
 
         return back()->with('success', 'Inovasi berhasil disetujui.');
     }
+
+    /**
+     * (BARU) Menampilkan inovasi hanya untuk OPD pengguna yang login.
+     */
+    public function myInnovations()
+    {
+        $user = Auth::user();
+
+        // Ambil inovasi HANYA dari OPD pengguna yang login
+        $inovasis = Inovasi::where('nama_opd', $user->nama_opd)
+            ->with(['user', 'supportingDocuments']) // Eager load
+            ->latest()
+            ->paginate(10); // Paginasi 10 data per halaman
+
+        $authUserId = $user->id; // Diperlukan oleh partial inovasi-table
+
+        return view('inovasi.saya', compact('inovasis', 'authUserId'));
+    }
 }

@@ -11,6 +11,7 @@ class DashboardInovasiTable extends Component
 {
     use WithPagination; // <-- Baris ini sudah benar
 
+    // (DIHAPUS) Atribut #[Url] dihapus dari properti
     public string $search = '';
     public string $opd = '';
     public string $status = '';

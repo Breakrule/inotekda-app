@@ -13,6 +13,7 @@ class PortalInovasi extends Component
 
     protected $paginationTheme = 'tailwind';
 
+    // (DIHAPUS) Atribut #[Url] dihapus dari properti
     public string $search = '';
     public string $opd = '';
     public string $jenis = '';
