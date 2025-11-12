@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Livewire\Admin\ManageDocumentTypes;
 use App\Http\Controllers\PortalController;
 use App\Livewire\ManageSupportingDocuments;
+// use App\Http\Controllers\SupportingDocumentController; // (Dihapus karena tidak lagi digunakan)
 
 
 /*
@@ -22,7 +23,6 @@ use App\Livewire\ManageSupportingDocuments;
 */
 
 Route::get('/', [PortalController::class, 'index'])->name('portal.index');
-// Rute detail publik, ini yang menyebabkan konflik
 Route::get('/inovasi/{inovasi:slug}', [PortalController::class, 'show'])->name('portal.show');
 
 
@@ -32,17 +32,12 @@ Route::get('/inovasi/{inovasi:slug}', [PortalController::class, 'show'])->name('
 |--------------------------------------------------------------------------
 */
 
-// Rute 'dashboard'
-Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified'])->name('dashboard');
-
-// Grup untuk semua rute yang memerlukan login
+// (DIUBAH) Grup middleware utama sekarang mencakup SEMUA rute yang memerlukan login
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // (DIUBAH) URL untuk 'create' inovasi kini unik dan tidak konflik
-    Route::get('/dashboard/inovasi/create', [InovasiController::class, 'create'])->name('inovasi.create');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // (BARU) Rute untuk "Inovasi Saya"
+    Route::get('/dashboard/inovasi/create', [InovasiController::class, 'create'])->name('inovasi.create');
     Route::get('/inovasi-saya', [InovasiController::class, 'myInnovations'])->name('inovasi.saya');
 
     // --- Rute Profil Pengguna ---
@@ -53,12 +48,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // --- Rute Panel Admin ---
     Route::prefix('admin')->middleware('can:viewAny,App\Models\User')->name('admin.')->group(function () {
         Route::resource('opds', OpdController::class);
-        // Rute 'index' sekarang ditangani oleh Livewire
         Route::get('document-types', ManageDocumentTypes::class)->name('document-types.index');
-        // Rute resource lainnya (create, store, edit, update, destroy) tetap ditangani oleh Controller
         Route::resource('document-types', DocumentTypeController::class)->except(['show', 'index']);
         Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
-        Route::delete('activity-logs', [ActivityLogController::class, 'clear'])->name('activity-logs.clear'); // <-- TAMBAHKAN INI
+        Route::delete('activity-logs', [ActivityLogController::class, 'clear'])->name('activity-logs.clear');
     });
 
     // --- Rute Manajemen Akun ---

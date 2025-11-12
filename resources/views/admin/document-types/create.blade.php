@@ -31,6 +31,7 @@
                                 <option value="document">Dokumen (pdf, doc, docx)</option>
                                 <option value="image">Gambar (jpg, png)</option>
                                 <option value="video">Link Video (URL)</option>
+                                <option value="file">File (Dokumen/Gambar)</option>
                             </select>
                         </div>
 

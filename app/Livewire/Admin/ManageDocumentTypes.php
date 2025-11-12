@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use App\Models\DocumentType;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Exception;
 
@@ -16,6 +17,11 @@ class ManageDocumentTypes extends Component
     public function mount()
     {
         $this->scores = DocumentType::orderBy('id')->pluck('score', 'id')->toArray();
+
+        // (BARU) Cek flash message dari session setelah redirect
+        if (session()->has('success')) {
+            $this->dispatch('show-feedback', message: session('success'), type: 'success');
+        }
     }
 
     public function toggleMandatory($docId)

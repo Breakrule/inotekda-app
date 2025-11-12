@@ -1,6 +1,5 @@
 <x-guest-layout>
-    <!-- (BARU) Tombol Kembali ke Portal di Header -->
-    <header class="absolute top-0 left-0 p-6">
+    <header class="absolute top-0 left-0 p-6 z-10">
         <a href="{{ route('portal.index') }}"
             class="inline-flex items-center text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -12,24 +11,13 @@
     </header>
 
     <div class="w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
-        <!-- (DIUBAH) Tambahkan 'relative' untuk posisi ikon X -->
         <div
             class="relative grid grid-cols-1 md:grid-cols-2 min-h-[70vh] bg-white dark:bg-slate-800 rounded-2xl shadow-2xl overflow-hidden">
 
-            <!-- (BARU) Ikon X untuk menutup -->
-            <a href="{{ route('portal.index') }}"
-                class="absolute top-0 right-0 m-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors z-10">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                    </path>
-                </svg>
-            </a>
-
-            <!-- Kolom Kiri: Form Login -->
             <div class="p-8 md:p-12 flex flex-col justify-center">
-                <div class="max-w-md mx-auto w-full">
+                <div class="max-w-md mx-auto w-full" x-data="{ showResetModal: false }">
                     <div class="text-center mb-8">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo Inotekda" class="mx-auto h-16 w-auto">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo Inotekda" class="mx-auto h-32 w-auto">
                     </div>
                     <h2 class="text-3xl font-bold text-slate-900 dark:text-slate-100 text-center">Login</h2>
                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 text-center">Selamat datang kembali!
@@ -40,7 +28,6 @@
                     <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-6">
                         @csrf
 
-                        <!-- Email/Username -->
                         <div>
                             <x-input-label for="email" value="Email" class="sr-only" />
                             <div class="relative">
@@ -58,7 +45,6 @@
                             <x-input-error :messages="$errors->get('email')" class="mt-2" />
                         </div>
 
-                        <!-- (DIUBAH) Password sekarang menggunakan komponen x-text-input agar sama -->
                         <div class="mt-4" x-data="{ show: false }">
                             <x-input-label for="password" value="Password" class="sr-only" />
                             <div class="relative">
@@ -70,11 +56,9 @@
                                             clip-rule="evenodd" />
                                     </svg>
                                 </div>
-
                                 <input id="password" name="password" required autocomplete="current-password"
                                     placeholder="Password" x-bind:type="show ? 'text' : 'password'"
                                     class="pl-10 pr-10 block w-full border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300 focus:border-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm">
-
                                 <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
                                     <button type="button" @click="show = !show"
                                         class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
@@ -97,6 +81,23 @@
                             </div>
                             <x-input-error :messages="$errors->get('password')" class="mt-2" />
                         </div>
+
+                        <div class="flex items-center justify-between">
+                            <label for="remember_me" class="inline-flex items-center">
+                                <input id="remember_me" type="checkbox"
+                                    class="rounded dark:bg-slate-900 border-gray-300 dark:border-slate-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-slate-800"
+                                    name="remember">
+                                <span
+                                    class="ms-2 text-sm text-slate-600 dark:text-slate-400">{{ __('Remember me') }}</span>
+                            </label>
+
+                            @if (Route::has('password.request'))
+                                <button type="button" @click.prevent="showResetModal = true"
+                                    class="underline text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-slate-800">
+                                    {{ __('Forgot your password?') }}
+                                </button>
+                            @endif
+                        </div>
                         <div>
                             <x-primary-button
                                 class="w-full justify-center bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600">
@@ -104,16 +105,46 @@
                             </x-primary-button>
                         </div>
                     </form>
+
+                    <div x-show="showResetModal" x-transition:enter="ease-out duration-300"
+                        x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                        x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100"
+                        x-transition:leave-end="opacity-0" x-cloak
+                        class="fixed inset-0 z-50 flex items-center justify-center p-4">
+                        <div @click="showResetModal = false" class="fixed inset-0 bg-gray-900 bg-opacity-75"></div>
+                        <div @click.outside="showResetModal = false"
+                            class="relative bg-white dark:bg-slate-800 rounded-lg shadow-xl p-6 w-full max-w-sm text-center">
+                            <div
+                                class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-800/50 p-2 flex items-center justify-center mx-auto">
+                                <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-gray-100">Reset Password</h3>
+                            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                                Untuk me-reset password Anda, silakan hubungi Super Admin BAPPERIDA.
+                            </p>
+                            <div class="mt-6">
+                                <button @click="showResetModal = false" type="button"
+                                    class="w-full px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-md hover:bg-indigo-500">
+                                    Saya Mengerti
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <!-- Kolom Kanan: Branding & Gambar -->
+
             <div
                 class="hidden md:flex items-center justify-center relative bg-gradient-to-br from-indigo-500 to-purple-600 rounded-r-2xl">
                 <div class="p-8 text-white text-center max-w-sm relative z-10">
-                    <div class="bg-white/20 backdrop-blur-lg rounded-xl p-8">
-                        <img src="{{ asset('images/logo-lama.png') }}" alt="Logo Kotabaru" class="w-42 h-52 mx-auto mb-6">
-                        <h2 class="text-3xl font-bold">Inovasi Bersatu,</h2>
-                        <p class="mt-2 text-lg">Membangun Bumi Sa-ijaan</p>
+                    <div class="bg-white/10 backdrop-blur-lg rounded-xl p-8">
+                        <img src="{{ asset('images/logo-lama.png') }}" alt="Logo Inotekda"
+                            class="h-40 w-auto mx-auto mb-6">
+                        {{-- <h2 class="text-3xl font-bold">Inovasi Bersatu,</h2> --}}
+                        {{-- <p class="mt-2 text-lg">Membangun Bumi Sa-ijaan</p> --}}
                     </div>
                 </div>
             </div>

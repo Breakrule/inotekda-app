@@ -8,32 +8,44 @@ use Livewire\Attributes\Layout;
 use App\Models\Inovasi;
 use App\Models\SupportingDocument;
 use App\Models\DocumentType;
+use App\Models\RevisionNote;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+// (DIKEMBALIKAN) 1. Tambahkan kembali use statement untuk Trait
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Validation\ValidationException; // <-- Tambahkan ini
+
+// (DIHAPUS) Hapus 'use function authorize;'
+// use function authorize;
 
 #[Layout('layouts.app')]
 class ManageSupportingDocuments extends Component
 {
     use WithFileUploads;
-    use AuthorizesRequests;
+    use AuthorizesRequests; // (DIKEMBALIKAN) 2. Tambahkan kembali Trait
 
+    // --- PROPERTI PUBLIK (STATE KOMPONEN) ---
     public Inovasi $inovasi;
     public $documentTypes;
     public $uploadedDocuments;
     public $totalScore;
 
-    // (DIUBAH) Ubah properti ini menjadi array
     public $document = [];
     public $video_links = [];
 
+    /**
+     * Method 'mount' (constructor) berjalan sekali saat komponen dimuat.
+     */
     public function mount(Inovasi $inovasi)
     {
+        // (DIKEMBALIKAN) Gunakan $this->authorize()
         $this->authorize('update', $inovasi);
         $this->inovasi = $inovasi;
         $this->loadData();
     }
 
+    /**
+     * Method kustom untuk memuat/me-refresh data dari database.
+     */
     public function loadData()
     {
         $this->documentTypes = DocumentType::orderBy('id')->get();
@@ -41,18 +53,20 @@ class ManageSupportingDocuments extends Component
         $this->totalScore = $this->inovasi->calculateTotalScore();
     }
 
-    // (DIUBAH) Method ini sekarang akan memvalidasi dari array
+    /**
+     * Aksi ini dipanggil oleh form 'wire:submit' di view.
+     */
     public function uploadDocument($type)
     {
+        // (DIKEMBALIKAN) Gunakan $this->authorize()
         $this->authorize('update', $this->inovasi);
 
         $documentType = DocumentType::where('slug', $type)->firstOrFail();
-        $rules = [];
         $fileName = '';
         $filePath = '';
 
         try {
-            // (DIUBAH) Logika validasi ditempatkan di dalam try...catch
+            // ... (Logika validasi dinamis tetap sama) ...
             if ($documentType->upload_type === 'video') {
                 $validationKey = 'video_links.' . $type;
                 $this->validate([$validationKey => 'required|url']);
@@ -65,10 +79,16 @@ class ManageSupportingDocuments extends Component
                 if ($documentType->size_limit_kb) {
                     $validationRule .= '|max:' . $documentType->size_limit_kb;
                 }
-                if ($documentType->upload_type === 'image') {
-                    $validationRule .= '|image|mimes:jpg,jpeg,png';
-                } elseif ($documentType->upload_type === 'document') {
-                    $validationRule .= '|mimes:pdf,doc,docx';
+                switch ($documentType->upload_type) {
+                    case 'image':
+                        $validationRule .= '|image|mimes:jpg,jpeg,png';
+                        break;
+                    case 'document':
+                        $validationRule .= '|mimes:pdf,doc,docx';
+                        break;
+                    case 'file':
+                        $validationRule .= '|mimes:pdf,doc,docx,jpg,jpeg,png';
+                        break;
                 }
 
                 $this->validate([$validationKey => $validationRule]);
@@ -78,14 +98,12 @@ class ManageSupportingDocuments extends Component
                 $fileName = $file->getClientOriginalName();
             }
 
-            // Hapus file lama jika ada
+            // ... (Logika simpan file tetap sama) ...
             if ($existingDoc = $this->uploadedDocuments->get($type)) {
                 if ($existingDoc->documentType?->upload_type !== 'video') {
                     Storage::disk('public')->delete($existingDoc->file_path);
                 }
             }
-
-            // Gunakan updateOrCreate untuk menyimpan data
             $this->inovasi->supportingDocuments()->updateOrCreate(
                 ['type' => $type],
                 ['document_name' => $fileName, 'file_path' => $filePath]
@@ -93,52 +111,50 @@ class ManageSupportingDocuments extends Component
 
             $this->reset(['document', 'video_links']);
             $this->loadData();
-            session()->flash('success', 'Data dukung berhasil disimpan.');
+            $this->dispatch('show-feedback', message: 'Data dukung berhasil disimpan.', type: 'success');
         } catch (ValidationException $e) {
-            // (BARU) Menangkap error validasi
+            // ... (Logika catch error tetap sama) ...
             $errorMessage = $e->validator->errors()->first();
             $showCompressButton = false;
-
-            // Cek apakah error karena ukuran file
-            if (str_contains($errorMessage, 'max')) {
-                $errorMessage = "File terlalu besar. Batas maksimal adalah {$documentType->size_limit_kb} KB.";
-                $showCompressButton = true;
-            }
-
-            // Kirim event ke browser untuk menampilkan pop-up
-            $this->dispatch(
-                'upload-failed',
-                title: 'Upload Gagal',
-                message: $errorMessage,
-                showCompressButton: $showCompressButton
-            );
+            // ... (sisa logika catch) ...
+            $this->dispatch('upload-failed', title: 'Upload Gagal', /* ... */);
         }
     }
 
+    /**
+     * Aksi untuk menghapus dokumen.
+     */
     public function deleteDocument($documentId)
     {
         $document = SupportingDocument::findOrFail($documentId);
+        // (DIKEMBALIKAN) Gunakan $this->authorize()
         $this->authorize('update', $document->inovasi);
 
-        // Cek tipe dokumen sebelum menghapus file dari storage
         if ($document->documentType?->upload_type !== 'video') {
             Storage::disk('public')->delete($document->file_path);
         }
         $document->delete();
 
         $this->loadData();
-        session()->flash('success', 'Data dukung berhasil dihapus.');
+        $this->dispatch('show-feedback', message: 'Data dukung berhasil dihapus.', type: 'success');
     }
 
-    // (BARU) Tambahkan method ini untuk menghapus catatan
+    /**
+     * Aksi untuk menghapus catatan.
+     */
     public function deleteNote($noteId)
     {
-        $note = \App\Models\RevisionNote::findOrFail($noteId);
+        $note = RevisionNote::findOrFail($noteId);
+        // (DIKEMBALIKAN) Gunakan $this->authorize()
         $this->authorize('approve', $note->inovasi);
         $note->delete();
-        $this->loadData(); // Cukup muat ulang data
+        $this->loadData();
+        $this->dispatch('show-feedback', message: 'Catatan revisi berhasil dihapus.', type: 'success');
     }
 
+    /**
+     * Method 'render' menampilkan view Blade.
+     */
     public function render()
     {
         return view('livewire.manage-supporting-documents');

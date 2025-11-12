@@ -71,8 +71,10 @@
                                                 Tipe: Link Video
                                             @elseif($docType->upload_type === 'image')
                                                 Tipe: Gambar (jpg, png)
-                                            @else
+                                            @elseif($docType->upload_type === 'document')
                                                 Tipe: Dokumen (pdf, doc)
+                                            @elseif($docType->upload_type === 'file')
+                                                Tipe: File (doc, pdf, jpg, png)
                                             @endif
 
                                             @if ($docType->upload_type !== 'video' && $docType->size_limit_kb)

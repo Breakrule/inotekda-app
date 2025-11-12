@@ -35,7 +35,7 @@ class DocumentTypeController extends Controller
             'name' => 'required|string|max:255|unique:document_types,name',
             'score' => 'required|integer|min:0',
             'is_mandatory' => 'nullable|boolean',
-            'upload_type' => ['required', Rule::in(['document', 'image', 'video'])],
+            'upload_type' => ['required', Rule::in(['document', 'image', 'video', 'file'])],
             'size_limit_kb' => ['nullable', 'integer', 'min:1', Rule::requiredIf(fn() => in_array($request->input('upload_type'), ['document', 'image']))],
         ]);
 
@@ -68,30 +68,30 @@ class DocumentTypeController extends Controller
     {
         $this->authorize('update', $documentType);
 
-        // Logika untuk toggle switch dari halaman index
-        if ($request->has('toggle_mandatory')) {
-            $documentType->update(['is_mandatory' => !$documentType->is_mandatory]);
-            return back()->with('success', 'Status Wajib berhasil diubah.');
-        }
-        // (BARU) Logika untuk update skor dari halaman index
-        if ($request->has('score')) {
-            // Aturan 'min:0' ini adalah penjaga utama kita.
-            $request->validate(['score' => 'required|integer|min:0']);
-            $documentType->update(['score' => $request->score]);
-            return back()->with('success', 'Nilai dokumen berhasil diubah.');
-        }
-        // Logika untuk update dari form edit
+        // (DIHAPUS) Blok "if ($request->has('toggle_mandatory'))"
+        // (DIHAPUS) Blok "if ($request->has('score'))"
+
+        // (DISESUAIKAN) Validasi ini sekarang HANYA untuk form edit
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:document_types,name,' . $documentType->id,
+            'score' => 'required|integer|min:0', // Validasi score tetap di sini
             'is_mandatory' => 'nullable|boolean',
-            'upload_type' => ['required', Rule::in(['document', 'image', 'video'])],
-            'size_limit_kb' => ['nullable', 'integer', 'min:1', Rule::requiredIf(fn() => in_array($request->input('upload_type'), ['document', 'image']))],
+            'upload_type' => ['required', Rule::in(['document', 'image', 'video', 'file'])],
+            'size_limit_kb' => [
+                'nullable',
+                'integer',
+                'min:1',
+                // Pastikan validasi 'required_if' juga benar
+                Rule::requiredIf(fn() => in_array($request->input('upload_type'), ['document', 'image', 'file'])),
+            ],
         ]);
 
         $validated['is_mandatory'] = $request->has('is_mandatory');
+
         $documentType->update($validated);
 
-        return redirect()->route('admin.document-types.index')->with('success', 'Nama dokumen berhasil diperbarui.');
+        // (DIUBAH) Ganti pesan sukses
+        return redirect()->route('admin.document-types.index')->with('success', 'Perubahan berhasil disimpan!');
     }
     // (BARU) Method untuk menghapus data
     public function destroy(DocumentType $documentType)

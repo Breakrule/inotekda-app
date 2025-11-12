@@ -21,17 +21,22 @@ class Inovasi extends Model
     protected $fillable = [
         'nama_opd',
         'nama_inovasi',
+        'deskripsi',
+        'waktu_pengembangan', // <-- TAMBAHKAN INI
+        'waktu_penerapan',    // <-- TAMBAHKAN INI
+        'slug',
+        'cover_image_path',
+        'cover_thumbnail_path',
+        'is_featured',
         'tahapan',
         'inisiator',
         'latitude',
         'longitude',
         'jenis',
+        'link_aplikasi',
         'proposal_path',
-        'user_id', // Tambahkan user_id untuk relasi dengan User
-        'approved_at', // Tambahkan approved_at untuk status persetujuan
-        'deskripsi', // <-- Tambahkan ini
-        'cover_image_path',
-        'is_featured',
+        'user_id',
+        'approved_at',
     ];
     // Definisikan relasi ke user
     public function user()
@@ -88,5 +93,37 @@ class Inovasi extends Model
 
         // Cari semua tipe dokumen yang sesuai dan jumlahkan nilainya
         return \App\Models\DocumentType::whereIn('slug', $uploadedTypes)->sum('score');
+    }
+    /**
+     * (BARU) Mengambil dokumen video
+     */
+    public function getVideoDocument()
+    {
+        return $this->supportingDocuments->firstWhere('documentType.upload_type', 'video');
+    }
+
+    /**
+     * (BARU) Mendeteksi link YouTube dan membuat URL embed
+     * Mengembalikan URL embed jika YouTube, URL asli jika link video lain, null jika tidak ada.
+     */
+    public function getVideoEmbedUrl()
+    {
+        $videoDoc = $this->getVideoDocument();
+        if (!$videoDoc) {
+            return null; // Tidak ada dokumen video
+        }
+
+        $url = $videoDoc->file_path;
+
+        // Pola regex untuk berbagai format link YouTube
+        $pattern = '/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/';
+
+        if (preg_match($pattern, $url, $matches)) {
+            // Jika cocok, kembalikan URL embed
+            return 'https://www.youtube.com/embed/' . $matches[1];
+        }
+
+        // Jika ini link video tapi bukan YouTube (misal: Vimeo)
+        return $url;
     }
 }

@@ -2,7 +2,8 @@
     <div class="bg-white dark:bg-slate-800 shadow-sm sm:rounded-lg mb-6">
         <div class="p-6">
             <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Filter & Pencarian Inovasi</h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
 
                 <div class="md:col-span-2">
                     <label for="search_query" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Cari
@@ -34,6 +35,19 @@
                         <option value="pending">Belum di ACC</option>
                     </select>
                 </div>
+
+                <div>
+                    <label for="filter_perpage"
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tampilkan</label>
+                    <select wire:model.live="perPage" id="filter_perpage"
+                        class="mt-1 block w-full rounded-md border-gray-300 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="10">10 per halaman</option>
+                        <option value="20">20 per halaman</option>
+                        <option value="50">50 per halaman</option>
+                        <option value="100">Semua (100)</option>
+                    </select>
+                </div>
+
             </div>
 
             <div class="mt-6 flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
@@ -41,7 +55,6 @@
                     @if (auth()->user()->isSuperAdmin())
                         <div x-data="{
                             buildUrl(exportType) {
-                                // Ambil nilai properti Livewire yang sedang aktif
                                 const queryParams = new URLSearchParams({
                                     search: @js($search),
                                     opd: @js($opd),
@@ -81,8 +94,7 @@
     <div class="bg-white dark:bg-slate-800 shadow-sm sm:rounded-lg">
         <div class="p-6 text-gray-900 dark:text-gray-100">
             <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
-                {{-- Variabel $inovasis dan $opdList dikirim dari Livewire, jadi @include ini aman --}}
-                @include('partials.inovasi-table')
+                @include('partials.inovasi-table', ['inovasis' => $inovasis])
             </div>
             <div class="mt-4">
                 {{ $inovasis->links(data: ['scrollTo' => false]) }}

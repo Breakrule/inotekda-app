@@ -35,13 +35,16 @@ class InovasiController extends Controller
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
+            'waktu_pengembangan' => 'nullable|date', // <-- TAMBAHKAN INI
+            'waktu_penerapan' => 'nullable|date',    // <-- TAMBAHKAN INI
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
             'inisiator' => 'required|string|max:255',
             'latitude' => 'required',
             'longitude' => 'required',
             'jenis' => 'required|in:Digital,Non Digital',
+            'link_aplikasi' => 'nullable|url|max:255', // Opsional, tapi jika diisi, harus berupa URL
             'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120',
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Ukuran asli
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
         ]);
 
@@ -111,6 +114,8 @@ class InovasiController extends Controller
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
+            'waktu_pengembangan' => 'nullable|date',
+            'waktu_penerapan' => 'nullable|date',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
             'inisiator' => 'required|string|max:255',
             'latitude' => 'required',
@@ -119,6 +124,7 @@ class InovasiController extends Controller
             'proposal' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
             'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
+            'link_aplikasi' => 'nullable|url|max:255', // Pastikan ini juga ada
         ]);
 
         if ($user->isSuperAdmin()) {
@@ -128,21 +134,36 @@ class InovasiController extends Controller
 
         // Handle Proposal (jika ada file baru)
         if ($request->hasFile('proposal')) {
-            Storage::disk('public')->delete($inovasi->proposal_path);
+            // Cek dulu sebelum hapus
+            if ($inovasi->proposal_path) {
+                Storage::disk('public')->delete($inovasi->proposal_path);
+            }
             $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
         }
 
         // (DIUBAH) Handle Gambar Sampul (jika ada file baru)
         if ($request->hasFile('cover_image')) {
-            // 1. Hapus gambar lama (besar dan thumbnail)
-            Storage::disk('public')->delete([$inovasi->cover_image_path, $inovasi->cover_thumbnail_path]);
 
-            // 2. Buat gambar baru
+            // (DIUBAH) Cek dulu sebelum hapus
+            $oldPaths = [];
+            if ($inovasi->cover_image_path) {
+                $oldPaths[] = $inovasi->cover_image_path;
+            }
+            if ($inovasi->cover_thumbnail_path) {
+                $oldPaths[] = $inovasi->cover_thumbnail_path;
+            }
+
+            if (!empty($oldPaths)) {
+                Storage::disk('public')->delete($oldPaths);
+            }
+
+            // Buat gambar baru (logika sama seperti di store)
             $file = $request->file('cover_image');
             $fileName = Str::uuid() . '.' . $file->extension();
             $largePath = 'covers/' . $fileName;
             $thumbPath = 'covers/thumb_' . $fileName;
 
+            // (Gunakan namespace ImageManager jika Intervention v3)
             $imageLarge = Image::read($file)->cover(1600, 900);
             Storage::disk('public')->put($largePath, (string) $imageLarge->encode());
 

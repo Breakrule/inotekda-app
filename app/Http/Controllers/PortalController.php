@@ -50,7 +50,7 @@ class PortalController extends Controller
                 ->map(function ($inovasi) {
                     $inovasi->cover_image_url = $inovasi->cover_image_path
                         ? Storage::url($inovasi->cover_image_path)
-                        : 'https://via.placeholder.com/150x100.png/E2E8F0/4A5568?text=Inotekda';
+                        : asset('images/placeholder-inovasi.webp');
                     return $inovasi;
                 });
         });

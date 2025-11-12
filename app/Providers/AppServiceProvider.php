@@ -23,15 +23,15 @@ class AppServiceProvider extends ServiceProvider
      *
      * @var array<class-string, class-string>
      */
-    protected $policies = [
-        // Daftarkan policy Anda di sini
-        Inovasi::class => InovasiPolicy::class,
-        User::class => UserPolicy::class,
-        Opd::class => OpdPolicy::class,
-        DocumentType::class => DocumentTypePolicy::class, // <-- TAMBAHKAN INI
-        SupportingDocument::class => SupportingDocumentPolicy::class, // <-- TAMBAHKAN INI
+    // protected $policies = [
+    //     // Daftarkan policy Anda di sini
+    //     Inovasi::class => InovasiPolicy::class,
+    //     User::class => UserPolicy::class,
+    //     Opd::class => OpdPolicy::class,
+    //     DocumentType::class => DocumentTypePolicy::class, // <-- TAMBAHKAN INI
+    //     SupportingDocument::class => SupportingDocumentPolicy::class, // <-- TAMBAHKAN INI
 
-    ];
+    // ];
     public function register(): void {}
 
     /**

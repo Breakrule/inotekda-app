@@ -6,22 +6,27 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\Inovasi;
 use App\Models\Opd;
+use Livewire\Attributes\Layout; // Pastikan ini ada jika Anda menggunakan layout
 
+#[Layout('layouts.app')]
 class DashboardInovasiTable extends Component
 {
-    use WithPagination; // <-- Baris ini sudah benar
+    use WithPagination;
 
-    // (DIHAPUS) Atribut #[Url] dihapus dari properti
     public string $search = '';
     public string $opd = '';
     public string $status = '';
+    public int $perPage = 10;
 
-    // Menggunakan tema paginasi Bootstrap agar sesuai dengan Breeze/Tailwind
     protected $paginationTheme = 'tailwind';
-    // Reset paginasi setiap kali ada filter baru
+
+    /**
+     * (DIUBAH) Menggunakan 'updating' adalah best practice
+     * untuk mereset paginasi sebelum properti diperbarui.
+     */
     public function updating($property): void
     {
-        if (in_array($property, ['search', 'opd', 'status'])) {
+        if (in_array($property, ['search', 'opd', 'status', 'perPage'])) {
             $this->resetPage();
         }
     }
@@ -57,8 +62,12 @@ class DashboardInovasiTable extends Component
             }
         }
 
+        $inovasis = $query->with(['user', 'supportingDocuments'])
+            ->latest()
+            ->paginate($this->perPage);
+
         return view('livewire.dashboard-inovasi-table', [
-            'inovasis' => $query->with(['user', 'supportingDocuments'])->latest()->paginate(10),
+            'inovasis' => $inovasis,
             'opdList' => Opd::orderBy('name')->get()
         ]);
     }
