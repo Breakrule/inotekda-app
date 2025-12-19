@@ -7,6 +7,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Laravel') }} - Portal Inovasi</title>
+
+    @stack('meta')
+
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -23,11 +26,22 @@
             document.documentElement.classList.remove('dark');
         }
     </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
 
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+
+        // Uncomment baris di bawah ini setelah punya ID
+        // gtag('config', 'G-XXXXXXXXXX');
+    </script>
 </head>
 
 <body class="font-sans antialiased">
-    <div class="min-h-screen bg-slate-100 dark:bg-slate-900 transition-colors duration-300">
+    <div class="min-h-screen transition-colors duration-300 bg-slate-100 dark:bg-slate-900">
 
         <header @class([
             'absolute w-full z-50 transition-colors duration-300',
@@ -37,12 +51,12 @@
             'bg-white dark:bg-slate-800 shadow-md' => !request()->routeIs(
                 'portal.index'),
         ])>
-            <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between h-20 items-center">
+            <nav class="container px-4 mx-auto sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
                     <div class="flex items-center">
                         <a href="{{ route('portal.index') }}" class="flex items-center">
-                            <img src="{{ asset('images/logo.png') }}" alt="Logo Inotekda" class="block h-10 w-auto">
-                            <div class="ml-3 hidden sm:block">
+                            <img src="{{ asset('images/logo.png') }}" alt="Logo Inotekda" class="block w-auto h-10">
+                            <div class="hidden ml-3 sm:block">
                                 <span @class([
                                     'font-semibold text-xl leading-tight',
                                     'text-white drop-shadow-md' => request()->routeIs('portal.index'),
@@ -80,7 +94,7 @@
             {{ $slot }}
         </main>
 
-        <footer class="w-full text-center p-6 bg-white dark:bg-slate-800 border-t dark:border-slate-700">
+        <footer class="w-full p-6 text-center bg-white border-t dark:bg-slate-800 dark:border-slate-700">
             <p class="text-sm text-slate-500 dark:text-slate-400">
                 Copyright © {{ date('Y') }} - Inotekda Kotabaru by
                 <a href="https://www.linkedin.com/in/rezky-maulana/" target="_blank"

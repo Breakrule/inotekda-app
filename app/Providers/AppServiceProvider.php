@@ -15,6 +15,7 @@ use App\Policies\UserPolicy;
 use App\Policies\OpdPolicy;
 use App\Policies\SupportingDocumentPolicy;
 use Illuminate\Pagination\Paginator; // <-- 1. Tambahkan ini
+use Illuminate\Support\Facades\URL; // <-- Tambahkan ini
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,5 +42,10 @@ class AppServiceProvider extends ServiceProvider
     {
         Blade::component('layouts.public', 'public-layout');
         Paginator::useTailwind();
+
+        // (BARU) Paksa HTTPS saat di Production
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }

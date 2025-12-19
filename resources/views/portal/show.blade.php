@@ -1,10 +1,28 @@
 <x-public-layout>
+    @push('meta')
+        <meta name="description" content="{{ Str::limit(strip_tags($inovasi->deskripsi), 150) }}">
+
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="{{ route('portal.show', $inovasi) }}">
+        <meta property="og:title" content="{{ $inovasi->nama_inovasi }} - Inotekda Kotabaru">
+        <meta property="og:description"
+            content="Digagas oleh {{ $inovasi->inisiator }} dari {{ $inovasi->nama_opd }}. {{ Str::limit(strip_tags($inovasi->deskripsi), 100) }}">
+        <meta property="og:image"
+            content="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.jpg') }}">
+
+        <meta property="twitter:card" content="summary_large_image">
+        <meta property="twitter:url" content="{{ route('portal.show', $inovasi) }}">
+        <meta property="twitter:title" content="{{ $inovasi->nama_inovasi }}">
+        <meta property="twitter:description" content="{{ Str::limit(strip_tags($inovasi->deskripsi), 100) }}">
+        <meta property="twitter:image"
+            content="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.jpg') }}">
+    @endpush
     <div class="container px-4 py-12 mx-auto sm:px-6 lg:px-8">
         <div class="overflow-hidden bg-white rounded-lg shadow-xl dark:bg-slate-800">
 
             <div class="flex items-center justify-center w-full h-80 bg-slate-200 dark:bg-slate-900">
                 <img class="object-contain w-auto h-full"
-                    src="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.webp') }}"
+                    src="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.jpg') }}"
                     alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}">
             </div>
 
@@ -59,7 +77,9 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 gap-8 pt-8 mt-8 border-t lg:grid-cols-3 dark:border-slate-700">
+                <div class="grid grid-cols-1 gap-8 pt-8 mt-8 border-t lg:grid-cols-3 dark:border-slate-700"
+                    x-data="{ showModal: false }">
+
                     <div class="lg:col-span-2">
 
                         @php
@@ -112,25 +132,98 @@
 
                             @if ($inovasi->waktu_pengembangan)
                                 <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900/50">
-                                    <dt class="font-medium text-slate-600 dark:text-slate-400">Waktu Pengembangan</dt>
+                                    <dt class="font-medium text-slate-600 dark:text-slate-400">Waktu Pengembangan
+                                    </dt>
                                     <dd class="mt-1 text-lg font-semibold text-slate-800 dark:text-slate-200">
-                                        {{ \Carbon\Carbon::parse($inovasi->waktu_pengembangan)->format('d F Y') }}</dd>
+                                        {{ \Carbon\Carbon::parse($inovasi->waktu_pengembangan)->format('d F Y') }}
+                                    </dd>
                                 </div>
                             @endif
                         </dl>
 
                         <h3 class="mt-8 text-2xl font-semibold text-slate-800 dark:text-slate-200">Dokumen Terkait</h3>
-                        <ul class="mt-4 space-y-2 text-indigo-600 list-disc list-inside dark:text-indigo-400">
-                            <li><a href="{{ Storage::url($inovasi->proposal_path) }}" target="_blank"
-                                    class="hover:underline">Proposal Utama</a></li>
 
-                            @foreach ($inovasi->supportingDocuments->where('documentType.upload_type', '!=', 'video') as $doc)
+                        <div class="mt-4 space-y-3">
+                            <a href="{{ Storage::url($inovasi->proposal_path) }}" target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center w-full p-3 transition-colors rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-700">
+                                <svg class="w-6 h-6 mr-3 text-indigo-500 dark:text-indigo-400" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                    </path>
+                                </svg>
+                                <span class="font-semibold text-slate-700 dark:text-slate-200">Proposal Utama</span>
+                            </a>
+
+                            @foreach ($inovasi->supportingDocuments as $doc)
                                 @if ($doc->documentType)
-                                    <li><a href="{{ Storage::url($doc->file_path) }}" target="_blank"
-                                            class="hover:underline">{{ $doc->documentType->name }}</a></li>
+                                    @auth
+                                        <a href="{{ $doc->documentType->upload_type === 'video' ? $doc->file_path : Storage::url($doc->file_path) }}"
+                                            target="_blank" rel="noopener noreferrer"
+                                            class="inline-flex items-center w-full p-3 transition-colors rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-700">
+                                            <svg class="w-6 h-6 mr-3 text-indigo-500 dark:text-indigo-400" fill="none"
+                                                stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                                            </svg>
+                                            <span
+                                                class="font-semibold text-slate-700 dark:text-slate-200">{{ $doc->documentType->name }}</span>
+                                        </a>
+                                    @endauth
+
+                                    @guest
+                                        <button type="button" @click.prevent="showModal = true"
+                                            class="inline-flex items-center w-full p-3 text-left transition-colors rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-700">
+                                            <svg class="w-6 h-6 mr-3 text-gray-400 dark:text-gray-500" fill="none"
+                                                stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                                            </svg>
+                                            <span
+                                                class="font-semibold text-slate-500 dark:text-slate-400">{{ $doc->documentType->name }}</span>
+                                            <svg class="w-5 h-5 ml-auto text-slate-400 dark:text-slate-500" fill="none"
+                                                stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                                                </path>
+                                            </svg>
+                                        </button>
+                                    @endguest
                                 @endif
                             @endforeach
-                        </ul>
+                        </div>
+
+                        <div x-show="showModal" x-transition:enter="ease-out duration-300"
+                            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                            x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100"
+                            x-transition:leave-end="opacity-0" x-cloak
+                            class="fixed inset-0 z-50 flex items-center justify-center p-4">
+                            <div @click="showModal = false" class="fixed inset-0 bg-gray-900 bg-opacity-75"></div>
+                            <div @click.outside="showModal = false"
+                                class="relative w-full max-w-sm p-6 text-center bg-white rounded-lg shadow-xl dark:bg-slate-800">
+                                <div
+                                    class="flex items-center justify-center w-12 h-12 p-2 mx-auto bg-blue-100 rounded-full dark:bg-blue-800/50">
+                                    <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-gray-100">Akses Terbatas
+                                </h3>
+                                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                                    Untuk mengakses dokumen pendukung ini, silakan hubungi Super Admin BAPPERIDA.
+                                </p>
+                                <div class="mt-6">
+                                    <button @click="showModal = false" type="button"
+                                        class="w-full px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-md hover:bg-indigo-500">
+                                        Saya Mengerti
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                     <div class="lg:col-span-1">
                         <h3 class="mb-4 text-2xl font-semibold text-slate-800 dark:text-slate-200">Lokasi Inovasi</h3>
