@@ -22,7 +22,7 @@ class UserController extends Controller
     public function create()
     {
         $this->authorize('create', User::class);
-        $opds = config('inotekda.opds');
+        $opds = Opd::orderBy('name')->get();
         return view('users.create', compact('opds'));
     }
 

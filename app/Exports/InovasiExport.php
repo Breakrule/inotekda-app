@@ -11,10 +11,13 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 class InovasiExport implements FromCollection, WithHeadings, WithMapping
 {
     protected $request;
+    protected $mandatorySlugs;
 
     public function __construct(Request $request)
     {
         $this->request = $request;
+        // (FIX) Cache mandatory slugs once instead of querying per row
+        $this->mandatorySlugs = \App\Models\DocumentType::where('is_mandatory', true)->pluck('slug');
     }
 
     public function collection()
@@ -53,12 +56,16 @@ class InovasiExport implements FromCollection, WithHeadings, WithMapping
 
     public function map($inovasi): array
     {
+        // (FIX) Use pre-cached mandatory slugs instead of per-row DB query
+        $uploadedSlugs = $inovasi->supportingDocuments->pluck('type');
+        $hasAllMandatory = $this->mandatorySlugs->isEmpty() || $this->mandatorySlugs->diff($uploadedSlugs)->isEmpty();
+
         return [
             $inovasi->nama_opd,
             $inovasi->nama_inovasi,
             $inovasi->inisiator,
             $inovasi->created_at->format('d-m-Y'),
-            $inovasi->hasAllMandatoryDocuments() ? 'Wajib Terpenuhi' : 'Wajib Belum Lengkap',
+            $hasAllMandatory ? 'Wajib Terpenuhi' : 'Wajib Belum Lengkap',
             $inovasi->approved_at ? 'Approved' : 'Belum di ACC',
         ];
     }

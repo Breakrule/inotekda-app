@@ -22,25 +22,21 @@ class PortalController extends Controller
                 ->get();
         });
 
-        // (BAGIAN KUNCI) Inovasi pertama menjadi "Hero", sisanya menjadi unggulan sekunder
-        $heroInovasi = $allFeatured->shift(); // <- Variabel $heroInovasi dibuat di sini
-        $featuredInovasis = $allFeatured->take(2);
+        // (FIX) Clone collection before mutating to avoid corrupting the cache
+        $featuredClone = clone $allFeatured;
+        $heroInovasi = $featuredClone->shift();
+        $featuredInovasis = $featuredClone->take(2);
 
-        // 4. Ambil daftar OPD dari cache (disimpan selama 1 jam)
+        // Ambil daftar OPD dari cache (disimpan selama 1 jam)
         $opdList = Cache::remember('portal_opd_list', now()->addHours(1), function () {
             return Opd::orderBy('name')->get();
         });
 
-        // Query dasar untuk inovasi reguler
-        $query = Inovasi::whereNotNull('approved_at')
-            ->where('is_featured', false);
-
-        $allFeaturedIds = Inovasi::where('is_featured', true)->pluck('id');
-        $regularInovasis = $query->whereNotIn('id', $allFeaturedIds)
+        // (FIX) Query reguler — is_featured=false already excludes featured items
+        $regularInovasis = Inovasi::whereNotNull('approved_at')
+            ->where('is_featured', false)
             ->latest()
             ->paginate(9);
-
-        $opdList = Opd::orderBy('name')->get();
 
         // 5. Ambil data peta dari cache (disimpan selama 10 menit)
         $lokasiInovasi = Cache::remember('portal_map_locations', now()->addMinutes(10), function () {
@@ -74,7 +70,7 @@ class PortalController extends Controller
         if (!$inovasi->approved_at) {
             abort(404);
         }
-        $inovasi->load('supportingDocuments');
+        $inovasi->load('supportingDocuments.documentType');
         return view('portal.show', [
             'inovasi' => $inovasi,
             'googleMapsApiKey' => config('services.google.maps_api_key')

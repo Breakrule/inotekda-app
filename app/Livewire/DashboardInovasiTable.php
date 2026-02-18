@@ -17,8 +17,14 @@ class DashboardInovasiTable extends Component
     public string $opd = '';
     public string $status = '';
     public int $perPage = 10;
+    public $opdList;
 
     protected $paginationTheme = 'tailwind';
+
+    public function mount()
+    {
+        $this->opdList = Opd::orderBy('name')->get();
+    }
 
     /**
      * (DIUBAH) Menggunakan 'updating' adalah best practice
@@ -68,7 +74,7 @@ class DashboardInovasiTable extends Component
 
         return view('livewire.dashboard-inovasi-table', [
             'inovasis' => $inovasis,
-            'opdList' => Opd::orderBy('name')->get()
+            'opdList' => $this->opdList
         ]);
     }
 }

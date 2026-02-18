@@ -8,7 +8,7 @@ class RevisionNoteController extends Controller
     public function store(Request $request, Inovasi $inovasi)
     {
         $this->authorize('approve', $inovasi); // Hanya admin yang bisa memberi catatan
-        $request->validate(['content' => 'required|string']);
+        $request->validate(['content' => 'required|string|max:5000']);
         $inovasi->revisionNotes()->create([
             'user_id' => auth()->id(),
             'content' => $request->input('content'),

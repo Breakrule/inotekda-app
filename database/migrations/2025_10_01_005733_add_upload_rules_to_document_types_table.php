@@ -23,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('document_types', function (Blueprint $table) {
-            //
+            $table->dropColumn(['upload_type', 'size_limit_kb']);
         });
     }
 };

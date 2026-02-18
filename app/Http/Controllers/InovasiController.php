@@ -30,19 +30,20 @@ class InovasiController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Inovasi::class);
         $user = Auth::user();
 
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
-            'waktu_pengembangan' => 'nullable|date', // <-- TAMBAHKAN INI
-            'waktu_penerapan' => 'nullable|date',    // <-- TAMBAHKAN INI
+            'deskripsi' => 'nullable|string|max:10000',
+            'waktu_pengembangan' => 'nullable|date',
+            'waktu_penerapan' => 'nullable|date',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
             'inisiator' => 'required|string|max:255',
-            'latitude' => 'required',
-            'longitude' => 'required',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
             'jenis' => 'required|in:Digital,Non Digital',
-            'link_aplikasi' => 'nullable|url|max:255', // Opsional, tapi jika diisi, harus berupa URL
+            'link_aplikasi' => 'nullable|url|max:255',
             'proposal' => 'required|file|mimes:pdf,doc,docx|max:5120',
             'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
@@ -70,12 +71,15 @@ class InovasiController extends Controller
             $largePath = 'covers/' . $fileName;
             $thumbPath = 'covers/thumb_' . $fileName;
 
+            // (FIX) Read image once, resize for both variants
+            $image = Image::read($file);
+
             // 1. Buat Gambar Besar (1600x900)
-            $imageLarge = Image::read($file)->cover(1600, 900);
+            $imageLarge = (clone $image)->cover(1600, 900);
             Storage::disk('public')->put($largePath, (string) $imageLarge->encode());
 
             // 2. Buat Thumbnail (400x300)
-            $imageThumb = Image::read($file)->cover(400, 300);
+            $imageThumb = (clone $image)->cover(400, 300);
             Storage::disk('public')->put($thumbPath, (string) $imageThumb->encode());
 
             $validatedData['cover_image_path'] = $largePath;
@@ -113,18 +117,18 @@ class InovasiController extends Controller
 
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
+            'deskripsi' => 'nullable|string|max:10000',
             'waktu_pengembangan' => 'nullable|date',
             'waktu_penerapan' => 'nullable|date',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
             'inisiator' => 'required|string|max:255',
-            'latitude' => 'required',
-            'longitude' => 'required',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
             'jenis' => 'required|in:Digital,Non Digital',
             'proposal' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
             'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'nama_opd' => $user->isSuperAdmin() ? 'required|string' : 'nullable',
-            'link_aplikasi' => 'nullable|url|max:255', // Pastikan ini juga ada
+            'link_aplikasi' => 'nullable|url|max:255',
         ]);
 
         if ($user->isSuperAdmin()) {
@@ -163,11 +167,13 @@ class InovasiController extends Controller
             $largePath = 'covers/' . $fileName;
             $thumbPath = 'covers/thumb_' . $fileName;
 
-            // (Gunakan namespace ImageManager jika Intervention v3)
-            $imageLarge = Image::read($file)->cover(1600, 900);
+            // (FIX) Read image once, resize for both variants
+            $image = Image::read($file);
+
+            $imageLarge = (clone $image)->cover(1600, 900);
             Storage::disk('public')->put($largePath, (string) $imageLarge->encode());
 
-            $imageThumb = Image::read($file)->cover(400, 300);
+            $imageThumb = (clone $image)->cover(400, 300);
             Storage::disk('public')->put($thumbPath, (string) $imageThumb->encode());
 
             $validatedData['cover_image_path'] = $largePath;
@@ -186,10 +192,16 @@ class InovasiController extends Controller
     public function destroy(Inovasi $inovasi)
     {
         $this->authorize('delete', $inovasi);
-        // Hapus file terkait sebelum menghapus record
-        Storage::disk('public')->delete($inovasi->proposal_path);
-        Storage::disk('public')->delete([$inovasi->cover_image_path, $inovasi->cover_thumbnail_path]);
-        // (Opsional: hapus juga data dukung)
+
+        // (FIX) Null-safe file deletion
+        $filesToDelete = array_filter([
+            $inovasi->proposal_path,
+            $inovasi->cover_image_path,
+            $inovasi->cover_thumbnail_path,
+        ]);
+        if (!empty($filesToDelete)) {
+            Storage::disk('public')->delete($filesToDelete);
+        }
 
         $inovasi->delete();
         return back()->with('success', 'Inovasi berhasil dihapus.');
