@@ -380,19 +380,67 @@
                     lat: {{ $inovasi->latitude }},
                     lng: {{ $inovasi->longitude }}
                 };
+
+                const mapStyles = [
+                    { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
+                    { featureType: "transit", elementType: "labels", stylers: [{ visibility: "off" }] },
+                    { featureType: "water", elementType: "geometry.fill", stylers: [{ color: "#c9d8ef" }] },
+                    { featureType: "landscape.natural", elementType: "geometry.fill", stylers: [{ color: "#e8f0e8" }] },
+                    { featureType: "road.highway", elementType: "geometry.fill", stylers: [{ color: "#f5d6a0" }] },
+                    { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#e8c07a" }] }
+                ];
+
                 const map = new google.maps.Map(document.getElementById("map"), {
                     center: position,
                     zoom: 15,
                     mapTypeControl: true,
                     streetViewControl: false,
-                    styles: [
-                        { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] }
-                    ]
+                    fullscreenControl: true,
+                    styles: mapStyles,
+                    mapTypeControlOptions: {
+                        style: google.maps.MapTypeControlStyle.DROPDOWN_MENU,
+                        position: google.maps.ControlPosition.TOP_RIGHT
+                    }
                 });
-                new google.maps.Marker({
+
+                const isFeatured = {{ $inovasi->is_featured ? 'true' : 'false' }};
+
+                const marker = new google.maps.Marker({
                     position,
                     map,
-                    title: "{{ addslashes($inovasi->nama_inovasi) }}"
+                    title: "{{ addslashes($inovasi->nama_inovasi) }}",
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 12,
+                        fillColor: isFeatured ? '#f59e0b' : '#6366f1',
+                        fillOpacity: 1,
+                        strokeColor: '#ffffff',
+                        strokeWeight: 3,
+                    },
+                    animation: google.maps.Animation.DROP,
+                });
+
+                const infoContent = `
+                    <div style="font-family: 'Segoe UI', system-ui, sans-serif; min-width: 200px;">
+                        <div style="font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">{{ addslashes($inovasi->nama_inovasi) }}</div>
+                        <div style="font-size: 12px; color: #64748b; display: flex; align-items: center;">
+                            <svg style="width:12px;height:12px;margin-right:4px;flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0v-4m0 4h5m0-4v-4m0 4h2"></path></svg>
+                            {{ addslashes($inovasi->nama_opd) }}
+                        </div>
+                        <div style="font-size: 11px; color: #94a3b8; margin-top: 2px; display: flex; align-items: center;">
+                            <svg style="width:12px;height:12px;margin-right:4px;flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                            {{ addslashes($inovasi->inisiator) }}
+                        </div>
+                    </div>
+                `;
+
+                const infoWindow = new google.maps.InfoWindow({ content: infoContent });
+
+                // Show InfoWindow by default
+                infoWindow.open(map, marker);
+
+                marker.addListener('click', () => {
+                    infoWindow.open(map, marker);
                 });
             }
         </script>

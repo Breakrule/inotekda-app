@@ -41,12 +41,14 @@ class PortalController extends Controller
         // 5. Ambil data peta dari cache (disimpan selama 10 menit)
         $lokasiInovasi = Cache::remember('portal_map_locations', now()->addMinutes(10), function () {
             return Inovasi::whereNotNull('approved_at')
-                ->select('nama_inovasi', 'slug', 'latitude', 'longitude', 'cover_image_path', 'nama_opd')
+                ->select('nama_inovasi', 'slug', 'latitude', 'longitude', 'cover_image_path', 'nama_opd', 'jenis', 'tahapan', 'inisiator', 'is_featured', 'cover_thumbnail_path')
                 ->get()
                 ->map(function ($inovasi) {
-                    $inovasi->cover_image_url = $inovasi->cover_image_path
-                        ? Storage::url($inovasi->cover_image_path)
-                        : asset('images/placeholder-inovasi.webp');
+                    $inovasi->cover_image_url = $inovasi->cover_thumbnail_path
+                        ? Storage::url($inovasi->cover_thumbnail_path)
+                        : ($inovasi->cover_image_path
+                            ? Storage::url($inovasi->cover_image_path)
+                            : asset('images/placeholder-inovasi.webp'));
                     return $inovasi;
                 });
         });

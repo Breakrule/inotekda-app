@@ -9,7 +9,6 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // (DIUBAH) Tambahkan kembali DB::raw() untuk menghitung total_approved
         $opdStats = Inovasi::query()
             ->select(
                 'nama_opd',
@@ -25,6 +24,17 @@ class DashboardController extends Controller
         $totalInovasi = Inovasi::count();
         $totalApproved = Inovasi::whereNotNull('approved_at')->count();
         $totalPending = $totalInovasi - $totalApproved;
+        $totalFeatured = Inovasi::where('is_featured', true)->count();
+
+        // Jenis breakdown
+        $jenisDigital = Inovasi::where('jenis', 'Digital')->count();
+        $jenisNonDigital = $totalInovasi - $jenisDigital;
+
+        // Tahapan breakdown
+        $tahapanStats = Inovasi::query()
+            ->select('tahapan', DB::raw('COUNT(*) as total'))
+            ->groupBy('tahapan')
+            ->pluck('total', 'tahapan');
 
         return view('dashboard', compact(
             'opdStats',
@@ -32,7 +42,11 @@ class DashboardController extends Controller
             'chartData',
             'totalInovasi',
             'totalApproved',
-            'totalPending'
+            'totalPending',
+            'totalFeatured',
+            'jenisDigital',
+            'jenisNonDigital',
+            'tahapanStats'
         ));
     }
 }
