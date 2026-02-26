@@ -4,9 +4,10 @@ import laravel from 'laravel-vite-plugin';
 export default defineConfig({
     // (BARU) Tambahkan blok server ini
     server: {
-        host: '0.0.0.0', // Izinkan akses dari luar container
+        port: 5174,
+        host: '0.0.0.0',
         hmr: {
-            host: 'localhost', // Host untuk hot reload
+            host: 'localhost',
         },
         watch: {
             usePolling: true, // Penting untuk Windows agar perubahan file terdeteksi

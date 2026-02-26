@@ -36,8 +36,8 @@ class DatabaseSeeder extends Seeder
         // --- Buat Super Admin ---
         User::factory()->create([
             'name' => 'Super Admin',
-            'email' => 'admin@gmail.com',
-            'password' => Hash::make('1'),
+            'email' => 'admin@kotabaru.site',
+            'password' => Hash::make('caca'),
             'role' => 'super-admin',
             'nama_opd' => null,
         ]);
@@ -49,7 +49,7 @@ class DatabaseSeeder extends Seeder
             User::factory()->create([
                 'name' => "User " . $opd->name,
                 'email' => $i . '@gmail.com',
-                'password' => Hash::make('kotabaru'),
+                'password' => Hash::make('caca'),
                 'role' => 'user',
                 'nama_opd' => $opd->name,
             ]);

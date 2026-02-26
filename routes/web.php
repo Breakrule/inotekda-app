@@ -28,12 +28,22 @@ Route::get('/inovasi/{inovasi:slug}', [PortalController::class, 'show'])->name('
 
 /*
 |--------------------------------------------------------------------------
+| Rute SSO (Tidak Memerlukan Login)
+|--------------------------------------------------------------------------
+*/
+Route::get('/sso/callback', [App\Http\Controllers\SsoController::class, 'callback'])->name('sso.callback');
+
+/*
+|--------------------------------------------------------------------------
 | Rute Internal (Memerlukan Login)
 |--------------------------------------------------------------------------
 */
 
 // (DIUBAH) Grup middleware utama sekarang mencakup SEMUA rute yang memerlukan login
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // SSO Logout — logs out and redirects to Master Web
+    Route::post('/sso/logout', [App\Http\Controllers\SsoController::class, 'logout'])->name('sso.logout');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 

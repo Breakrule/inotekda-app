@@ -98,12 +98,26 @@
                                 </button>
                             @endif
                         </div>
-                        <div>
-                            <x-primary-button
-                                class="w-full justify-center bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600">
-                                Login Now
-                            </x-primary-button>
-                        </div>
+                            <div class="flex flex-col space-y-4">
+                                <a href="{{ config('sso.master_url') . '/login' }}"
+                                   class="w-full flex items-center justify-center py-3 px-4 rounded-xl shadow-lg shadow-blue-500/30 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transform transition-all hover:scale-[1.02] active:scale-95">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
+                                    Login dengan Portal Kotabaru
+                                </a>
+
+                                <div class="relative">
+                                    <div class="absolute inset-0 flex items-center">
+                                        <div class="w-full border-t border-gray-300 dark:border-slate-600"></div>
+                                    </div>
+                                    <div class="relative flex justify-center text-sm">
+                                        <span class="px-2 bg-white dark:bg-slate-800 text-gray-500">Atau login manual</span>
+                                    </div>
+                                </div>
+
+                                <x-primary-button class="w-full justify-center">
+                                    Login Manual
+                                </x-primary-button>
+                            </div>
                     </form>
 
                     <div x-show="showResetModal" x-transition:enter="ease-out duration-300"
