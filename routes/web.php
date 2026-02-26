@@ -71,9 +71,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::delete('/notes/{note}', [RevisionNoteController::class, 'destroy'])->name('notes.destroy');
 
-    // --- Rute Laporan ---
-    Route::get('/laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');
-    Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
+    // --- Rute Laporan (Rate limited) ---
+    Route::middleware('throttle:5,1')->group(function () {
+        Route::get('/laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');
+        Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
+    });
 });
 
 require __DIR__ . '/auth.php';

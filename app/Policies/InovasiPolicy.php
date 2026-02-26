@@ -19,8 +19,15 @@ class InovasiPolicy
     }
 
     /**
+     * All authenticated users can create innovations.
+     */
+    public function create(User $user): bool
+    {
+        return true;
+    }
+
+    /**
      * Determine whether the user can update the model.
-     * Diizinkan jika user adalah Super Admin ATAU pemilik inovasi.
      */
     public function update(User $user, Inovasi $inovasi): bool
     {

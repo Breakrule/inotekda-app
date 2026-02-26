@@ -52,43 +52,23 @@ class InovasiController extends Controller
         // Handle Logika OPD
         $validatedData['nama_opd'] = $user->isSuperAdmin() ? $request->input('nama_opd') : $user->nama_opd;
 
-        // Handle Logika Featured
         $validatedData['is_featured'] = $request->has('is_featured');
-
-        // Handle User ID
-        $validatedData['user_id'] = $user->id;
 
         // Handle Upload Proposal
         $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
         unset($validatedData['proposal']);
 
-        // (DIUBAH) Handle Upload Gambar Sampul (Resize & Thumbnail)
+        // Handle Upload Gambar Sampul
         if ($request->hasFile('cover_image')) {
-            $file = $request->file('cover_image');
-            // Buat nama file unik
-            $fileName = Str::uuid() . '.' . $file->extension();
-
-            $largePath = 'covers/' . $fileName;
-            $thumbPath = 'covers/thumb_' . $fileName;
-
-            // (FIX) Read image once, resize for both variants
-            $image = Image::read($file);
-
-            // 1. Buat Gambar Besar (1600x900)
-            $imageLarge = (clone $image)->cover(1600, 900);
-            Storage::disk('public')->put($largePath, (string) $imageLarge->encode());
-
-            // 2. Buat Thumbnail (400x300)
-            $imageThumb = (clone $image)->cover(400, 300);
-            Storage::disk('public')->put($thumbPath, (string) $imageThumb->encode());
-
-            $validatedData['cover_image_path'] = $largePath;
-            $validatedData['cover_thumbnail_path'] = $thumbPath;
-
+            $paths = $this->processImage($request->file('cover_image'));
+            $validatedData['cover_image_path'] = $paths['large'];
+            $validatedData['cover_thumbnail_path'] = $paths['thumb'];
             unset($validatedData['cover_image']);
         }
 
-        Inovasi::create($validatedData);
+        $inovasi = new Inovasi($validatedData);
+        $inovasi->user_id = $user->id;
+        $inovasi->save();
 
         return redirect()->route('dashboard')->with('success', 'Data inovasi berhasil disimpan!');
     }
@@ -138,46 +118,23 @@ class InovasiController extends Controller
 
         // Handle Proposal (jika ada file baru)
         if ($request->hasFile('proposal')) {
-            // Cek dulu sebelum hapus
             if ($inovasi->proposal_path) {
                 Storage::disk('public')->delete($inovasi->proposal_path);
             }
             $validatedData['proposal_path'] = $request->file('proposal')->store('proposals', 'public');
         }
 
-        // (DIUBAH) Handle Gambar Sampul (jika ada file baru)
+        // Handle Gambar Sampul (jika ada file baru)
         if ($request->hasFile('cover_image')) {
-
-            // (DIUBAH) Cek dulu sebelum hapus
-            $oldPaths = [];
-            if ($inovasi->cover_image_path) {
-                $oldPaths[] = $inovasi->cover_image_path;
-            }
-            if ($inovasi->cover_thumbnail_path) {
-                $oldPaths[] = $inovasi->cover_thumbnail_path;
-            }
-
+            // Delete old images
+            $oldPaths = array_filter([$inovasi->cover_image_path, $inovasi->cover_thumbnail_path]);
             if (!empty($oldPaths)) {
                 Storage::disk('public')->delete($oldPaths);
             }
 
-            // Buat gambar baru (logika sama seperti di store)
-            $file = $request->file('cover_image');
-            $fileName = Str::uuid() . '.' . $file->extension();
-            $largePath = 'covers/' . $fileName;
-            $thumbPath = 'covers/thumb_' . $fileName;
-
-            // (FIX) Read image once, resize for both variants
-            $image = Image::read($file);
-
-            $imageLarge = (clone $image)->cover(1600, 900);
-            Storage::disk('public')->put($largePath, (string) $imageLarge->encode());
-
-            $imageThumb = (clone $image)->cover(400, 300);
-            Storage::disk('public')->put($thumbPath, (string) $imageThumb->encode());
-
-            $validatedData['cover_image_path'] = $largePath;
-            $validatedData['cover_thumbnail_path'] = $thumbPath;
+            $paths = $this->processImage($request->file('cover_image'));
+            $validatedData['cover_image_path'] = $paths['large'];
+            $validatedData['cover_thumbnail_path'] = $paths['thumb'];
         }
 
         unset($validatedData['proposal'], $validatedData['cover_image']);
@@ -218,6 +175,26 @@ class InovasiController extends Controller
         $inovasi->user->notify(new InovasiApprovedNotification($inovasi));
 
         return back()->with('success', 'Inovasi berhasil disetujui.');
+    }
+
+    /**
+     * Process an uploaded image: resize to large (1600x900) and thumb (400x300).
+     */
+    private function processImage($file): array
+    {
+        $fileName = Str::uuid() . '.' . $file->extension();
+        $largePath = 'covers/' . $fileName;
+        $thumbPath = 'covers/thumb_' . $fileName;
+
+        $image = Image::read($file);
+
+        $imageLarge = (clone $image)->cover(1600, 900);
+        Storage::disk('public')->put($largePath, (string) $imageLarge->encode());
+
+        $imageThumb = (clone $image)->cover(400, 300);
+        Storage::disk('public')->put($thumbPath, (string) $imageThumb->encode());
+
+        return ['large' => $largePath, 'thumb' => $thumbPath];
     }
 
     /**

@@ -11,17 +11,13 @@ use App\Models\DocumentType;
 use App\Models\RevisionNote;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-// (DIKEMBALIKAN) 1. Tambahkan kembali use statement untuk Trait
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-
-// (DIHAPUS) Hapus 'use function authorize;'
-// use function authorize;
 
 #[Layout('layouts.app')]
 class ManageSupportingDocuments extends Component
 {
     use WithFileUploads;
-    use AuthorizesRequests; // (DIKEMBALIKAN) 2. Tambahkan kembali Trait
+    use AuthorizesRequests;
 
     // --- PROPERTI PUBLIK (STATE KOMPONEN) ---
     public Inovasi $inovasi;
@@ -37,7 +33,6 @@ class ManageSupportingDocuments extends Component
      */
     public function mount(Inovasi $inovasi)
     {
-        // (DIKEMBALIKAN) Gunakan $this->authorize()
         $this->authorize('update', $inovasi);
         $this->inovasi = $inovasi;
         $this->loadData();
@@ -58,7 +53,6 @@ class ManageSupportingDocuments extends Component
      */
     public function uploadDocument($type)
     {
-        // (DIKEMBALIKAN) Gunakan $this->authorize()
         $this->authorize('update', $this->inovasi);
 
         $documentType = DocumentType::where('slug', $type)->firstOrFail();
@@ -66,7 +60,7 @@ class ManageSupportingDocuments extends Component
         $filePath = '';
 
         try {
-            // ... (Logika validasi dinamis tetap sama) ...
+
             if ($documentType->upload_type === 'video') {
                 $validationKey = 'video_links.' . $type;
                 $this->validate([$validationKey => 'required|url']);
@@ -98,7 +92,7 @@ class ManageSupportingDocuments extends Component
                 $fileName = $file->getClientOriginalName();
             }
 
-            // ... (Logika simpan file tetap sama) ...
+
             if ($existingDoc = $this->uploadedDocuments->get($type)) {
                 if ($existingDoc->documentType?->upload_type !== 'video') {
                     Storage::disk('public')->delete($existingDoc->file_path);
@@ -113,11 +107,8 @@ class ManageSupportingDocuments extends Component
             $this->loadData();
             $this->dispatch('show-feedback', message: 'Data dukung berhasil disimpan.', type: 'success');
         } catch (ValidationException $e) {
-            // ... (Logika catch error tetap sama) ...
             $errorMessage = $e->validator->errors()->first();
-            $showCompressButton = false;
-            // ... (sisa logika catch) ...
-            $this->dispatch('upload-failed', title: 'Upload Gagal', /* ... */);
+            $this->dispatch('show-feedback', message: 'Upload gagal: ' . $errorMessage, type: 'error');
         }
     }
 
@@ -127,7 +118,6 @@ class ManageSupportingDocuments extends Component
     public function deleteDocument($documentId)
     {
         $document = SupportingDocument::findOrFail($documentId);
-        // (DIKEMBALIKAN) Gunakan $this->authorize()
         $this->authorize('update', $document->inovasi);
 
         if ($document->documentType?->upload_type !== 'video') {
@@ -145,7 +135,6 @@ class ManageSupportingDocuments extends Component
     public function deleteNote($noteId)
     {
         $note = RevisionNote::findOrFail($noteId);
-        // (DIKEMBALIKAN) Gunakan $this->authorize()
         $this->authorize('approve', $note->inovasi);
         $note->delete();
         $this->loadData();

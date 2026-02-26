@@ -22,8 +22,8 @@ class Inovasi extends Model
         'nama_opd',
         'nama_inovasi',
         'deskripsi',
-        'waktu_pengembangan', // <-- TAMBAHKAN INI
-        'waktu_penerapan',    // <-- TAMBAHKAN INI
+        'waktu_pengembangan',
+        'waktu_penerapan',
         'slug',
         'cover_image_path',
         'cover_thumbnail_path',
@@ -35,8 +35,6 @@ class Inovasi extends Model
         'jenis',
         'link_aplikasi',
         'proposal_path',
-        'user_id',
-        'approved_at',
     ];
     // Definisikan relasi ke user
     public function user()
@@ -49,14 +47,16 @@ class Inovasi extends Model
         return $this->hasMany(SupportingDocument::class);
     }
 
-    // app/Models/Inovasi.php
-    public function hasAllMandatoryDocuments(): bool
+    /**
+     * Check if all mandatory documents are uploaded.
+     * Pass $mandatorySlugs to avoid N+1 queries when called in a loop.
+     */
+    public function hasAllMandatoryDocuments($mandatorySlugs = null): bool
     {
-        // Ambil slug dokumen wajib dari database
-        $mandatorySlugs = \App\Models\DocumentType::where('is_mandatory', true)->pluck('slug');
+        $mandatorySlugs ??= \App\Models\DocumentType::where('is_mandatory', true)->pluck('slug');
 
         if ($mandatorySlugs->isEmpty()) {
-            return true; // Jika tidak ada yang wajib, dianggap terpenuhi
+            return true;
         }
 
         $uploadedSlugs = $this->supportingDocuments->pluck('type');
@@ -80,18 +80,22 @@ class Inovasi extends Model
             ->generateSlugsFrom('nama_inovasi') // Buat slug dari nama inovasi
             ->saveSlugsTo('slug'); // Simpan di kolom 'slug'
     }
-    // app/Models/Inovasi.php
-    public function calculateTotalScore(): int
+    /**
+     * Calculate the total document score.
+     * Pass $allDocTypes to avoid N+1 queries when called in a loop.
+     */
+    public function calculateTotalScore($allDocTypes = null): int
     {
-        // Ambil slug/tipe dari dokumen yang sudah diunggah
         $uploadedTypes = $this->supportingDocuments->pluck('type');
 
-        // Jika tidak ada dokumen yang diunggah, skornya 0
         if ($uploadedTypes->isEmpty()) {
             return 0;
         }
 
-        // Cari semua tipe dokumen yang sesuai dan jumlahkan nilainya
+        if ($allDocTypes) {
+            return $allDocTypes->whereIn('slug', $uploadedTypes)->sum('score');
+        }
+
         return \App\Models\DocumentType::whereIn('slug', $uploadedTypes)->sum('score');
     }
     /**

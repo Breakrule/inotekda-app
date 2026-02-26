@@ -13,15 +13,21 @@ use Exception;
 class ManageDocumentTypes extends Component
 {
     public $scores = [];
+    public $documentTypes = [];
 
     public function mount()
     {
-        $this->scores = DocumentType::orderBy('id')->pluck('score', 'id')->toArray();
+        $this->loadDocumentTypes();
 
-        // (BARU) Cek flash message dari session setelah redirect
         if (session()->has('success')) {
             $this->dispatch('show-feedback', message: session('success'), type: 'success');
         }
+    }
+
+    private function loadDocumentTypes()
+    {
+        $this->documentTypes = DocumentType::orderBy('id')->get();
+        $this->scores = $this->documentTypes->pluck('score', 'id')->toArray();
     }
 
     public function toggleMandatory($docId)
@@ -31,6 +37,7 @@ class ManageDocumentTypes extends Component
             if ($doc) {
                 $doc->is_mandatory = !$doc->is_mandatory;
                 $doc->save();
+                $this->loadDocumentTypes();
                 $this->dispatch('show-feedback', message: 'Status wajib berhasil diubah.', type: 'success');
             }
         } catch (Exception $e) {
@@ -38,11 +45,9 @@ class ManageDocumentTypes extends Component
         }
     }
 
-    // (DIKEMBALIKAN) Aksi ini dipanggil oleh tombol "Simpan" per-baris
     public function saveScore($docId)
     {
         try {
-            // Validasi HANYA satu nilai yang ingin disimpan
             $scoreValue = $this->scores[$docId] ?? 0;
             validator(['score' => $scoreValue], [
                 'score' => 'required|numeric|min:0',
@@ -52,6 +57,7 @@ class ManageDocumentTypes extends Component
             if ($doc) {
                 $doc->score = $scoreValue;
                 $doc->save();
+                $this->loadDocumentTypes();
                 $this->dispatch('show-feedback', message: 'Nilai berhasil disimpan.', type: 'success');
             }
         } catch (ValidationException $e) {
@@ -63,8 +69,6 @@ class ManageDocumentTypes extends Component
 
     public function render()
     {
-        return view('livewire.admin.manage-document-types', [
-            'documentTypes' => DocumentType::orderBy('id')->get()
-        ]);
+        return view('livewire.admin.manage-document-types');
     }
 }

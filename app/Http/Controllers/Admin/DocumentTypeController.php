@@ -44,13 +44,6 @@ class DocumentTypeController extends Controller
 
         return redirect()->route('admin.document-types.index')->with('success', 'Tipe dokumen baru berhasil ditambahkan.');
     }
-    /**
-     * Display the specified resource.
-     */
-    public function show(DocumentType $documentType)
-    {
-        //
-    }
 
     /**
      * Show the form for editing the specified resource.

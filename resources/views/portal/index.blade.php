@@ -24,7 +24,7 @@
     </section>
 
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <livewire:portal-inovasi :opdList="$opdList" lazy />
+        <livewire:portal-inovasi :opdList="$opdList" />
     </div>
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <section>

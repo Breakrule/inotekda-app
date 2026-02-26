@@ -42,9 +42,10 @@ class PortalInovasi extends Component
 
         // Terapkan filter hanya jika ada isinya
         if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('nama_inovasi', 'like', '%' . $this->search . '%')
-                    ->orWhere('inisiator', 'like', '%' . $this->search . '%');
+            $search = str_replace(['%', '_'], ['\%', '\_'], $this->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_inovasi', 'like', '%' . $search . '%')
+                    ->orWhere('inisiator', 'like', '%' . $search . '%');
             });
         }
 

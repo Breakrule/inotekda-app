@@ -62,11 +62,8 @@
                         @can('viewAny', App\Models\User::class)
                             <div class="border-t border-slate-200 dark:border-slate-600"></div>
 
-                            <x-dropdown-link :href="route('users.index')" :active="request()->routeIs('users.*')">
-                                {{ __('Manage Accounts') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.opds.index')" :active="request()->routeIs('admin.opds.*')">
-                                {{ __('Master OPD') }}
+                            <x-dropdown-link :href="route('users.index')" :active="request()->routeIs('users.*') || request()->routeIs('admin.opds.*')">
+                                {{ __('Kelola Pengguna & OPD') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*')">
                                 {{ __('Master Dokumen') }}
@@ -137,11 +134,8 @@
 
                 @can('viewAny', App\Models\User::class)
                     <div class="border-t border-slate-200 dark:border-slate-700"></div>
-                    <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
-                        {{ __('Manage Accounts') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.opds.index')" :active="request()->routeIs('admin.opds.*')">
-                        {{ __('Master OPD') }}
+                    <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*') || request()->routeIs('admin.opds.*')">
+                        {{ __('Kelola Pengguna & OPD') }}
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*')">
                         {{ __('Master Dokumen') }}
