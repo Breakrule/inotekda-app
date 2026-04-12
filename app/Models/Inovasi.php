@@ -82,21 +82,39 @@ class Inovasi extends Model
     }
     /**
      * Calculate the total document score.
-     * Pass $allDocTypes to avoid N+1 queries when called in a loop.
+     * Supports both 'custom' (default per-type score) and 'category' (per-type-per-category score) modes.
      */
     public function calculateTotalScore($allDocTypes = null): int
     {
-        $uploadedTypes = $this->supportingDocuments->pluck('type');
+        $scoringMode = AppSetting::scoringMode();
+        $uploadedDocs = $this->supportingDocuments;
 
-        if ($uploadedTypes->isEmpty()) {
+        if ($uploadedDocs->isEmpty()) {
             return 0;
         }
+
+        if ($scoringMode === 'category') {
+            // Category mode: score comes from category_scores pivot table
+            $total = 0;
+            $allDocTypes ??= DocumentType::with('categories')->get()->keyBy('slug');
+
+            foreach ($uploadedDocs as $doc) {
+                $docType = $allDocTypes->get($doc->type);
+                if ($docType) {
+                    $total += $docType->getScoreForCategory($doc->document_category_id);
+                }
+            }
+            return $total;
+        }
+
+        // Custom mode: score comes directly from document_types.score
+        $uploadedTypes = $uploadedDocs->pluck('type');
 
         if ($allDocTypes) {
             return $allDocTypes->whereIn('slug', $uploadedTypes)->sum('score');
         }
 
-        return \App\Models\DocumentType::whereIn('slug', $uploadedTypes)->sum('score');
+        return DocumentType::whereIn('slug', $uploadedTypes)->sum('score');
     }
     /**
      * (BARU) Mengambil dokumen video

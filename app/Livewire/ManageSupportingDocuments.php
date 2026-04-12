@@ -8,6 +8,7 @@ use Livewire\Attributes\Layout;
 use App\Models\Inovasi;
 use App\Models\SupportingDocument;
 use App\Models\DocumentType;
+use App\Models\AppSetting;
 use App\Models\RevisionNote;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +28,9 @@ class ManageSupportingDocuments extends Component
 
     public $document = [];
     public $video_links = [];
+    public $selectedCategories = []; // category per document type
+
+    public $scoringMode;
 
     /**
      * Method 'mount' (constructor) berjalan sekali saat komponen dimuat.
@@ -43,9 +47,15 @@ class ManageSupportingDocuments extends Component
      */
     public function loadData()
     {
-        $this->documentTypes = DocumentType::orderBy('id')->get();
-        $this->uploadedDocuments = $this->inovasi->supportingDocuments()->with('documentType')->get()->keyBy('type');
+        $this->documentTypes = DocumentType::with('categories')->orderBy('id')->get();
+        $this->uploadedDocuments = $this->inovasi->supportingDocuments()->with('documentType', 'category')->get()->keyBy('type');
         $this->totalScore = $this->inovasi->calculateTotalScore();
+        $this->scoringMode = AppSetting::scoringMode();
+
+        // Pre-fill selected categories from existing documents
+        foreach ($this->uploadedDocuments as $type => $doc) {
+            $this->selectedCategories[$type] = $doc->document_category_id;
+        }
     }
 
     /**
@@ -60,6 +70,16 @@ class ManageSupportingDocuments extends Component
         $filePath = '';
 
         try {
+            // Validate category if in category mode and document type has categories
+            $categoryId = null;
+            $docTypeCategories = $documentType->categories()->active()->get();
+            if ($this->scoringMode === 'category' && $docTypeCategories->isNotEmpty()) {
+                $categoryKey = 'selectedCategories.' . $type;
+                $this->validate([$categoryKey => 'required|exists:document_categories,id'], [
+                    $categoryKey . '.required' => 'Silakan pilih kategori terlebih dahulu.',
+                ]);
+                $categoryId = $this->selectedCategories[$type];
+            }
 
             if ($documentType->upload_type === 'video') {
                 $validationKey = 'video_links.' . $type;
@@ -100,7 +120,11 @@ class ManageSupportingDocuments extends Component
             }
             $this->inovasi->supportingDocuments()->updateOrCreate(
                 ['type' => $type],
-                ['document_name' => $fileName, 'file_path' => $filePath]
+                [
+                    'document_name' => $fileName,
+                    'file_path' => $filePath,
+                    'document_category_id' => $categoryId,
+                ]
             );
 
             $this->reset(['document', 'video_links']);
@@ -110,6 +134,25 @@ class ManageSupportingDocuments extends Component
             $errorMessage = $e->validator->errors()->first();
             $this->dispatch('show-feedback', message: 'Upload gagal: ' . $errorMessage, type: 'error');
         }
+    }
+
+    /**
+     * Update only the category of an already uploaded document.
+     */
+    public function updateCategory($type)
+    {
+        $this->authorize('update', $this->inovasi);
+
+        $doc = $this->uploadedDocuments->get($type);
+        if (!$doc) {
+            return;
+        }
+
+        $categoryId = $this->selectedCategories[$type] ?? null;
+        $doc->update(['document_category_id' => $categoryId]);
+
+        $this->loadData();
+        $this->dispatch('show-feedback', message: 'Kategori berhasil diperbarui.', type: 'success');
     }
 
     /**

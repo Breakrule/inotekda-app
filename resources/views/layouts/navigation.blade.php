@@ -68,6 +68,9 @@
                             <x-dropdown-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*')">
                                 {{ __('Master Dokumen') }}
                             </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.document-categories.index')" :active="request()->routeIs('admin.document-categories.*')">
+                                {{ __('Kategori Dokumen') }}
+                            </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
                                 {{ __('Activity Logs') }}
                             </x-dropdown-link>
@@ -139,6 +142,9 @@
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*')">
                         {{ __('Master Dokumen') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.document-categories.index')" :active="request()->routeIs('admin.document-categories.*')">
+                        {{ __('Kategori Dokumen') }}
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
                         {{ __('Activity Logs') }}

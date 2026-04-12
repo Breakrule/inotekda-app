@@ -9,7 +9,7 @@ class SupportingDocument extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['inovasi_id', 'type', 'document_name', 'file_path'];
+    protected $fillable = ['inovasi_id', 'type', 'document_category_id', 'document_name', 'file_path'];
 
     /**
      * (BARU) Mendefinisikan relasi "milik" Inovasi.
@@ -27,5 +27,13 @@ class SupportingDocument extends Model
     public function documentType()
     {
         return $this->belongsTo(DocumentType::class, 'type', 'slug');
+    }
+
+    /**
+     * Relasi ke model DocumentCategory.
+     */
+    public function category()
+    {
+        return $this->belongsTo(DocumentCategory::class, 'document_category_id');
     }
 }

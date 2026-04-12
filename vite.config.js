@@ -4,7 +4,7 @@ import laravel from 'laravel-vite-plugin';
 export default defineConfig({
     // (BARU) Tambahkan blok server ini
     server: {
-        port: 5174,
+        port: 5173,
         host: '0.0.0.0',
         hmr: {
             host: 'localhost',

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\OpdController;
 use App\Http\Controllers\Admin\DocumentTypeController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Livewire\Admin\ManageDocumentTypes;
+use App\Livewire\Admin\ManageDocumentCategories;
 use App\Http\Controllers\PortalController;
 use App\Livewire\ManageSupportingDocuments;
 // use App\Http\Controllers\SupportingDocumentController; // (Dihapus karena tidak lagi digunakan)
@@ -60,6 +61,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('opds', OpdController::class);
         Route::get('document-types', ManageDocumentTypes::class)->name('document-types.index');
         Route::resource('document-types', DocumentTypeController::class)->except(['show', 'index']);
+        Route::get('document-categories', ManageDocumentCategories::class)->name('document-categories.index');
         Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::delete('activity-logs', [ActivityLogController::class, 'clear'])->name('activity-logs.clear');
     });
