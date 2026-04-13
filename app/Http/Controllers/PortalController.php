@@ -15,9 +15,11 @@ class PortalController extends Controller
      */
     public function index()
     {
-        $allFeatured = Cache::remember('portal_featured_inovasis', now()->addMinutes(10), function () {
+        // Optimize featured query: use select() and longer cache
+        $allFeatured = Cache::remember('portal_featured_inovasis_v2', now()->addMinutes(30), function () {
             return Inovasi::whereNotNull('approved_at')
                 ->where('is_featured', true)
+                ->select(['id', 'nama_inovasi', 'slug', 'inisiator', 'nama_opd', 'jenis', 'tahapan', 'cover_image_path', 'cover_thumbnail_path', 'created_at', 'is_featured', 'deskripsi'])
                 ->latest()
                 ->get();
         });
@@ -29,28 +31,7 @@ class PortalController extends Controller
 
         // Ambil daftar OPD dari cache (disimpan selama 1 jam)
         $opdList = Cache::remember('portal_opd_list', now()->addHours(1), function () {
-            return Opd::orderBy('name')->get();
-        });
-
-        // (FIX) Query reguler — is_featured=false already excludes featured items
-        $regularInovasis = Inovasi::whereNotNull('approved_at')
-            ->where('is_featured', false)
-            ->latest()
-            ->paginate(9);
-
-        // 5. Ambil data peta dari cache (disimpan selama 10 menit)
-        $lokasiInovasi = Cache::remember('portal_map_locations', now()->addMinutes(10), function () {
-            return Inovasi::whereNotNull('approved_at')
-                ->select('nama_inovasi', 'slug', 'latitude', 'longitude', 'cover_image_path', 'nama_opd', 'jenis', 'tahapan', 'inisiator', 'is_featured', 'cover_thumbnail_path')
-                ->get()
-                ->map(function ($inovasi) {
-                    $inovasi->cover_image_url = $inovasi->cover_thumbnail_path
-                        ? Storage::url($inovasi->cover_thumbnail_path)
-                        : ($inovasi->cover_image_path
-                            ? Storage::url($inovasi->cover_image_path)
-                            : asset('images/placeholder-inovasi.webp'));
-                    return $inovasi;
-                });
+            return Opd::select(['id', 'name'])->orderBy('name')->get();
         });
 
         $googleMapsApiKey = config('services.google.maps_api_key');
@@ -58,10 +39,40 @@ class PortalController extends Controller
         return view('portal.index', compact(
             'heroInovasi',
             'featuredInovasis',
-            'opdList', // Ini akan kita kirim ke komponen Livewire
-            'lokasiInovasi',
+            'opdList',
             'googleMapsApiKey'
         ));
+    }
+
+    /**
+     * API for map locations to avoid blocking initial render.
+     */
+    public function mapLocations()
+    {
+        return Cache::remember('portal_map_locations_v2', now()->addMinutes(15), function () {
+            return Inovasi::whereNotNull('approved_at')
+                ->select(['nama_inovasi', 'slug', 'latitude', 'longitude', 'cover_image_path', 'nama_opd', 'jenis', 'tahapan', 'inisiator', 'is_featured', 'cover_thumbnail_path'])
+                ->get()
+                ->map(function ($inovasi) {
+                    return [
+                        'nama_inovasi' => $inovasi->nama_inovasi,
+                        'slug' => $inovasi->slug,
+                        'latitude' => (float) $inovasi->latitude,
+                        'longitude' => (float) $inovasi->longitude,
+                        'cover_image_url' => $inovasi->cover_thumbnail_path
+                            ? Storage::url($inovasi->cover_thumbnail_path)
+                            : ($inovasi->cover_image_path
+                                ? Storage::url($inovasi->cover_image_path)
+                                : asset('images/placeholder-inovasi.webp')),
+                        'nama_opd' => $inovasi->nama_opd,
+                        'jenis' => $inovasi->jenis,
+                        'tahapan' => $inovasi->tahapan,
+                        'inisiator' => $inovasi->inisiator,
+                        'is_featured' => $inovasi->is_featured,
+                        'url' => route('portal.show', $inovasi->slug),
+                    ];
+                });
+        });
     }
 
     /**

@@ -41,8 +41,14 @@
         <div class="overflow-hidden bg-white border border-gray-100 rounded-2xl shadow-sm dark:bg-slate-800 dark:border-slate-700">
 
             {{-- Hero Image --}}
-            <div class="relative w-full h-72 md:h-96 overflow-hidden bg-gradient-to-br from-indigo-100 to-slate-200 dark:from-slate-700 dark:to-slate-900">
-                <img class="object-cover w-full h-full"
+            <div class="relative w-full h-72 md:h-96 overflow-hidden bg-slate-100 dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800">
+                {{-- Blurred Fallback Background --}}
+                <img class="absolute inset-0 object-cover w-full h-full opacity-30 blur-xl scale-110 pointer-events-none"
+                    src="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.webp') }}"
+                    aria-hidden="true">
+                
+                {{-- Sharp Main Image --}}
+                <img class="relative z-10 object-contain w-full h-full mx-auto"
                     src="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.webp') }}"
                     alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}"
                     onerror="this.onerror=null;this.src='{{ asset('images/placeholder-inovasi.webp') }}'">

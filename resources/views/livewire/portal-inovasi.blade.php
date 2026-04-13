@@ -66,14 +66,16 @@
 
                     <a href="{{ route('portal.show', $inovasi) }}" class="relative block">
                         {{-- Image Container --}}
-                        <div class="relative h-48 overflow-hidden bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-slate-700 dark:to-slate-800">
-                            <img class="absolute object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
+                        <div class="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-900">
+                            <img class="absolute inset-0 object-contain w-full h-full transition-transform duration-500 group-hover:scale-105"
                                 src="{{ $inovasi->cover_thumbnail_path ? Storage::url($inovasi->cover_thumbnail_path) : ($inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.webp')) }}"
                                 alt="Gambar Inovasi {{ $inovasi->nama_inovasi }}" loading="lazy"
                                 onerror="this.onerror=null;this.src='{{ asset('images/placeholder-inovasi.webp') }}'">
 
-                            {{-- Gradient Overlay --}}
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            {{-- Subtle background fallback --}}
+                            <img class="absolute inset-0 object-cover w-full h-full opacity-10 blur-sm pointer-events-none"
+                                src="{{ $inovasi->cover_thumbnail_path ? Storage::url($inovasi->cover_thumbnail_path) : ($inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.webp')) }}"
+                                aria-hidden="true">
                         </div>
 
                         {{-- Featured Badge --}}

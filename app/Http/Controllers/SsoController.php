@@ -18,7 +18,7 @@ class SsoController extends Controller
      */
     public function callback(Request $request)
     {
-        $token = $request->query('token');
+        $token = $request->input('token');
 
         if (!$token) {
             return redirect()->route('login')->withErrors(['sso' => 'Token SSO tidak ditemukan.']);
@@ -90,6 +90,13 @@ class SsoController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        $next = $request->input('next');
+        
+        // Prevent open redirect leaks - only allow internal or portal URLs
+        if ($next && (str_contains($next, config('sso.master_url')) || str_contains($next, $request->getHost()))) {
+            return redirect($next);
+        }
+
+        return redirect(rtrim(config('sso.master_url'), '/') . '/dashboard');
     }
 }
