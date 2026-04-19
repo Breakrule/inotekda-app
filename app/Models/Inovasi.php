@@ -35,6 +35,7 @@ class Inovasi extends Model
         'jenis',
         'link_aplikasi',
         'proposal_path',
+        'approved_at',
     ];
     // Definisikan relasi ke user
     public function user()

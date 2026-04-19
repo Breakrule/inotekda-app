@@ -14,9 +14,11 @@
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
 
 <body class="font-sans antialiased">
+    @livewireScriptConfig
     <div class="min-h-screen bg-background text-text-primary">
         @include('layouts.navigation')
 
@@ -44,6 +46,16 @@
         </footer>
     </div>
     @stack('scripts')
+    <script>
+        window.addEventListener('show-feedback', event => {
+            Swal.fire({
+                title: event.detail.type === 'success' ? 'Berhasil!' : 'Terjadi Kesalahan',
+                text: event.detail.message,
+                icon: event.detail.type,
+                confirmButtonColor: '#4f46e5',
+            });
+        });
+    </script>
 </body>
 
 </html>

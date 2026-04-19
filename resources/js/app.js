@@ -1,7 +1,9 @@
 import './bootstrap';
 
-import Alpine from 'alpinejs';
+import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm.js';
+import Swal from 'sweetalert2';
 
+window.Swal = Swal;
 window.Alpine = Alpine;
 
-Alpine.start();
+Livewire.start();
