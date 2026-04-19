@@ -80,7 +80,7 @@
                                         @endif
                                     </div>
                                     <div>
-                                        <h4 class="font-bold text-gray-900 dark:text-white leading-tight pr-8 shadow-sm">
+                                        <h4 class="font-bold text-gray-900 dark:text-white leading-tight pr-8 shadow-sm truncate" title="{{ $docType->name }}">
                                             {{ $docType->name }}
                                         </h4>
                                         <div class="flex items-center mt-1 space-x-2">
@@ -111,9 +111,9 @@
                             @if ($scoringMode === 'category' && $docType->categories->where('is_active', true)->isNotEmpty())
                                 <div class="mb-4">
                                     <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 block">Kategori Dokumen</label>
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <select wire:model.live="selectedCategories.{{ $docType->slug }}"
-                                            class="flex-1 rounded-lg text-sm border-gray-300 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-500 focus:ring-indigo-500">
+                                            class="flex-1 min-w-0 rounded-lg text-sm border-gray-300 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-500 focus:ring-indigo-500">
                                             <option value="">-- Pilih Kategori --</option>
                                             @foreach ($docType->categories->where('is_active', true) as $category)
                                                 <option value="{{ $category->id }}">{{ $category->name }} ({{ $category->score }} Poin)</option>
@@ -173,9 +173,9 @@
                                                     </a>
                                                 @endif
                                                 @if ($uploadedDocuments[$docType->slug]->category)
-                                                    <span class="inline-flex items-center mt-1 text-xs text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 px-2 py-0.5 rounded-md">
-                                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
-                                                        {{ $uploadedDocuments[$docType->slug]->category->name }}
+                                                    <span class="inline-flex items-center mt-1 text-xs text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 px-2 py-0.5 rounded-md max-w-full">
+                                                        <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                                                        <span class="truncate">{{ $uploadedDocuments[$docType->slug]->category->name }}</span>
                                                     </span>
                                                 @endif
                                             </div>
