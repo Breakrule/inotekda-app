@@ -1,27 +1,9 @@
 <x-public-layout>
-    <section class="relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-br from-indigo-900/70 via-slate-900/60 to-indigo-800/70 z-10"></div>
-
-        <img src="{{ asset('images/bg-header.webp') }}" alt="Latar Belakang Portal Inovasi"
-            class="absolute h-full w-full object-cover z-0"
-            onerror="this.onerror=null;this.src='{{ asset('images/bg-header.jpg') }}'">
-
-        <div class="relative z-20 text-center text-white px-4">
-            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight drop-shadow-lg">
-                <span class="bg-clip-text text-transparent bg-gradient-to-r from-white to-indigo-200">Selamat Datang di Inotekda</span>
-            </h1>
-            <p class="mt-4 text-lg md:text-xl max-w-3xl mx-auto drop-shadow-md text-indigo-100/90 font-medium">
-                "Inovasi Bersatu, Membangun Bumi Sa-ijaan"
-            </p>
+    <div class="bg-slate-950 pt-10">
+        <div class="max-w-7xl mx-auto">
+            <x-launch-hero />
         </div>
-
-        {{-- Scroll Indicator --}}
-        <div class="absolute bottom-6 z-20 left-1/2 -translate-x-1/2 animate-bounce">
-            <svg class="w-6 h-6 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-            </svg>
-        </div>
-    </section>
+    </div>
 
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <livewire:portal-inovasi :opdList="$opdList" />

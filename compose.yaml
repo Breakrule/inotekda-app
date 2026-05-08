@@ -51,7 +51,7 @@ services:
   phpmyadmin:
     image: "phpmyadmin:latest"
     ports:
-      - "8080:80"
+      - "${PMA_PORT:-8080}:80"
     networks:
       - sail
     environment:

@@ -20,41 +20,26 @@
     </script>
 </head>
 <body class="antialiased bg-gray-100 dark:bg-gray-900">
-    <div class="relative min-h-screen flex flex-col items-center justify-center">
-        <div class="absolute top-0 right-0 p-6 text-right">
+    <div class="relative min-h-screen bg-slate-950 flex flex-col items-center justify-center">
+        <!-- Navigation -->
+        <div class="absolute top-0 right-0 p-6 z-20">
             @auth
-                <a href="{{ url('/dashboard') }}" class="font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline focus:outline-2 focus:rounded-sm focus:outline-indigo-500">Dashboard</a>
+                <a href="{{ url('/dashboard') }}" class="px-6 py-2 rounded-full border border-white/10 bg-white/5 text-sm font-semibold text-white hover:bg-white/10 transition-all backdrop-blur-md">Dashboard</a>
             @else
-                <a href="{{ route('login') }}" class="font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline focus:outline-2 focus:rounded-sm focus:outline-indigo-500">Log in</a>
+                <a href="{{ route('login') }}" class="px-6 py-2 rounded-full border border-white/10 bg-white/5 text-sm font-semibold text-white hover:bg-white/10 transition-all backdrop-blur-md">Log in</a>
             @endauth
         </div>
 
-        <div class="max-w-2xl mx-auto p-8 text-center">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo Inotekda" class="mx-auto h-20 w-auto mb-4">
-
-            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white">
-                Selamat Datang di Inotekda Kotabaru
-            </h1>
-
-            <p class="mt-4 text-lg text-gray-600 dark:text-gray-400">
-                "Inovasi Bersatu, Membangun Bumi Sa-ijaan."
-            </p>
-
-            <p class="mt-6 text-gray-500 dark:text-gray-500">
-                Sebuah platform digital untuk menghimpun dan mengelola data inovasi daerah di lingkungan Pemerintah Kabupaten Kotabaru.
-            </p>
-
-            <div class="mt-8">
-                <a href="{{ auth()->check() ? url('/dashboard') : route('login') }}" class="inline-block px-8 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900">
-                    Masuk ke Aplikasi
-                </a>
-            </div>
+        <!-- Launch Hero Component -->
+        <div class="w-full max-w-6xl mx-auto">
+            <x-launch-hero />
         </div>
 
-        <div class="absolute bottom-0 p-6 text-center w-full">
-            <p class="text-sm text-gray-500 dark:text-gray-400">
-                Copyright © {{ date('Y') }} - Inotekda Kotabaru by
-                <a href="https://www.linkedin.com/in/rezky-maulana/" target="_blank" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">REZKY MAULANA</a>
+        <!-- Footer -->
+        <div class="p-6 text-center w-full z-20">
+            <p class="text-xs text-slate-500 uppercase tracking-[0.2em]">
+                &copy; {{ date('Y') }} - Inotekda Kotabaru by
+                <a href="#" class="text-indigo-400 hover:text-white transition-colors">REZKY MAULANA</a>
             </p>
         </div>
     </div>

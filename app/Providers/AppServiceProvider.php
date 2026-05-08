@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade; // <-- 1. Tambahkan ini
 use App\Models\Inovasi;
 use App\Models\DocumentType;
@@ -43,8 +43,8 @@ class AppServiceProvider extends ServiceProvider
         Blade::component('layouts.public', 'public-layout');
         Paginator::useTailwind();
 
-        // (BARU) Paksa HTTPS saat di Production
-        if ($this->app->environment('production')) {
+        // (BARU) Paksa HTTPS jika bukan di local
+        if (!$this->app->environment('local')) {
             URL::forceScheme('https');
         }
     }
