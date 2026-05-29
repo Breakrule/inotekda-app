@@ -34,12 +34,23 @@ class PortalController extends Controller
             return Opd::select(['id', 'name'])->orderBy('name')->get();
         });
 
+        // Ambil statistik ringkas untuk dashboard utama
+        $stats = Cache::remember('portal_statistics', now()->addMinutes(15), function () {
+            return [
+                'total' => Inovasi::whereNotNull('approved_at')->count(),
+                'opd_count' => Inovasi::whereNotNull('approved_at')->distinct('nama_opd')->count('nama_opd'),
+                'digital' => Inovasi::whereNotNull('approved_at')->where('jenis', 'Digital')->count(),
+                'penerapan' => Inovasi::whereNotNull('approved_at')->where('tahapan', 'Penerapan')->count(),
+            ];
+        });
+
         $googleMapsApiKey = config('services.google.maps_api_key');
 
         return view('portal.index', compact(
             'heroInovasi',
             'featuredInovasis',
             'opdList',
+            'stats',
             'googleMapsApiKey'
         ));
     }

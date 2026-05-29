@@ -6,6 +6,7 @@
         this.darkMode = !this.darkMode;
         localStorage.setItem('darkMode', this.darkMode);
         document.documentElement.classList.toggle('dark', this.darkMode);
+        window.dispatchEvent(new CustomEvent('dark-mode-changed', { detail: this.darkMode }));
     }
 }"
 x-init="

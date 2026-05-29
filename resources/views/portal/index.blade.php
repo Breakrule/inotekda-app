@@ -1,7 +1,7 @@
 <x-public-layout>
     <div class="bg-slate-950 pt-10">
         <div class="max-w-7xl mx-auto">
-            <x-launch-hero />
+            <x-launch-hero :stats="$stats" />
         </div>
     </div>
 
@@ -39,6 +39,7 @@
     @push('scripts')
         <script>
             let mapInitialized = false;
+            let map;
 
             // Intersection Observer to lazy load map
             const mapObserver = new IntersectionObserver((entries) => {
@@ -68,26 +69,52 @@
                     const placeholderImg = '{{ asset("images/placeholder-inovasi.webp") }}';
                     const mapElement = document.getElementById("map-sebaran");
 
-                    const mapStyles = [
+                    const lightStyles = [
                         { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
                         { featureType: "transit", elementType: "labels", stylers: [{ visibility: "off" }] },
                         { featureType: "water", elementType: "geometry.fill", stylers: [{ color: "#c9d8ef" }] },
-                        { featureType: "landscape.natural", elementType: "geometry.fill", stylers: [{ color: "#e8f0e8" }] },
-                        { featureType: "road.highway", elementType: "geometry.fill", stylers: [{ color: "#f5d6a0" }] },
-                        { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#e8c07a" }] }
+                        { featureType: "landscape.natural", elementType: "geometry.fill", stylers: [{ color: "#f1f5f9" }] },
+                        { featureType: "road.highway", elementType: "geometry.fill", stylers: [{ color: "#cbd5e1" }] },
+                        { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#94a3b8" }] }
                     ];
 
-                    const map = new google.maps.Map(mapElement, {
+                    const darkStyles = [
+                        { elementType: "geometry", stylers: [{ color: "#0f172a" }] },
+                        { elementType: "labels.text.stroke", stylers: [{ color: "#0f172a" }] },
+                        { elementType: "labels.text.fill", stylers: [{ color: "#64748b" }] },
+                        { featureType: "administrative", elementType: "geometry", stylers: [{ color: "#1e293b" }] },
+                        { featureType: "administrative.country", elementType: "labels.text.fill", stylers: [{ color: "#94a3b8" }] },
+                        { featureType: "poi", stylers: [{ visibility: "off" }] },
+                        { featureType: "road", elementType: "geometry", stylers: [{ color: "#1e293b" }] },
+                        { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#0f172a" }] },
+                        { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#475569" }] },
+                        { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#312e81" }] },
+                        { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#1e1b4b" }] },
+                        { featureType: "road.highway", elementType: "labels.text.fill", stylers: [{ color: "#818cf8" }] },
+                        { featureType: "water", elementType: "geometry", stylers: [{ color: "#020617" }] },
+                        { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#334155" }] }
+                    ];
+
+                    const isDarkTheme = document.documentElement.classList.contains('dark');
+
+                    map = new google.maps.Map(mapElement, {
                         center: { lat: -3.228, lng: 116.223 },
                         zoom: 9,
                         mapTypeControl: true,
                         streetViewControl: false,
                         fullscreenControl: true,
                         zoomControl: true,
-                        styles: mapStyles,
+                        styles: isDarkTheme ? darkStyles : lightStyles,
                         mapTypeControlOptions: {
                             style: google.maps.MapTypeControlStyle.DROPDOWN_MENU,
                             position: google.maps.ControlPosition.TOP_RIGHT
+                        }
+                    });
+
+                    // Dynamic Theme Update Listener
+                    window.addEventListener('dark-mode-changed', (e) => {
+                        if (map) {
+                            map.setOptions({ styles: e.detail ? darkStyles : lightStyles });
                         }
                     });
 
