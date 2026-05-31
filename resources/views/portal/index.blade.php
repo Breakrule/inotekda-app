@@ -5,6 +5,96 @@
         </div>
     </div>
 
+    {{-- Section: Tentang INOTEKDA --}}
+    <section class="py-16 md:py-24 bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center space-y-6">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    Mengenal <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-cyan-500">INOTEKDA Kotabaru</span>
+                </h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-indigo-500 to-cyan-500 mx-auto rounded-full"></div>
+                <p class="text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+                    INOTEKDA (Inovasi & Teknologi Daerah) Kabupaten Kotabaru adalah sebuah platform digital strategis yang dirancang oleh Bapperida Kabupaten Kotabaru untuk menjembatani, mendokumentasikan, dan mempublikasikan berbagai karya inovasi daerah. 
+                </p>
+                <p class="text-base text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Melalui sistem ini, pemerintah daerah berupaya mendorong ekosistem inovasi yang inklusif—baik dari instansi pemerintah (OPD), dunia pendidikan, hingga masyarakat umum—guna mewujudkan Kotabaru yang lebih maju, berdaya saing, dan inovatif.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    {{-- Section: Fitur INOTEKDA --}}
+    <section class="py-16 md:py-24 bg-slate-50 dark:bg-slate-950 border-b border-gray-100 dark:border-slate-800">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    Fitur Utama
+                </h2>
+                <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">
+                    Fasilitas terintegrasi untuk mendukung ekosistem inovasi di Kabupaten Kotabaru
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+                {{-- Feature 1 --}}
+                <div class="group relative bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-default">
+                    <div class="absolute inset-0 bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-900/20 dark:to-slate-900 opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity duration-300 pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-3">Galeri Inovasi Publik</h3>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+                            Akses terbuka bagi seluruh masyarakat untuk melihat inovasi yang ada secara mendetail.
+                        </p>
+                    </div>
+                </div>
+
+                {{-- Feature 2 --}}
+                <div class="group relative bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-default">
+                    <div class="absolute inset-0 bg-gradient-to-br from-cyan-50 to-white dark:from-cyan-900/20 dark:to-slate-900 opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity duration-300 pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-3">Peta Sebaran Interaktif</h3>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+                            Pemetaan lokasi inovasi di berbagai kecamatan/desa di Kotabaru secara visual dan real-time.
+                        </p>
+                    </div>
+                </div>
+
+                {{-- Feature 3 --}}
+                <div class="group relative bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-default">
+                    <div class="absolute inset-0 bg-gradient-to-br from-amber-50 to-white dark:from-amber-900/20 dark:to-slate-900 opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity duration-300 pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-3">Statistik Terintegrasi</h3>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+                            Data statistik kuantitatif perkembangan inovasi berbasis digital dan non-digital.
+                        </p>
+                    </div>
+                </div>
+
+                {{-- Feature 4 --}}
+                <div class="group relative bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-default">
+                    <div class="absolute inset-0 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-900/20 dark:to-slate-900 opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity duration-300 pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-3">Keterbukaan Informasi</h3>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+                            Dokumentasi dan publikasi rencana aksi inovasi daerah yang terstruktur dan transparan.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <livewire:portal-inovasi :opdList="$opdList" />
     </div>

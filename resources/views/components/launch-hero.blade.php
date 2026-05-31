@@ -17,33 +17,40 @@
     </div>
 
     <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-8 text-center">
-        <!-- Badge with intense animation -->
+        <!-- Animated badge -->
         <div class="flex justify-center mb-10 translate-y-[-50px] opacity-0 animate-fade-down-intense">
             <span class="inline-flex items-center gap-x-2 rounded-full px-6 py-2.5 text-sm font-bold text-white ring-1 ring-inset ring-cyan-400/40 bg-cyan-500/10 backdrop-blur-xl shadow-[0_0_30px_rgba(34,_211,_238,_0.25)]">
                 <span class="relative flex h-3 w-3">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-3 w-3 bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
                 </span>
-                SYSTEM ONLINE: KOTABARU DIGITAL CORE
+                KABUPATEN KOTABARU — SISTEM INOVASI DAERAH
             </span>
         </div>
 
-        <h2 class="text-sm font-black leading-7 text-indigo-400 uppercase tracking-[1em] mb-4 opacity-0 animate-fade-in" style="animation-delay: 0.3s">Empowering Governance</h2>
-        
-        <!-- GIANT GLITCH TITLE -->
-        <h1 class="mt-4 text-7xl font-black tracking-tighter text-white sm:text-8xl leading-none perspective-1000">
-            <span class="relative block opacity-0 animate-fade-up-intense group" style="animation-delay: 0.5s">
+        {{-- Main title block --}}
+        <h1 class="mt-4 leading-none perspective-1000">
+            {{-- Line 1: INOTEKDA — large, glitch animated --}}
+            <span class="block text-7xl sm:text-9xl font-black tracking-tighter text-white opacity-0 animate-fade-up-intense" style="animation-delay: 0.4s">
                 <span class="animate-glitch inline-block" data-text="INOTEKDA">INOTEKDA</span>
-                <!-- Glow Layer -->
-                <span class="absolute inset-0 bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-white to-indigo-400 blur-2xl opacity-40 animate-pulse">INOTEKDA</span>
+                {{-- Glow overlay --}}
+                <span class="absolute inset-0 bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-white to-indigo-400 blur-2xl opacity-30 animate-pulse pointer-events-none select-none" aria-hidden="true">INOTEKDA</span>
             </span>
-            <span class="block text-xl sm:text-4xl font-extrabold text-cyan-400 tracking-[0.2em] mt-6 opacity-0 animate-fade-up-intense uppercase drop-shadow-[0_0_15px_rgba(34,_211,_238,0.35)]" style="animation-delay: 0.8s">
-                Inovasi & Teknologi Daerah
+
+            {{-- Line 2: INOVASI & TEKNOLOGI DAERAH — medium, cyan --}}
+            <span class="block text-2xl sm:text-4xl font-extrabold text-cyan-400 tracking-[0.15em] mt-4 uppercase drop-shadow-[0_0_18px_rgba(34,_211,_238,_0.4)] opacity-0 animate-fade-up-intense" style="animation-delay: 0.8s">
+                Inovasi &amp; Teknologi Daerah
+            </span>
+
+            {{-- Line 3: KABUPATEN KOTABARU — smaller, muted --}}
+            <span class="block text-base sm:text-xl font-semibold text-slate-400 tracking-[0.4em] mt-3 uppercase opacity-0 animate-fade-in" style="animation-delay: 1.2s">
+                Kabupaten Kotabaru
             </span>
         </h1>
-        
-        <p class="mt-8 text-lg sm:text-xl leading-8 text-slate-300 max-w-2xl mx-auto font-medium tracking-wide opacity-0 animate-fade-in border-y border-slate-800/80 py-4" style="animation-delay: 1.2s">
-            Galeri Informasi dan Publikasi Rencana Aksi Inovasi Daerah Kabupaten Kotabaru
+
+        {{-- Subtitle description --}}
+        <p class="mt-8 text-base sm:text-lg leading-8 text-slate-400 max-w-xl mx-auto opacity-0 animate-fade-in border-y border-slate-800/60 py-4" style="animation-delay: 1.5s">
+            Galeri Informasi dan Publikasi Rencana Aksi Inovasi Daerah
         </p>
 
         <div class="mt-12 flex flex-col sm:flex-row items-center justify-center gap-6 opacity-0 animate-fade-up-intense" style="animation-delay: 1.4s">
@@ -63,47 +70,39 @@
             </a>
         </div>
 
-        <!-- Stunning statistics dashboard section -->
-        <div class="mt-20 grid grid-cols-2 gap-4 md:grid-cols-4 opacity-0 animate-fade-up-intense" style="animation-delay: 1.6s">
-            <!-- Card 1: Total -->
-            <div class="relative group overflow-hidden p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-md hover:border-indigo-500/50 transition-all duration-300 hover:-translate-y-1">
+        {{-- Statistics section --}}
+        <div class="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-3xl mx-auto opacity-0 animate-fade-up-intense" style="animation-delay: 1.6s">
+
+            {{-- Card 1: Total Inovasi --}}
+            <div class="relative group overflow-hidden p-8 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-md hover:border-indigo-500/50 transition-all duration-300 hover:-translate-y-1 text-center">
                 <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl group-hover:bg-indigo-500/20 transition-all"></div>
-                <div class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-1">Total Inovasi</div>
-                <div class="text-4xl font-extrabold text-white tracking-tight dynamic-counter" data-target="{{ $stats['total'] ?? 0 }}">0</div>
-                <div class="text-xs text-indigo-400 font-medium mt-1.5 flex items-center justify-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span> Terdaftar Aktif
+                <div class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Total Inovasi</div>
+                <div class="text-5xl font-black text-white tracking-tight dynamic-counter" data-target="{{ $stats['total'] ?? 0 }}">0</div>
+                <div class="text-xs text-indigo-400 font-medium mt-2 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span> Terdaftar &amp; Disetujui
                 </div>
             </div>
 
-            <!-- Card 2: OPD -->
-            <div class="relative group overflow-hidden p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-md hover:border-cyan-500/50 transition-all duration-300 hover:-translate-y-1">
-                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-cyan-500/10 rounded-full blur-xl group-hover:bg-cyan-500/20 transition-all"></div>
-                <div class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-1">OPD Pengisi</div>
-                <div class="text-4xl font-extrabold text-white tracking-tight dynamic-counter" data-target="{{ $stats['opd_count'] ?? 0 }}">0</div>
-                <div class="text-xs text-cyan-400 font-medium mt-1.5 flex items-center justify-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span> Unit Partisipasi
+            {{-- Card 2: Inovasi Digital --}}
+            <div class="relative group overflow-hidden p-8 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-md hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-1 text-center">
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-blue-500/10 rounded-full blur-xl group-hover:bg-blue-500/20 transition-all"></div>
+                <div class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Inovasi Digital</div>
+                <div class="text-5xl font-black text-white tracking-tight dynamic-counter" data-target="{{ $stats['digital'] ?? 0 }}">0</div>
+                <div class="text-xs text-blue-400 font-medium mt-2 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span> Berbasis Teknologi
                 </div>
             </div>
 
-            <!-- Card 3: Digital -->
-            <div class="relative group overflow-hidden p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-md hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1">
-                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl group-hover:bg-amber-500/20 transition-all"></div>
-                <div class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-1">Inovasi Digital</div>
-                <div class="text-4xl font-extrabold text-white tracking-tight dynamic-counter" data-target="{{ $stats['digital'] ?? 0 }}">0</div>
-                <div class="text-xs text-amber-400 font-medium mt-1.5 flex items-center justify-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Berbasis Aplikasi
-                </div>
-            </div>
-
-            <!-- Card 4: Penerapan -->
-            <div class="relative group overflow-hidden p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-md hover:border-emerald-500/50 transition-all duration-300 hover:-translate-y-1">
+            {{-- Card 3: Inovasi Non Digital --}}
+            <div class="relative group overflow-hidden p-8 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-md hover:border-emerald-500/50 transition-all duration-300 hover:-translate-y-1 text-center">
                 <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all"></div>
-                <div class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-1">Tahap Penerapan</div>
-                <div class="text-4xl font-extrabold text-white tracking-tight dynamic-counter" data-target="{{ $stats['penerapan'] ?? 0 }}">0</div>
-                <div class="text-xs text-emerald-400 font-medium mt-1.5 flex items-center justify-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Telah Diimplementasi
+                <div class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Inovasi Non Digital</div>
+                <div class="text-5xl font-black text-white tracking-tight dynamic-counter" data-target="{{ $stats['non_digital'] ?? 0 }}">0</div>
+                <div class="text-xs text-emerald-400 font-medium mt-2 flex items-center justify-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Inovasi Konvensional
                 </div>
             </div>
+
         </div>
     </div>
 

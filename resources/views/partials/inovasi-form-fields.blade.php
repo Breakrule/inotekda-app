@@ -9,7 +9,7 @@
             </div>
             <div>
                 <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Informasi Dasar</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Nama, deskripsi, dan detail utama inovasi</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Nama, inisiator, dan klasifikasi utama inovasi</p>
             </div>
         </div>
     </div>
@@ -25,17 +25,37 @@
             <x-input-error :messages="$errors->get('nama_inovasi')" class="mt-1.5" />
         </div>
 
-        {{-- Deskripsi --}}
+        {{-- Inisiator Inovasi Daerah (Radio Group — single select) --}}
         <div>
-            <label for="deskripsi" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                Deskripsi Singkat
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
+                Inisiator Inovasi Daerah <span class="text-red-500">*</span>
             </label>
-            <textarea id="deskripsi" name="deskripsi" rows="4" placeholder="Jelaskan inovasi Anda secara singkat..."
-                class="block w-full rounded-xl border-gray-200 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800 resize-none">{{ old('deskripsi', @$inovasi->deskripsi) }}</textarea>
-            <x-input-error :messages="$errors->get('deskripsi')" class="mt-1.5" />
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3"
+                 x-data="{ selected: '{{ old('inisiator_inovasi_daerah', is_array(@$inovasi->inisiator_inovasi_daerah) ? (@$inovasi->inisiator_inovasi_daerah[0] ?? '') : @$inovasi->inisiator_inovasi_daerah) }}' }">
+                @foreach (['Kepala Daerah', 'Anggota DPRD', 'OPD', 'ASN', 'Masyarakat'] as $initOption)
+                    <label class="relative cursor-pointer">
+                        <input type="radio"
+                               name="inisiator_inovasi_daerah"
+                               value="{{ $initOption }}"
+                               x-model="selected"
+                               class="sr-only"
+                               required>
+                        <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
+                             :class="selected === '{{ $initOption }}'
+                                 ? 'bg-indigo-50 border-indigo-400 shadow-sm dark:bg-indigo-900/30 dark:border-indigo-500'
+                                 : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
+                            <div class="text-xs font-semibold"
+                                 :class="selected === '{{ $initOption }}' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'">
+                                {{ $initOption }}
+                            </div>
+                        </div>
+                    </label>
+                @endforeach
+            </div>
+            <x-input-error :messages="$errors->get('inisiator_inovasi_daerah')" class="mt-1.5" />
         </div>
 
-        {{-- Inisiator --}}
+        {{-- Nama Inisiator --}}
         <div>
             <label for="inisiator" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
                 Nama Inisiator <span class="text-red-500">*</span>
@@ -50,11 +70,183 @@
             </div>
             <x-input-error :messages="$errors->get('inisiator')" class="mt-1.5" />
         </div>
+
+        {{-- Klasifikasi Inovasi (Radio Group) --}}
+        <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
+                Klasifikasi Inovasi <span class="text-red-500">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" x-data="{ klasifikasi: '{{ old('klasifikasi_innovasi', @$inovasi->klasifikasi_inovasi ?: '') }}' }">
+                @foreach (['Inovasi Perangkat Daerah', 'Inovasi Desa dan Kelurahan', 'Inovasi Masyarakat'] as $klasifikasiOption)
+                    <label class="relative cursor-pointer">
+                        <input type="radio" name="klasifikasi_inovasi" value="{{ $klasifikasiOption }}" x-model="klasifikasi" class="sr-only" required>
+                        <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
+                            :class="klasifikasi === '{{ $klasifikasiOption }}'
+                                ? 'bg-indigo-50 border-indigo-400 shadow-sm dark:bg-indigo-900/30 dark:border-indigo-500'
+                                : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
+                            <div class="text-xs font-semibold" :class="klasifikasi === '{{ $klasifikasiOption }}' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'">{{ $klasifikasiOption }}</div>
+                        </div>
+                    </label>
+                @endforeach
+            </div>
+            <x-input-error :messages="$errors->get('klasifikasi_inovasi')" class="mt-1.5" />
+        </div>
     </div>
 </div>
 
 {{-- ═══════════════════════════════════════════════════ --}}
-{{-- SECTION 2: KLASIFIKASI & WAKTU                    --}}
+{{-- SECTION 2: RANCANG BANGUN                         --}}
+{{-- ═══════════════════════════════════════════════════ --}}
+<div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/30">
+        <div class="flex items-center">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center mr-3 shadow-sm">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Rancang Bangun</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Penjelasan detail rancang bangun inovasi</p>
+            </div>
+        </div>
+    </div>
+    <div class="p-6">
+        <div x-data="{
+            text: `{{ old('rancang_bangun', @$inovasi->rancang_bangun) }}`,
+            get wordCount() {
+                return this.text.trim() ? this.text.trim().split(/\s+/).length : 0;
+            },
+            get isValid() {
+                return this.wordCount >= 300;
+            }
+        }">
+            <label for="rancang_bangun" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                Rancang Bangun Inovasi <span class="text-red-500">*</span>
+            </label>
+            <textarea id="rancang_bangun" name="rancang_bangun" rows="10" x-model="text" placeholder="Jelaskan rancang bangun inovasi Anda secara detail (minimal 300 kata)..."
+                class="block w-full rounded-xl border-gray-200 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800 resize-y" required></textarea>
+            
+            <div class="flex justify-between items-center mt-1.5">
+                <span x-text="`${wordCount} / 300 kata`"
+                      :class="isValid ? 'text-emerald-500 font-semibold' : 'text-amber-500 font-semibold'"
+                      class="text-xs"></span>
+                <span x-show="!isValid && wordCount > 0"
+                      class="text-xs text-red-500 font-medium">
+                    ⚠ Minimal 300 kata diperlukan
+                </span>
+            </div>
+            <x-input-error :messages="$errors->get('rancang_bangun')" class="mt-1.5" />
+        </div>
+    </div>
+</div>
+
+{{-- ═══════════════════════════════════════════════════ --}}
+{{-- SECTION 3: URUSAN PEMERINTAH                       --}}
+{{-- ═══════════════════════════════════════════════════ --}}
+<div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/30">
+        <div class="flex items-center">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center mr-3 shadow-sm">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0v-4m0 4h5m0-4v-4m0 4h2"></path></svg>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Urusan Pemerintah</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih urusan pemerintah utama yang beririsan dengan inovasi ini</p>
+            </div>
+        </div>
+    </div>
+    <div class="p-6 space-y-6" x-data="{
+        urusanUtama: '{{ old('urusan_utama', @$inovasi->urusan_utama) }}',
+        urusanBeririsan: '{{ old('urusan_beririsan', @$inovasi->urusan_beririsan) }}',
+        pelayananDasar: ['Pendidikan', 'Kesehatan', 'Pekerjaan Umum dan Penataan Ruang', 'Perumahan Rakyat dan Kawasan Permukiman', 'Ketentraman, Ketertiban Umum, dan Pelindungan Masyarakat', 'Sosial'],
+        allOptions: [
+            'Pendidikan',
+            'Kesehatan',
+            'Pekerjaan Umum dan Penataan Ruang',
+            'Perumahan Rakyat dan Kawasan Permukiman',
+            'Ketentraman, Ketertiban Umum, dan Pelindungan Masyarakat',
+            'Sosial',
+            'Tenaga Kerja',
+            'Pemberdayaan Perempuan dan Perlindungan Anak',
+            'Pangan',
+            'Pertanahan',
+            'Lingkungan Hidup',
+            'Administrasi Kependudukan dan Pecatatan Sipil',
+            'Pemberdayaan Masyarakat dan Desa',
+            'Pengendalian dan Keluarga Berencana',
+            'Perhubungan',
+            'Komunikasi dan Informatika',
+            'Koperasi, Usaha Kecil dan Menengah',
+            'Penanaman Modal',
+            'Kepemudaan dan Olahraga',
+            'Statistik',
+            'Kebudayaan',
+            'Perpustakaan',
+            'Kearsipan',
+            'Kelautan dan Perikanan',
+            'Pariwisata',
+            'Pertanian',
+            'Kehutanan',
+            'Energi dan Sumber Daya Mineral',
+            'Perdagangan',
+            'Perindustrian',
+            'Transmigrasi',
+            'Perencanaan',
+            'Keuangan',
+            'Kepegawaian',
+            'Pendidikan dan Pelatihan',
+            'Penelitian dan Pengembangan',
+            'Fungsi lain sesuai dengan ketentuan peraturan perundang-undangan'
+        ],
+        get isPelayananDasar() {
+            return this.pelayananDasar.includes(this.urusanUtama);
+        }
+    }">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {{-- Urusan Utama --}}
+            <div>
+                <label for="urusan_utama" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                    Urusan Utama <span class="text-red-500">*</span>
+                </label>
+                <select id="urusan_utama" name="urusan_utama" x-model="urusanUtama" @change="if (urusanUtama === urusanBeririsan) urusanBeririsan = ''"
+                    class="block w-full rounded-xl border-gray-200 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800" required>
+                    <option value="">-- Pilih Urusan Utama --</option>
+                    <template x-for="opt in allOptions" :key="opt">
+                        <option :value="opt" x-text="opt" :selected="urusanUtama === opt"></option>
+                    </template>
+                </select>
+                <x-input-error :messages="$errors->get('urusan_utama')" class="mt-1.5" />
+                
+                {{-- Dynamic Badge --}}
+                <div class="mt-2.5" x-show="urusanUtama">
+                    <span x-show="isPelayananDasar" x-transition class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/30">
+                        Urusan Wajib Pelayanan Dasar
+                    </span>
+                    <span x-show="!isPelayananDasar" x-transition class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800/30">
+                        Urusan Wajib Non Pelayanan Dasar
+                    </span>
+                </div>
+            </div>
+
+            {{-- Urusan Beririsan --}}
+            <div>
+                <label for="urusan_beririsan" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                    Urusan Lain yang Beririsan <span class="text-slate-400 font-normal normal-case">(Opsional)</span>
+                </label>
+                <select id="urusan_beririsan" name="urusan_beririsan" x-model="urusanBeririsan"
+                    class="block w-full rounded-xl border-gray-200 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800">
+                    <option value="">-- Pilih Urusan Beririsan --</option>
+                    <template x-for="opt in allOptions" :key="opt">
+                        <option x-show="opt !== urusanUtama" :value="opt" x-text="opt" :selected="urusanBeririsan === opt"></option>
+                    </template>
+                </select>
+                <x-input-error :messages="$errors->get('urusan_beririsan')" class="mt-1.5" />
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- ═══════════════════════════════════════════════════ --}}
+{{-- SECTION 4: KLASIFIKASI & WAKTU                    --}}
 {{-- ═══════════════════════════════════════════════════ --}}
 <div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/30">
@@ -64,11 +256,27 @@
             </div>
             <div>
                 <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Klasifikasi & Waktu</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Tahapan, jenis inovasi, dan periode pelaksanaan</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Bentuk, tahapan, jenis inovasi, dan periode pelaksanaan</p>
             </div>
         </div>
     </div>
     <div class="p-6 space-y-5">
+        {{-- Bentuk Inovasi --}}
+        <div>
+            <label for="bentuk_inovasi" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                Bentuk Inovasi <span class="text-red-500">*</span>
+            </label>
+            <select id="bentuk_inovasi" name="bentuk_inovasi" required
+                class="block w-full rounded-xl border-gray-200 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800">
+                <option value="">-- Pilih Bentuk Inovasi --</option>
+                <option value="Inovasi Tata Kelola Pemerintah Daerah" @selected(old('bentuk_inovasi', @$inovasi->bentuk_inovasi) === 'Inovasi Tata Kelola Pemerintah Daerah')>Inovasi Tata Kelola Pemerintah Daerah</option>
+                <option value="Inovasi Pelayanan Publik" @selected(old('bentuk_inovasi', @$inovasi->bentuk_inovasi) === 'Inovasi Pelayanan Publik')>Inovasi Pelayanan Publik</option>
+                <option value="Inovasi Bentuk Lainnya" @selected(old('bentuk_inovasi', @$inovasi->bentuk_inovasi) === 'Inovasi Bentuk Lainnya')>Inovasi Bentuk Lainnya</option>
+                <option value="Inovasi Masyarakat" @selected(old('bentuk_inovasi', @$inovasi->bentuk_inovasi) === 'Inovasi Masyarakat')>Inovasi Masyarakat</option>
+            </select>
+            <x-input-error :messages="$errors->get('bentuk_inovasi')" class="mt-1.5" />
+        </div>
+
         {{-- Tahapan (card-style radio) --}}
         <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
@@ -78,7 +286,7 @@
                 {{-- Inisiatif --}}
                 <label class="relative cursor-pointer">
                     <input type="radio" name="tahapan" value="Inisiatif" x-model="tahapan" class="sr-only">
-                    <div class="rounded-xl border-2 p-3 text-center transition-all"
+                    <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
                         :class="tahapan === 'Inisiatif'
                             ? 'bg-indigo-50 border-indigo-400 shadow-sm dark:bg-indigo-900/30 dark:border-indigo-500'
                             : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
@@ -89,7 +297,7 @@
                 {{-- Uji Coba --}}
                 <label class="relative cursor-pointer">
                     <input type="radio" name="tahapan" value="Uji Coba" x-model="tahapan" class="sr-only">
-                    <div class="rounded-xl border-2 p-3 text-center transition-all"
+                    <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
                         :class="tahapan === 'Uji Coba'
                             ? 'bg-amber-50 border-amber-400 shadow-sm dark:bg-amber-900/30 dark:border-amber-500'
                             : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
@@ -100,7 +308,7 @@
                 {{-- Penerapan --}}
                 <label class="relative cursor-pointer">
                     <input type="radio" name="tahapan" value="Penerapan" x-model="tahapan" class="sr-only">
-                    <div class="rounded-xl border-2 p-3 text-center transition-all"
+                    <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
                         :class="tahapan === 'Penerapan'
                             ? 'bg-emerald-50 border-emerald-400 shadow-sm dark:bg-emerald-900/30 dark:border-emerald-500'
                             : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
@@ -184,7 +392,7 @@
 </div>
 
 {{-- ═══════════════════════════════════════════════════ --}}
-{{-- SECTION 3: LOKASI                                  --}}
+{{-- SECTION 5: LOKASI                                  --}}
 {{-- ═══════════════════════════════════════════════════ --}}
 <div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/30">
@@ -217,7 +425,7 @@
 </div>
 
 {{-- ═══════════════════════════════════════════════════ --}}
-{{-- SECTION 4: DOKUMEN & MEDIA                        --}}
+{{-- SECTION 6: DOKUMEN & MEDIA                        --}}
 {{-- ═══════════════════════════════════════════════════ --}}
 <div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/30">

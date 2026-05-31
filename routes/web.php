@@ -27,6 +27,14 @@ Route::get('/', [PortalController::class, 'index'])->name('portal.index');
 Route::get('/inovasi/{inovasi:slug}', [PortalController::class, 'show'])->name('portal.show');
 Route::get('/api/map-locations', [PortalController::class, 'mapLocations'])->name('portal.map-locations');
 
+Route::get('/kebijakan-privasi', function () {
+    return view('pages.privacy');
+})->name('pages.privacy');
+
+Route::get('/syarat-ketentuan', function () {
+    return view('pages.terms');
+})->name('pages.terms');
+
 
 /*
 |--------------------------------------------------------------------------

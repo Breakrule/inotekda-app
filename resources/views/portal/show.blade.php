@@ -1,19 +1,19 @@
 <x-public-layout>
     @push('meta')
-        <meta name="description" content="{{ Str::limit(strip_tags($inovasi->deskripsi), 150) }}">
+        <meta name="description" content="{{ Str::limit(strip_tags($inovasi->rancang_bangun), 150) }}">
 
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ route('portal.show', $inovasi) }}">
         <meta property="og:title" content="{{ $inovasi->nama_inovasi }} - Inotekda Kotabaru">
         <meta property="og:description"
-            content="Digagas oleh {{ $inovasi->inisiator }} dari {{ $inovasi->nama_opd }}. {{ Str::limit(strip_tags($inovasi->deskripsi), 100) }}">
+            content="Digagas oleh {{ $inovasi->inisiator }} dari {{ $inovasi->nama_opd }}. {{ Str::limit(strip_tags($inovasi->rancang_bangun), 100) }}">
         <meta property="og:image"
             content="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.webp') }}">
 
         <meta property="twitter:card" content="summary_large_image">
         <meta property="twitter:url" content="{{ route('portal.show', $inovasi) }}">
         <meta property="twitter:title" content="{{ $inovasi->nama_inovasi }}">
-        <meta property="twitter:description" content="{{ Str::limit(strip_tags($inovasi->deskripsi), 100) }}">
+        <meta property="twitter:description" content="{{ Str::limit(strip_tags($inovasi->rancang_bangun), 100) }}">
         <meta property="twitter:image"
             content="{{ $inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.webp') }}">
     @endpush
@@ -141,14 +141,15 @@
                 </div>
 
                 {{-- Description --}}
-                @if ($inovasi->deskripsi)
+                {{-- Rancang Bangun --}}
+                @if ($inovasi->rancang_bangun)
                     <div class="mb-8">
                         <h2 class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-3 flex items-center">
                             <svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                            Deskripsi
+                            Rancang Bangun
                         </h2>
                         <div class="prose dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 leading-relaxed">
-                            {!! nl2br(e($inovasi->deskripsi)) !!}
+                            {!! nl2br(e($inovasi->rancang_bangun)) !!}
                         </div>
                     </div>
                 @endif
@@ -196,7 +197,7 @@
                             <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 border border-slate-100 dark:border-slate-700">
                                     <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Tahapan</dt>
-                                    <dd class="mt-1.5 text-lg font-bold text-slate-800 dark:text-slate-200">
+                                    <dd class="mt-1.5 text-base font-bold text-slate-800 dark:text-slate-200">
                                         <span class="inline-flex items-center">
                                             @if($inovasi->tahapan === 'Penerapan')
                                                 <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
@@ -211,7 +212,7 @@
                                 </div>
                                 <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 border border-slate-100 dark:border-slate-700">
                                     <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Jenis Inovasi</dt>
-                                    <dd class="mt-1.5 text-lg font-bold text-slate-800 dark:text-slate-200">
+                                    <dd class="mt-1.5 text-base font-bold text-slate-800 dark:text-slate-200">
                                         <span class="inline-flex items-center">
                                             @if($inovasi->jenis === 'Digital')
                                                 <svg class="w-4 h-4 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
@@ -223,10 +224,55 @@
                                     </dd>
                                 </div>
 
+                                @if ($inovasi->bentuk_inovasi)
+                                    <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 border border-slate-100 dark:border-slate-700">
+                                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Bentuk Inovasi</dt>
+                                        <dd class="mt-1.5 text-base font-bold text-slate-800 dark:text-slate-200">
+                                            {{ $inovasi->bentuk_inovasi }}
+                                        </dd>
+                                    </div>
+                                @endif
+
+                                @if ($inovasi->klasifikasi_inovasi)
+                                    <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 border border-slate-100 dark:border-slate-700">
+                                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Klasifikasi Inovasi</dt>
+                                        <dd class="mt-1.5 text-base font-bold text-slate-800 dark:text-slate-200">
+                                            {{ $inovasi->klasifikasi_inovasi }}
+                                        </dd>
+                                    </div>
+                                @endif
+
+                                @if ($inovasi->inisiator_inovasi_daerah)
+                                    <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 border border-slate-100 dark:border-slate-700">
+                                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Inisiator Inovasi Daerah</dt>
+                                        <dd class="mt-1.5 text-base font-bold text-slate-800 dark:text-slate-200">
+                                            {{ $inovasi->inisiator_inovasi_daerah }}
+                                        </dd>
+                                    </div>
+                                @endif
+
+                                @if ($inovasi->urusan_utama)
+                                    <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 border border-slate-100 dark:border-slate-700">
+                                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Urusan Utama</dt>
+                                        <dd class="mt-1.5 text-base font-bold text-slate-800 dark:text-slate-200">
+                                            {{ $inovasi->urusan_utama }}
+                                        </dd>
+                                    </div>
+                                @endif
+
+                                @if ($inovasi->urusan_beririsan)
+                                    <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 border border-slate-100 dark:border-slate-700">
+                                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Urusan Beririsan</dt>
+                                        <dd class="mt-1.5 text-base font-bold text-slate-800 dark:text-slate-200">
+                                            {{ $inovasi->urusan_beririsan }}
+                                        </dd>
+                                    </div>
+                                @endif
+
                                 @if ($inovasi->waktu_penerapan)
                                     <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 border border-slate-100 dark:border-slate-700">
                                         <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Waktu Penerapan</dt>
-                                        <dd class="mt-1.5 text-lg font-bold text-slate-800 dark:text-slate-200">
+                                        <dd class="mt-1.5 text-base font-bold text-slate-800 dark:text-slate-200">
                                             {{ \Carbon\Carbon::parse($inovasi->waktu_penerapan)->format('d F Y') }}
                                         </dd>
                                     </div>
@@ -235,7 +281,7 @@
                                 @if ($inovasi->waktu_pengembangan)
                                     <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 border border-slate-100 dark:border-slate-700">
                                         <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Waktu Pengembangan</dt>
-                                        <dd class="mt-1.5 text-lg font-bold text-slate-800 dark:text-slate-200">
+                                        <dd class="mt-1.5 text-base font-bold text-slate-800 dark:text-slate-200">
                                             {{ \Carbon\Carbon::parse($inovasi->waktu_pengembangan)->format('d F Y') }}
                                         </dd>
                                     </div>

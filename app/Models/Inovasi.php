@@ -21,7 +21,12 @@ class Inovasi extends Model
     protected $fillable = [
         'nama_opd',
         'nama_inovasi',
-        'deskripsi',
+        'rancang_bangun',
+        'inisiator_inovasi_daerah',
+        'klasifikasi_inovasi',
+        'bentuk_inovasi',
+        'urusan_utama',
+        'urusan_beririsan',
         'waktu_pengembangan',
         'waktu_penerapan',
         'slug',
@@ -37,6 +42,16 @@ class Inovasi extends Model
         'proposal_path',
         'approved_at',
     ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        // inisiator_inovasi_daerah is now a plain string — no cast needed
+    ];
+
     // Definisikan relasi ke user
     public function user()
     {

@@ -19,7 +19,7 @@ class PortalController extends Controller
         $allFeatured = Cache::remember('portal_featured_inovasis_v2', now()->addMinutes(30), function () {
             return Inovasi::whereNotNull('approved_at')
                 ->where('is_featured', true)
-                ->select(['id', 'nama_inovasi', 'slug', 'inisiator', 'nama_opd', 'jenis', 'tahapan', 'cover_image_path', 'cover_thumbnail_path', 'created_at', 'is_featured', 'deskripsi'])
+                ->select(['id', 'nama_inovasi', 'slug', 'inisiator', 'nama_opd', 'jenis', 'tahapan', 'cover_image_path', 'cover_thumbnail_path', 'created_at', 'is_featured', 'rancang_bangun'])
                 ->latest()
                 ->get();
         });
@@ -40,6 +40,7 @@ class PortalController extends Controller
                 'total' => Inovasi::whereNotNull('approved_at')->count(),
                 'opd_count' => Inovasi::whereNotNull('approved_at')->distinct('nama_opd')->count('nama_opd'),
                 'digital' => Inovasi::whereNotNull('approved_at')->where('jenis', 'Digital')->count(),
+                'non_digital' => Inovasi::whereNotNull('approved_at')->where('jenis', 'Non Digital')->count(),
                 'penerapan' => Inovasi::whereNotNull('approved_at')->where('tahapan', 'Penerapan')->count(),
             ];
         });

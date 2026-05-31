@@ -35,7 +35,17 @@ class InovasiController extends Controller
 
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string|max:10000',
+            'inisiator_inovasi_daerah' => 'required|in:Kepala Daerah,Anggota DPRD,OPD,ASN,Masyarakat',
+            'klasifikasi_inovasi' => 'required|in:Inovasi Perangkat Daerah,Inovasi Desa dan Kelurahan,Inovasi Masyarakat',
+            'bentuk_inovasi' => 'required|in:Inovasi Tata Kelola Pemerintah Daerah,Inovasi Pelayanan Publik,Inovasi Bentuk Lainnya,Inovasi Masyarakat',
+            'urusan_utama' => 'required|string|max:255',
+            'urusan_beririsan' => 'nullable|string|max:255',
+            'rancang_bangun' => ['required', 'string', function ($attribute, $value, $fail) {
+                $wordCount = str_word_count(strip_tags($value));
+                if ($wordCount < 300) {
+                    $fail("Rancang Bangun harus minimal 300 kata. Saat ini: {$wordCount} kata.");
+                }
+            }],
             'waktu_pengembangan' => 'nullable|date',
             'waktu_penerapan' => 'nullable|date',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
@@ -97,7 +107,17 @@ class InovasiController extends Controller
 
         $validatedData = $request->validate([
             'nama_inovasi' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string|max:10000',
+            'inisiator_inovasi_daerah' => 'required|in:Kepala Daerah,Anggota DPRD,OPD,ASN,Masyarakat',
+            'klasifikasi_inovasi' => 'required|in:Inovasi Perangkat Daerah,Inovasi Desa dan Kelurahan,Inovasi Masyarakat',
+            'bentuk_inovasi' => 'required|in:Inovasi Tata Kelola Pemerintah Daerah,Inovasi Pelayanan Publik,Inovasi Bentuk Lainnya,Inovasi Masyarakat',
+            'urusan_utama' => 'required|string|max:255',
+            'urusan_beririsan' => 'nullable|string|max:255',
+            'rancang_bangun' => ['required', 'string', function ($attribute, $value, $fail) {
+                $wordCount = str_word_count(strip_tags($value));
+                if ($wordCount < 300) {
+                    $fail("Rancang Bangun harus minimal 300 kata. Saat ini: {$wordCount} kata.");
+                }
+            }],
             'waktu_pengembangan' => 'nullable|date',
             'waktu_penerapan' => 'nullable|date',
             'tahapan' => 'required|in:Inisiatif,Uji Coba,Penerapan',
