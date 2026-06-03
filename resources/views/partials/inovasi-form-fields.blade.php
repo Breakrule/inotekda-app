@@ -76,7 +76,7 @@
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
                 Klasifikasi Inovasi <span class="text-red-500">*</span>
             </label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" x-data="{ klasifikasi: '{{ old('klasifikasi_innovasi', @$inovasi->klasifikasi_inovasi ?: '') }}' }">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" x-data="{ klasifikasi: '{{ old('klasifikasi_inovasi', @$inovasi->klasifikasi_inovasi ?: '') }}' }">
                 @foreach (['Inovasi Perangkat Daerah', 'Inovasi Desa dan Kelurahan', 'Inovasi Masyarakat'] as $klasifikasiOption)
                     <label class="relative cursor-pointer">
                         <input type="radio" name="klasifikasi_inovasi" value="{{ $klasifikasiOption }}" x-model="klasifikasi" class="sr-only" required>
