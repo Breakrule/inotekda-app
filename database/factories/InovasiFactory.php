@@ -11,7 +11,7 @@ class InovasiFactory extends Factory
         return [
             'nama_inovasi' => fake()->unique()->sentence(4),
             'rancang_bangun' => fake()->paragraphs(3, true),
-            'inisiator_inovasi_daerah' => ['OPD'],
+            'inisiator_inovasi_daerah' => 'OPD',
             'klasifikasi_inovasi' => 'Inovasi Perangkat Daerah',
             'bentuk_inovasi' => 'Inovasi Pelayanan Publik',
             'urusan_utama' => 'Kesehatan',
