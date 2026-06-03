@@ -31,7 +31,11 @@ class DatabaseSeeder extends Seeder
         Storage::disk('public')->makeDirectory('covers');
         Storage::disk('public')->makeDirectory('proposals');
 
-        $this->call(MasterDataSeeder::class);
+        $this->call([
+            MasterDataSeeder::class,
+            CategoryScoringSeeder::class,
+            SupportingDataSeeder::class,
+        ]);
 
         // --- Buat Super Admin ---
         User::factory()->create([
