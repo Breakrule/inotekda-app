@@ -1,6 +1,32 @@
 <div x-data="{ 
     isUploading: false, 
     progress: 0,
+    isDownloadingZip: false,
+    checkFileSize(event, maxKb) {
+        if (maxKb > 0 && event.target.files.length > 0) {
+            const fileSizeKb = event.target.files[0].size / 1024;
+            if (fileSizeKb > maxKb) {
+                event.stopImmediatePropagation();
+                event.preventDefault();
+                event.target.value = ''; // Reset input
+                Swal.fire({
+                    title: 'Ukuran File Terlalu Besar!',
+                    html: `Maksimal ukuran yang diperbolehkan adalah <b>${(maxKb/1024).toFixed(1)} MB</b>.<br><br>
+                           <div class='text-left bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 mt-2'>
+                               <p class='text-sm font-semibold mb-2 text-slate-700 dark:text-slate-300'>Rekomendasi Kompresi PDF:</p>
+                               <ul class='space-y-1 text-sm'>
+                                   <li><a href='https://www.ilovepdf.com/compress_pdf' target='_blank' class='text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium hover:underline'>&rarr; ILovePDF</a></li>
+                                   <li><a href='https://smallpdf.com/compress-pdf' target='_blank' class='text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium hover:underline'>&rarr; SmallPDF</a></li>
+                                   <li><a href='https://pdf.pi7.org/reduce-pdf-size' target='_blank' class='text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium hover:underline'>&rarr; Pi7</a></li>
+                               </ul>
+                           </div>`,
+                    icon: 'warning',
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#4f46e5'
+                });
+            }
+        }
+    },
     confirmDelete(id) {
         Swal.fire({
             title: 'Apakah Anda yakin?',
@@ -17,7 +43,31 @@
             }
         })
     }
-}">
+}" @trigger-download.window="window.location.href = $event.detail.url">
+    <x-slot name="header">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h2 class="font-bold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+                    Data Dukung: {{ $inovasi->nama_inovasi }}
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Unggah dan kelola file penunjang penilaian inovasi daerah</p>
+            </div>
+            @if (auth()->user()?->isSuperAdmin())
+                <div x-data="{ isDownloadingZip: false }">
+                    <a href="{{ route('inovasi.download-zip', $inovasi) }}" 
+                       x-on:click="isDownloadingZip = true; setTimeout(() => isDownloadingZip = false, 5000)"
+                       class="inline-flex items-center px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white text-xs font-semibold rounded-xl shadow-sm hover:shadow-md transition-all">
+                        <!-- Default Icon -->
+                        <svg x-show="!isDownloadingZip" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <!-- Loading Spinner -->
+                        <svg x-show="isDownloadingZip" x-cloak class="animate-spin h-4 w-4 mr-2 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <span x-text="isDownloadingZip ? 'Memproses ZIP...' : 'Download Semua ZIP'"></span>
+                    </a>
+                </div>
+            @endif
+        </div>
+    </x-slot>
+
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
@@ -130,8 +180,8 @@
                                     <span class="text-gray-900 dark:text-gray-200 font-bold">
                                         @if ($docType->upload_type === 'video') Tautan Video @elseif($docType->upload_type === 'image') .JPG, .PNG @elseif($docType->upload_type === 'document') .PDF, .DOCX @else .PDF, .DOCX, .JPG @endif
                                     </span>
-                                    @if ($docType->upload_type !== 'video' && $docType->size_limit_kb)
-                                        <span class="mx-1">|</span> Max <span class="text-gray-900 dark:text-gray-200 font-bold">{{ round($docType->size_limit_kb/1024, 1) }} MB</span>
+                                    @if ($docType->upload_type !== 'video')
+                                        <span class="mx-1">|</span> Max <span class="text-gray-900 dark:text-gray-200 font-bold">{{ round(($docType->size_limit_kb ?: 10240)/1024, 1) }} MB</span>
                                     @endif
                                 </p>
                             </div>
@@ -146,7 +196,7 @@
                                             </div>
                                             <div class="overflow-hidden">
                                                 <p class="text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-widest mb-0.5">Sudah Diunggah</p>
-                                                <a href="{{ $docType->upload_type === 'video' ? $uploadedDocuments[$docType->slug]->file_path : Storage::url($uploadedDocuments[$docType->slug]->file_path) }}" 
+                                                <a href="{{ $docType->upload_type === 'video' ? $uploadedDocuments[$docType->slug]->file_path : route('supporting-documents.download', $uploadedDocuments[$docType->slug]->id) }}" 
                                                    target="_blank" class="text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 truncate block transition-colors underline decoration-dotted">
                                                     {{ $docType->upload_type === 'video' ? Str::limit($uploadedDocuments[$docType->slug]->file_path, 35) : $uploadedDocuments[$docType->slug]->document_name }}
                                                 </a>
@@ -182,7 +232,7 @@
                                     @else
                                         <form wire:submit.prevent="uploadDocument('{{ $docType->slug }}')" class="flex flex-col space-y-2">
                                             <div class="flex items-center border border-gray-300 dark:border-slate-600 rounded-xl overflow-hidden bg-white dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500 transition-all shadow-sm">
-                                                <input wire:model="document.{{ $docType->slug }}" type="file" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 dark:file:bg-slate-700 dark:file:text-slate-300 cursor-pointer" required>
+                                                <input wire:model="document.{{ $docType->slug }}" @change="checkFileSize($event, {{ $docType->size_limit_kb ?: 10240 }})" type="file" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 dark:file:bg-slate-700 dark:file:text-slate-300 cursor-pointer" required>
                                                 <button type="submit" wire:loading.attr="disabled" 
                                                         class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 text-xs font-bold transition-colors flex items-center space-x-2">
                                                     <span wire:loading.remove wire:target="uploadDocument('{{ $docType->slug }}')">Unggah</span>

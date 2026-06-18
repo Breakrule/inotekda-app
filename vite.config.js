@@ -6,6 +6,7 @@ export default defineConfig({
     server: {
         port: parseInt(process.env.VITE_PORT) || 5173,
         host: '0.0.0.0',
+        allowedHosts: true,
         hmr: {
             host: 'localhost',
         },

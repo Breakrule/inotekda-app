@@ -1,4 +1,18 @@
 <x-public-layout>
+@push('meta')
+    <meta name="description" content="INOTEKDA — Platform digital inovasi dan teknologi daerah Kabupaten Kotabaru. Dokumentasi, pemetaan, dan publikasi inovasi daerah secara terbuka dan transparan.">
+    <meta name="keywords" content="inovasi daerah, Kotabaru, INOTEKDA, teknologi daerah, Bapperida, inovasi digital, peta sebaran inovasi">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ route('portal.index') }}">
+    <meta property="og:title" content="INOTEKDA — Inovasi & Teknologi Daerah Kabupaten Kotabaru">
+    <meta property="og:description" content="Platform digital terintegrasi untuk mendokumentasikan, memetakan, dan mempublikasikan inovasi daerah Kabupaten Kotabaru.">
+    <meta property="og:image" content="{{ asset('images/og-banner.webp') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="INOTEKDA Kotabaru">
+    <meta name="twitter:description" content="Dokumentasi inovasi daerah Kabupaten Kotabaru.">
+    <meta name="twitter:image" content="{{ asset('images/og-banner.webp') }}">
+@endpush
+
     <div class="bg-slate-950 pt-10">
         <div class="max-w-7xl mx-auto">
             <x-launch-hero :stats="$stats" />
@@ -6,8 +20,10 @@
     </div>
 
     {{-- Section: Tentang INOTEKDA --}}
-    <section class="py-16 md:py-24 bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="tentang" class="py-16 md:py-24 bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 relative overflow-hidden">
+        {{-- Subtle Background Pattern --}}
+        <div class="absolute inset-0 opacity-[0.02] dark:opacity-[0.03]" style="background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%239C92AC" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="max-w-4xl mx-auto text-center space-y-6">
                 <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     Mengenal <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-cyan-500">INOTEKDA Kotabaru</span>
@@ -19,12 +35,42 @@
                 <p class="text-base text-slate-500 dark:text-slate-400 leading-relaxed">
                     Melalui sistem ini, pemerintah daerah berupaya mendorong ekosistem inovasi yang inklusif—baik dari instansi pemerintah (OPD), dunia pendidikan, hingga masyarakat umum—guna mewujudkan Kotabaru yang lebih maju, berdaya saing, dan inovatif.
                 </p>
+                {{-- Key Highlights --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
+                    <div class="flex items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="text-left">
+                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">Terbuka untuk Publik</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Akses bebas untuk semua masyarakat</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                        <div class="text-left">
+                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">Data Real-time</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Informasi terkini dan terupdate</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-cyan-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                        </div>
+                        <div class="text-left">
+                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">Seluruh Kecamatan</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Mencakup 22 kecamatan di Kotabaru</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
     {{-- Section: Fitur INOTEKDA --}}
-    <section class="py-16 md:py-24 bg-slate-50 dark:bg-slate-950 border-b border-gray-100 dark:border-slate-800">
+    <section id="fitur" class="py-16 md:py-24 bg-slate-50 dark:bg-slate-950 border-b border-gray-100 dark:border-slate-800">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
                 <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
@@ -95,9 +141,28 @@
         </div>
     </section>
 
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <livewire:portal-inovasi :opdList="$opdList" />
-    </div>
+    {{-- Section: Galeri CTA --}}
+    <section id="galeri-cta" class="py-16 md:py-24 bg-gradient-to-br from-slate-50 to-indigo-50/30 dark:from-slate-950 dark:to-indigo-950/20 border-b border-gray-100 dark:border-slate-800">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center space-y-6">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/30">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                    <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">{{ $stats['total'] }} Inovasi Terpublikasikan</span>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 dark:text-white tracking-tight">
+                    Galeri <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-cyan-500">Inovasi Daerah</span>
+                </h2>
+                <p class="text-base text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+                    Jelajahi seluruh inovasi yang telah disetujui dan dipublikasikan dari berbagai Organisasi Perangkat Daerah di Kabupaten Kotabaru.
+                </p>
+                <a href="{{ route('portal.galery') }}" class="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 rounded-xl hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg hover:shadow-xl hover:scale-105">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                    Lihat Semua Inovasi
+                    <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                </a>
+            </div>
+        </div>
+    </section>
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <section>
             <div class="text-center mb-8">
@@ -160,29 +225,30 @@
                     const mapElement = document.getElementById("map-sebaran");
 
                     const lightStyles = [
+                        { featureType: "water", elementType: "geometry", stylers: [{ color: "#c0e0ff" }] },
+                        { featureType: "landscape", elementType: "geometry", stylers: [{ color: "#f8fafc" }] },
+                        { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
+                        { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#f1f5f9" }] },
+                        { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#e2e8f0" }] },
                         { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
-                        { featureType: "transit", elementType: "labels", stylers: [{ visibility: "off" }] },
-                        { featureType: "water", elementType: "geometry.fill", stylers: [{ color: "#c9d8ef" }] },
-                        { featureType: "landscape.natural", elementType: "geometry.fill", stylers: [{ color: "#f1f5f9" }] },
-                        { featureType: "road.highway", elementType: "geometry.fill", stylers: [{ color: "#cbd5e1" }] },
-                        { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#94a3b8" }] }
+                        { featureType: "transit", stylers: [{ visibility: "off" }] },
+                        { featureType: "administrative", elementType: "labels.text.fill", stylers: [{ color: "#475569" }] },
+                        { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#0284c7" }] }
                     ];
 
                     const darkStyles = [
                         { elementType: "geometry", stylers: [{ color: "#0f172a" }] },
-                        { elementType: "labels.text.stroke", stylers: [{ color: "#0f172a" }] },
-                        { elementType: "labels.text.fill", stylers: [{ color: "#64748b" }] },
-                        { featureType: "administrative", elementType: "geometry", stylers: [{ color: "#1e293b" }] },
-                        { featureType: "administrative.country", elementType: "labels.text.fill", stylers: [{ color: "#94a3b8" }] },
-                        { featureType: "poi", stylers: [{ visibility: "off" }] },
-                        { featureType: "road", elementType: "geometry", stylers: [{ color: "#1e293b" }] },
-                        { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#0f172a" }] },
-                        { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#475569" }] },
-                        { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#312e81" }] },
-                        { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#1e1b4b" }] },
-                        { featureType: "road.highway", elementType: "labels.text.fill", stylers: [{ color: "#818cf8" }] },
+                        { elementType: "labels.text.stroke", stylers: [{ color: "#0f172a" }, { weight: 2 }] },
+                        { elementType: "labels.text.fill", stylers: [{ color: "#94a3b8" }] },
                         { featureType: "water", elementType: "geometry", stylers: [{ color: "#020617" }] },
-                        { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#334155" }] }
+                        { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#38bdf8" }] },
+                        { featureType: "landscape", elementType: "geometry", stylers: [{ color: "#1e293b" }] },
+                        { featureType: "road", elementType: "geometry", stylers: [{ color: "#334155" }] },
+                        { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#1e1b4b" }] },
+                        { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#312e81" }] },
+                        { featureType: "poi", stylers: [{ visibility: "off" }] },
+                        { featureType: "transit", stylers: [{ visibility: "off" }] },
+                        { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#e2e8f0" }] }
                     ];
 
                     const isDarkTheme = document.documentElement.classList.contains('dark');
@@ -196,8 +262,11 @@
                         zoomControl: true,
                         styles: isDarkTheme ? darkStyles : lightStyles,
                         mapTypeControlOptions: {
-                            style: google.maps.MapTypeControlStyle.DROPDOWN_MENU,
-                            position: google.maps.ControlPosition.TOP_RIGHT
+                            style: google.maps.MapTypeControlStyle.HORIZONTAL_BAR,
+                            position: google.maps.ControlPosition.TOP_LEFT
+                        },
+                        zoomControlOptions: {
+                            position: google.maps.ControlPosition.RIGHT_CENTER
                         }
                     });
 

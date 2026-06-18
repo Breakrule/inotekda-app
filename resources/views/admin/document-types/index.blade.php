@@ -50,9 +50,9 @@
                                                 {{ ucfirst($doc->upload_type ?? 'File') }}
                                             @endif
                                         </span>
-                                        @if ($doc->size_limit_kb)
+                                        @if ($doc->upload_type !== 'video')
                                             <span class="inline-flex items-center text-xs text-slate-400">
-                                                Maks. {{ round($doc->size_limit_kb / 1024, 1) }}MB
+                                                Maks. {{ round(($doc->size_limit_kb ?: 10240) / 1024, 1) }}MB
                                             </span>
                                         @endif
                                     </div>

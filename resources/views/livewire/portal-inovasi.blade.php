@@ -2,9 +2,24 @@
     {{-- High-Tech Filter Section --}}
     <section class="mb-10 animate-fade-in">
         <div class="p-6 bg-white/70 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80 rounded-2xl shadow-xl backdrop-blur-xl transition-all duration-300">
-            <div class="text-xs font-bold uppercase tracking-[0.2em] text-indigo-500 dark:text-cyan-400 mb-4 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-indigo-500 dark:bg-cyan-400 animate-ping"></span>
-                Filter Konsol Inovasi
+            <div class="flex items-center justify-between mb-4">
+                <div class="text-xs font-bold uppercase tracking-[0.2em] text-indigo-500 dark:text-cyan-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 dark:bg-cyan-400 animate-ping"></span>
+                    Filter Konsol Inovasi
+                </div>
+                {{-- Active Filter Badge & Reset Button --}}
+                <div class="flex items-center gap-2">
+                    @if ($this->activeFilterCount > 0)
+                        <span class="inline-flex items-center px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">
+                            {{ $this->activeFilterCount }} {{ $this->activeFilterCount === 1 ? 'filter' : 'filter' }} aktif
+                        </span>
+                        <button wire:click="resetFilters" type="button"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            Reset
+                        </button>
+                    @endif
+                </div>
             </div>
             
             <div class="grid grid-cols-1 gap-5 md:grid-cols-4 items-end">
@@ -17,8 +32,9 @@
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500 group-focus-within:text-indigo-500 transition-colors">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         </div>
-                        <input type="text" wire:model.live.debounce.400ms="search" id="search_query"
+                        <input type="text" wire:model.live.debounce.500ms="search" id="search_query"
                             placeholder="Ketik nama inovasi atau nama inisiator..."
+                            aria-label="Cari inovasi atau inisiator"
                             class="block w-full pl-11 pr-4 py-3 text-sm bg-slate-50/50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-xl shadow-inner dark:text-slate-300 focus:bg-white dark:focus:bg-slate-950/80 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 dark:focus:ring-indigo-500/5 transition-all outline-none">
                     </div>
                 </div>
@@ -29,10 +45,11 @@
                         Organisasi Perangkat Daerah
                     </label>
                     <select wire:model.live="opd" id="filter_opd"
+                        aria-label="Filter berdasarkan Organisasi Perangkat Daerah"
                         class="block w-full px-4 py-3 text-sm bg-slate-50/50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-xl shadow-inner dark:text-slate-300 focus:bg-white dark:focus:bg-slate-950/80 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none">
                         <option value="">Semua OPD</option>
-                        @foreach ($opdList as $opd_item)
-                            <option value="{{ $opd_item->name }}">{{ $opd_item->name }}</option>
+                        @foreach ($this->opdList as $opd_item)
+                            <option value="{{ $opd_item->name }}" wire:key="opd-{{ $opd_item->id }}">{{ $opd_item->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -43,12 +60,25 @@
                         Model / Jenis Inovasi
                     </label>
                     <select wire:model.live="jenis" id="filter_jenis"
+                        aria-label="Filter berdasarkan jenis inovasi"
                         class="block w-full px-4 py-3 text-sm bg-slate-50/50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-xl shadow-inner dark:text-slate-300 focus:bg-white dark:focus:bg-slate-950/80 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none">
                         <option value="">Semua Jenis</option>
                         <option value="Digital">Digital</option>
                         <option value="Non Digital">Non Digital</option>
                     </select>
                 </div>
+            </div>
+
+            {{-- Result Count --}}
+            <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800/50 flex items-center justify-between">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Menampilkan <span class="font-bold text-slate-700 dark:text-slate-200">{{ $inovasis->total() }}</span> inovasi
+                </p>
+                @if ($inovasis->total() > 12)
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500">
+                        Halaman {{ $inovasis->currentPage() }} dari {{ $inovasis->lastPage() }}
+                    </p>
+                @endif
             </div>
         </div>
     </section>
@@ -119,14 +149,17 @@
                                 </h3>
                             </div>
 
-                            <div class="space-y-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                <div class="flex items-center">
-                                    <svg class="w-4 h-4 mr-2 text-slate-400 dark:text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            {{-- OPD Badge --}}
+                            <div class="flex items-center">
+                                <span class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                                    <svg class="w-3 h-3 mr-1 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0v-4m0 4h5m0-4v-4m0 4h2"></path>
                                     </svg>
-                                    <span class="truncate pr-1" title="{{ $inovasi->nama_opd }}">{{ $inovasi->nama_opd }}</span>
-                                </div>
+                                    <span class="truncate max-w-[180px]" title="{{ $inovasi->nama_opd }}">{{ $inovasi->nama_opd }}</span>
+                                </span>
+                            </div>
 
+                            <div class="space-y-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                                 <div class="flex items-center">
                                     <svg class="w-4 h-4 mr-2 text-slate-400 dark:text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
@@ -137,20 +170,45 @@
                         </div>
                     </div>
 
-                    {{-- Footer with CTA --}}
-                    <div class="px-5 pb-5 pt-3 mt-auto border-t border-slate-50 dark:border-slate-800/60 flex items-center justify-between">
-                        <span class="inline-flex items-center px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md
-                            @if($inovasi->tahapan === 'Penerapan') bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400
-                            @elseif($inovasi->tahapan === 'Uji Coba') bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400
-                            @else bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400
-                            @endif">
-                            {{ $inovasi->tahapan }}
-                        </span>
-                        
-                        <a href="{{ route('portal.show', $inovasi) }}" class="inline-flex items-center text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-cyan-300 transition-colors gap-1 group/btn">
-                            Lihat Detail 
-                            <svg class="w-3.5 h-3.5 transform group-hover/btn:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
-                        </a>
+                    {{-- Footer with Tahapan Progress & CTA --}}
+                    <div class="px-5 pb-5 pt-3 mt-auto border-t border-slate-50 dark:border-slate-800/60">
+                        {{-- Tahapan Progress Indicator --}}
+                        <div class="flex items-center gap-1 mb-3">
+                            @php
+                                $tahapanOrder = ['Inisiatif' => 1, 'Uji Coba' => 2, 'Penerapan' => 3];
+                                $currentStep = $tahapanOrder[$inovasi->tahapan] ?? 1;
+                            @endphp
+                            @foreach (['Inisiatif', 'Uji Coba', 'Penerapan'] as $step => $label)
+                                <div class="flex items-center flex-1">
+                                    <div class="w-full">
+                                        <div class="h-1.5 rounded-full transition-all duration-300
+                                            @if ($step + 1 <= $currentStep)
+                                                {{ $step + 1 === $currentStep ? 'bg-gradient-to-r from-indigo-500 to-indigo-400' : 'bg-indigo-300 dark:bg-indigo-700' }}
+                                            @else
+                                                bg-slate-200 dark:bg-slate-700
+                                            @endif"></div>
+                                        <span class="block text-[8px] font-bold mt-1 text-center
+                                            @if ($step + 1 <= $currentStep)
+                                                {{ $step + 1 === $currentStep ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 dark:text-slate-500' }}
+                                            @else
+                                                text-slate-300 dark:text-slate-600
+                                            @endif">
+                                            {{ $label }}
+                                        </span>
+                                    </div>
+                                    @if (!$loop->last)
+                                        <div class="w-1 flex-shrink-0"></div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <a href="{{ route('portal.show', $inovasi) }}" class="inline-flex items-center text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-cyan-300 transition-colors gap-1 group/btn">
+                                Lihat Detail 
+                                <svg class="w-3.5 h-3.5 transform group-hover/btn:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                            </a>
+                        </div>
                     </div>
                 </div>
             @empty
@@ -164,9 +222,20 @@
                         <h4 class="text-lg font-extrabold text-slate-700 dark:text-slate-300">
                             Tidak Ada Inovasi Ditemukan
                         </h4>
-                        <p class="mt-1 text-sm text-slate-400 dark:text-slate-500 max-w-sm">
-                            Silakan sesuaikan kata kunci pencarian Anda atau reset filter OPD dan Jenis Inovasi.
+                        <p class="mt-2 text-sm text-slate-400 dark:text-slate-500 max-w-sm">
+                            @if ($this->activeFilterCount > 0)
+                                Coba sesuaikan kata kunci pencarian atau reset filter untuk melihat lebih banyak inovasi.
+                            @else
+                                Belum ada inovasi yang dipublikasikan. Silakan cek kembali nanti.
+                            @endif
                         </p>
+                        @if ($this->activeFilterCount > 0)
+                            <button wire:click="resetFilters" type="button"
+                                class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 rounded-xl hover:from-indigo-500 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                Reset Semua Filter
+                            </button>
+                        @endif
                     </div>
                 </div>
             @endforelse

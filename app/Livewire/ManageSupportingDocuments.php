@@ -11,6 +11,7 @@ use App\Models\DocumentType;
 use App\Models\AppSetting;
 use App\Models\RevisionNote;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
@@ -90,9 +91,9 @@ class ManageSupportingDocuments extends Component
                 $validationKey = 'document.' . $type;
                 $validationRule = 'required|file';
 
-                if ($documentType->size_limit_kb) {
-                    $validationRule .= '|max:' . $documentType->size_limit_kb;
-                }
+                $maxSizeKb = $documentType->size_limit_kb ?: 10240;
+                $validationRule .= '|max:' . $maxSizeKb;
+
                 switch ($documentType->upload_type) {
                     case 'image':
                         $validationRule .= '|image|mimes:jpg,jpeg,png';
@@ -105,7 +106,15 @@ class ManageSupportingDocuments extends Component
                         break;
                 }
 
-                $this->validate([$validationKey => $validationRule]);
+                $customMessages = [
+                    $validationKey . '.max' => 'Ukuran file terlalu besar. Maksimal ' . round($maxSizeKb / 1024, 1) . ' MB.',
+                    $validationKey . '.required' => 'File wajib diunggah.',
+                    $validationKey . '.mimes' => 'Format file tidak didukung.',
+                    $validationKey . '.image' => 'File harus berupa gambar.',
+                    $validationKey . '.file' => 'File tidak valid.'
+                ];
+
+                $this->validate([$validationKey => $validationRule], $customMessages);
 
                 $file = $this->document[$type];
                 $filePath = $file->store('data-dukung', 'public');
@@ -182,6 +191,88 @@ class ManageSupportingDocuments extends Component
         $note->delete();
         $this->loadData();
         $this->dispatch('show-feedback', message: 'Catatan revisi berhasil dihapus.', type: 'success');
+    }
+
+    /**
+     * Custom error messages for Livewire's internal and temporary upload validation.
+     */
+    public function messages()
+    {
+        return [
+            'document.*.max' => 'Ukuran file terlalu besar. Silakan kompres file Anda terlebih dahulu (Maks: 10MB).',
+            'document.*.required' => 'File wajib diunggah.',
+            'document.*.mimes' => 'Format file tidak didukung.',
+            'document.*.image' => 'File harus berupa gambar.',
+            'document.*.file' => 'File tidak valid.',
+            'video_links.*.required' => 'Link video wajib diisi.',
+            'video_links.*.url' => 'Format link video tidak valid.'
+        ];
+    }
+
+    /**
+     * Batch download all supporting documents as a ZIP archive (Super Admin only).
+     */
+    public function downloadAllAsZip()
+    {
+        if (!auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Aksi ini hanya diperbolehkan untuk Super Admin.');
+        }
+
+        $documents = $this->inovasi->supportingDocuments()->with('documentType')->get();
+
+        if ($documents->isEmpty()) {
+            $this->dispatch('show-feedback', message: 'Tidak ada dokumen yang bisa diunduh.', type: 'error');
+            return;
+        }
+
+        // Ensure temp directory exists in public disk
+        if (!Storage::disk('public')->exists('temp-zip')) {
+            Storage::disk('public')->makeDirectory('temp-zip');
+        }
+
+        // Clean up old ZIPs (older than 2 minutes) to save disk space
+        $files = Storage::disk('public')->files('temp-zip');
+        foreach ($files as $file) {
+            if (time() - Storage::disk('public')->lastModified($file) > 120) {
+                Storage::disk('public')->delete($file);
+            }
+        }
+
+        $zipFileName = 'Data_Dukung_' . Str::slug($this->inovasi->nama_inovasi) . '_' . date('Ymd_His') . '.zip';
+        $zipRelativePath = 'temp-zip/' . $zipFileName;
+        $zipFullPath = Storage::disk('public')->path($zipRelativePath);
+
+        $zip = new \ZipArchive;
+        if ($zip->open($zipFullPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
+            $addedFiles = 0;
+            foreach ($documents as $doc) {
+                if ($doc->documentType?->upload_type === 'video') {
+                    continue;
+                }
+
+                if (Storage::disk('public')->exists($doc->file_path)) {
+                    $fileContent = Storage::disk('public')->get($doc->file_path);
+                    $originalName = $doc->document_name ?: basename($doc->file_path);
+                    $typeName = Str::slug($doc->documentType?->name ?? 'Dokumen');
+                    $zipEntryName = $typeName . '_' . $originalName;
+
+                    $zip->addFromString($zipEntryName, $fileContent);
+                    $addedFiles++;
+                }
+            }
+            $zip->close();
+
+            if ($addedFiles > 0) {
+                $this->dispatch('trigger-download', url: Storage::url($zipRelativePath));
+                return;
+            }
+            
+            if (file_exists($zipFullPath)) {
+                unlink($zipFullPath);
+            }
+        }
+
+        $this->dispatch('show-feedback', message: 'Gagal membuat file ZIP atau tidak ada file fisik.', type: 'error');
     }
 
     /**

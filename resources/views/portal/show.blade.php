@@ -315,7 +315,7 @@
                                 @foreach ($inovasi->supportingDocuments as $doc)
                                     @if ($doc->documentType)
                                         @auth
-                                            <a href="{{ $doc->documentType->upload_type === 'video' ? $doc->file_path : Storage::url($doc->file_path) }}"
+                                            <a href="{{ $doc->documentType->upload_type === 'video' ? $doc->file_path : route('supporting-documents.download', $doc->id) }}"
                                                 target="_blank" rel="noopener noreferrer"
                                                 class="flex items-center w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors group">
                                                 <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg

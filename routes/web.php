@@ -25,6 +25,7 @@ use App\Livewire\ManageSupportingDocuments;
 
 Route::get('/', [PortalController::class, 'index'])->name('portal.index');
 Route::get('/inovasi/{inovasi:slug}', [PortalController::class, 'show'])->name('portal.show');
+Route::get('/galeri-inovasi', [PortalController::class, 'galery'])->name('portal.galery');
 Route::get('/api/map-locations', [PortalController::class, 'mapLocations'])->name('portal.map-locations');
 
 Route::get('/kebijakan-privasi', function () {
@@ -87,10 +88,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/', [InovasiController::class, 'destroy'])->name('inovasi.destroy');
         Route::patch('approve', [InovasiController::class, 'approve'])->name('inovasi.approve');
         Route::get('data-dukung', ManageSupportingDocuments::class)->name('data-dukung.index');
+        Route::get('data-dukung/zip', [InovasiController::class, 'downloadZip'])->name('inovasi.download-zip');
         Route::post('notes', [RevisionNoteController::class, 'store'])->name('notes.store');
     });
 
     Route::delete('/notes/{note}', [RevisionNoteController::class, 'destroy'])->name('notes.destroy');
+
+    Route::get('/supporting-documents/{supportingDocument}/download', function (\App\Models\SupportingDocument $supportingDocument) {
+        return Illuminate\Support\Facades\Storage::disk('public')->download($supportingDocument->file_path, $supportingDocument->document_name);
+    })->name('supporting-documents.download');
 
     // --- Rute Laporan (Rate limited) ---
     Route::middleware('throttle:5,1')->group(function () {

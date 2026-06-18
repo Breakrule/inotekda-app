@@ -6,7 +6,8 @@ use App\Models\Inovasi;
 use App\Models\Opd;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Cache; // 1. Tambahkan "use Cache"
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class PortalController extends Controller
 {
@@ -29,19 +30,25 @@ class PortalController extends Controller
         $heroInovasi = $featuredClone->shift();
         $featuredInovasis = $featuredClone->take(2);
 
-        // Ambil daftar OPD dari cache (disimpan selama 1 jam)
-        $opdList = Cache::remember('portal_opd_list', now()->addHours(1), function () {
-            return Opd::select(['id', 'name'])->orderBy('name')->get();
-        });
-
         // Ambil statistik ringkas untuk dashboard utama
         $stats = Cache::remember('portal_statistics', now()->addMinutes(15), function () {
+            $row = DB::selectOne("
+                SELECT
+                    COUNT(*) as total,
+                    COUNT(DISTINCT nama_opd) as opd_count,
+                    SUM(jenis = 'Digital') as digital,
+                    SUM(jenis = 'Non Digital') as non_digital,
+                    SUM(tahapan = 'Penerapan') as penerapan
+                FROM inovasis
+                WHERE approved_at IS NOT NULL
+            ");
+
             return [
-                'total' => Inovasi::whereNotNull('approved_at')->count(),
-                'opd_count' => Inovasi::whereNotNull('approved_at')->distinct('nama_opd')->count('nama_opd'),
-                'digital' => Inovasi::whereNotNull('approved_at')->where('jenis', 'Digital')->count(),
-                'non_digital' => Inovasi::whereNotNull('approved_at')->where('jenis', 'Non Digital')->count(),
-                'penerapan' => Inovasi::whereNotNull('approved_at')->where('tahapan', 'Penerapan')->count(),
+                'total' => (int) $row->total,
+                'opd_count' => (int) $row->opd_count,
+                'digital' => (int) $row->digital,
+                'non_digital' => (int) $row->non_digital,
+                'penerapan' => (int) $row->penerapan,
             ];
         });
 
@@ -50,10 +57,38 @@ class PortalController extends Controller
         return view('portal.index', compact(
             'heroInovasi',
             'featuredInovasis',
-            'opdList',
             'stats',
             'googleMapsApiKey'
         ));
+    }
+
+    /**
+     * Menampilkan halaman Galeri Inovasi Daerah (terpisah dari homepage untuk performa).
+     */
+    public function galery()
+    {
+        $stats = Cache::remember('portal_statistics', now()->addMinutes(15), function () {
+            $row = DB::selectOne("
+                SELECT
+                    COUNT(*) as total,
+                    COUNT(DISTINCT nama_opd) as opd_count,
+                    SUM(jenis = 'Digital') as digital,
+                    SUM(jenis = 'Non Digital') as non_digital,
+                    SUM(tahapan = 'Penerapan') as penerapan
+                FROM inovasis
+                WHERE approved_at IS NOT NULL
+            ");
+
+            return [
+                'total' => (int) ($row->total ?? 0),
+                'opd_count' => (int) ($row->opd_count ?? 0),
+                'digital' => (int) ($row->digital ?? 0),
+                'non_digital' => (int) ($row->non_digital ?? 0),
+                'penerapan' => (int) ($row->penerapan ?? 0),
+            ];
+        });
+
+        return view('portal.galery', compact('stats'));
     }
 
     /**

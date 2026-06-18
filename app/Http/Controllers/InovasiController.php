@@ -234,4 +234,54 @@ class InovasiController extends Controller
 
         return view('inovasi.saya', compact('inovasis', 'authUserId'));
     }
+
+    /**
+     * Download all supporting documents as a ZIP archive (Super Admin only).
+     */
+    public function downloadZip(Inovasi $inovasi)
+    {
+        if (!Auth::user()?->isSuperAdmin()) {
+            abort(403, 'Aksi ini hanya diperbolehkan untuk Super Admin.');
+        }
+
+        $documents = $inovasi->supportingDocuments()->with('documentType')->get();
+
+        if ($documents->isEmpty()) {
+            return back()->with('error', 'Tidak ada dokumen yang bisa diunduh.');
+        }
+
+        $zipFileName = 'Data_Dukung_' . Str::slug($inovasi->nama_inovasi) . '_' . date('Ymd_His') . '.zip';
+        $zipPath = storage_path('app/' . $zipFileName);
+
+        $zip = new \ZipArchive;
+        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
+            $addedFiles = 0;
+            foreach ($documents as $doc) {
+                if ($doc->documentType?->upload_type === 'video') {
+                    continue;
+                }
+
+                if (Storage::disk('public')->exists($doc->file_path)) {
+                    $fileContent = Storage::disk('public')->get($doc->file_path);
+                    $originalName = $doc->document_name ?: basename($doc->file_path);
+                    $typeName = Str::slug($doc->documentType?->name ?? 'Dokumen');
+                    $zipEntryName = $typeName . '_' . $originalName;
+
+                    $zip->addFromString($zipEntryName, $fileContent);
+                    $addedFiles++;
+                }
+            }
+            $zip->close();
+
+            if ($addedFiles > 0) {
+                return response()->download($zipPath, $zipFileName)->deleteFileAfterSend(true);
+            }
+            
+            if (file_exists($zipPath)) {
+                unlink($zipPath);
+            }
+        }
+
+        return back()->with('error', 'Gagal membuat file ZIP atau tidak ada file fisik.');
+    }
 }

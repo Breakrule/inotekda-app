@@ -10,10 +10,12 @@ return new class extends Migration
     {
         Schema::create('document_categories', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('document_type_id')->nullable()->constrained()->onDelete('cascade');
             $table->string('name');
-            $table->string('slug')->unique();
+            $table->string('slug');
             $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->unsignedInteger('score')->default(0);
             $table->timestamps();
         });
     }
