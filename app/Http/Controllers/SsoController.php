@@ -78,7 +78,10 @@ class SsoController extends Controller
 
         Auth::login($user, true);
 
-        return redirect()->route('dashboard');
+        // Redirect based on role: super-admin → dashboard, user → inovasi.saya
+        $redirectRoute = $user->isSuperAdmin() ? route('dashboard') : route('inovasi.saya');
+
+        return redirect()->intended($redirectRoute);
     }
 
     /**

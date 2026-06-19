@@ -56,7 +56,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // SSO Logout — logs out and redirects to Master Web
     Route::match(['get', 'post'], '/sso/logout', [App\Http\Controllers\SsoController::class, 'logout'])->name('sso.logout');
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware('can:viewDashboard');
 
     Route::get('/dashboard/inovasi/create', [InovasiController::class, 'create'])->name('inovasi.create');
     Route::get('/inovasi-saya', [InovasiController::class, 'myInnovations'])->name('inovasi.saya');

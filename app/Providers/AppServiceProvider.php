@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Gate; // <-- Add this
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade; // <-- 1. Tambahkan ini
 use App\Models\Inovasi;
@@ -42,6 +43,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Blade::component('layouts.public', 'public-layout');
         Paginator::useTailwind();
+
+        // Gate: only super-admin can access dashboard
+        Gate::define('viewDashboard', function (User $user) {
+            return $user->isSuperAdmin();
+        });
 
         // (BARU) Paksa HTTPS jika bukan di local
         if (!$this->app->environment('local')) {

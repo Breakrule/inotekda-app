@@ -3,6 +3,7 @@
 use App\Livewire\PortalInovasi;
 use App\Models\Inovasi;
 use App\Models\Opd;
+use App\Models\User;
 use Livewire\Livewire;
 
 /*
@@ -312,4 +313,52 @@ it('card displays tahapan progress indicator', function () {
     expect($html)->toContain('Inisiatif')
         ->and($html)->toContain('Uji Coba')
         ->and($html)->toContain('Penerapan');
+});
+
+// ─── Role-Based Access Tests ──────────────────────────────────────────────────
+
+it('regular user cannot access dashboard', function () {
+    $user = User::factory()->create(['role' => 'user']);
+
+    $response = $this->actingAs($user)->get('/dashboard');
+
+    $response->assertStatus(403);
+});
+
+it('super admin can access dashboard', function () {
+    $admin = User::factory()->create(['role' => 'super-admin']);
+
+    $response = $this->actingAs($admin)->get('/dashboard');
+
+    $response->assertStatus(200);
+});
+
+it('regular user can access inovasi-saya page', function () {
+    $user = User::factory()->create(['role' => 'user']);
+
+    $response = $this->actingAs($user)->get('/inovasi-saya');
+
+    $response->assertStatus(200);
+});
+
+it('user only sees their own innovations on inovasi-saya', function () {
+    $user1 = User::factory()->create(['role' => 'user']);
+    $user2 = User::factory()->create(['role' => 'user']);
+
+    Inovasi::factory()->create([
+        'user_id' => $user1->id,
+        'nama_inovasi' => 'My Innovation',
+        'inisiator' => 'User One',
+    ]);
+    Inovasi::factory()->create([
+        'user_id' => $user2->id,
+        'nama_inovasi' => 'Other Innovation',
+        'inisiator' => 'User Two',
+    ]);
+
+    $response = $this->actingAs($user1)->get('/inovasi-saya');
+
+    $response->assertStatus(200);
+    $response->assertSee('My Innovation');
+    $response->assertDontSee('Other Innovation');
 });

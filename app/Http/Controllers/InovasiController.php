@@ -80,7 +80,9 @@ class InovasiController extends Controller
         $inovasi->user_id = $user->id;
         $inovasi->save();
 
-        return redirect()->route('dashboard')->with('success', 'Data inovasi berhasil disimpan!');
+        $redirectRoute = $user->isSuperAdmin() ? 'dashboard' : 'inovasi.saya';
+
+        return redirect()->route($redirectRoute)->with('success', 'Data inovasi berhasil disimpan!');
     }
 
     /**
@@ -160,7 +162,9 @@ class InovasiController extends Controller
         unset($validatedData['proposal'], $validatedData['cover_image']);
         $inovasi->update($validatedData);
 
-        return redirect()->route('dashboard')->with('success', 'Data inovasi berhasil diupdate!');
+        $redirectRoute = $user->isSuperAdmin() ? 'dashboard' : 'inovasi.saya';
+
+        return redirect()->route($redirectRoute)->with('success', 'Data inovasi berhasil diupdate!');
     }
 
     /**
@@ -224,8 +228,8 @@ class InovasiController extends Controller
     {
         $user = Auth::user();
 
-        // Ambil inovasi HANYA dari OPD pengguna yang login
-        $inovasis = Inovasi::where('nama_opd', $user->nama_opd)
+        // Ambil inovasi HANYA milik pengguna yang login
+        $inovasis = Inovasi::where('user_id', $user->id)
             ->with(['user', 'supportingDocuments']) // Eager load
             ->latest()
             ->paginate(10); // Paginasi 10 data per halaman

@@ -17,6 +17,22 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
+    // Regular users are redirected to inovasi.saya
+    $response->assertRedirect(route('inovasi.saya', absolute: false));
+});
+
+test('super admin is redirected to dashboard after login', function () {
+    $admin = User::factory()->create([
+        'role' => 'super-admin',
+    ]);
+
+    $response = $this->post('/login', [
+        'email' => $admin->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    // Super admin is redirected to dashboard
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 

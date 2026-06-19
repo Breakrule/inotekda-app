@@ -71,9 +71,9 @@
                         <x-dark-mode-toggle />
                         
                         @auth
-                            <a href="{{ url('/dashboard') }}" 
+                            <a href="{{ auth()->user()->isSuperAdmin() ? url('/dashboard') : route('inovasi.saya') }}" 
                                :class="(scrolled || {{ request()->routeIs('portal.index') ? 'false' : 'true' }}) ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-indigo-50 dark:bg-white/20 text-indigo-700 dark:text-white hover:bg-indigo-100 dark:hover:bg-white/30 backdrop-blur-sm'"
-                               class="hidden sm:inline-block px-4 py-2 text-xs font-semibold rounded-md transition-colors">Dashboard</a>
+                               class="hidden sm:inline-block px-4 py-2 text-xs font-semibold rounded-md transition-colors">{{ auth()->user()->isSuperAdmin() ? 'Dashboard' : 'Inovasi Saya' }}</a>
                         @else
                             <a href="{{ route('login') }}" 
                                :class="(scrolled || {{ request()->routeIs('portal.index') ? 'false' : 'true' }}) ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-indigo-50 dark:bg-white/20 text-indigo-700 dark:text-white hover:bg-indigo-100 dark:hover:bg-white/30 backdrop-blur-sm'"
@@ -98,7 +98,7 @@
                 
                 <div class="border-t border-slate-200/50 dark:border-white/10 pt-2 mt-2">
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="block py-2 px-3 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg text-center shadow-md">Dashboard</a>
+                        <a href="{{ auth()->user()->isSuperAdmin() ? url('/dashboard') : route('inovasi.saya') }}" class="block py-2 px-3 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg text-center shadow-md">{{ auth()->user()->isSuperAdmin() ? 'Dashboard' : 'Inovasi Saya' }}</a>
                     @else
                         <a href="{{ route('login') }}" class="block py-2 px-3 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg text-center shadow-md">Log in</a>
                     @endauth
@@ -234,7 +234,7 @@
     </div>
 
     @stack('scripts')
-    @livewireScripts
+    @livewireScriptConfig
 </body>
 
 </html>
