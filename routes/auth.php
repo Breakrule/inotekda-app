@@ -16,7 +16,7 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
-        ->middleware(['guest', 'throttle:6,1']); // Using default throttle settings
+        ->middleware(['guest', 'throttle:6,1']);
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

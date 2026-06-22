@@ -65,11 +65,8 @@
                             <x-dropdown-link :href="route('users.index')" :active="request()->routeIs('users.*') || request()->routeIs('admin.opds.*')">
                                 {{ __('Kelola Pengguna & OPD') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*')">
-                                {{ __('Master Dokumen') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.document-categories.index')" :active="request()->routeIs('admin.document-categories.*')">
-                                {{ __('Kategori Dokumen') }}
+                            <x-dropdown-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*') || request()->routeIs('admin.document-categories.*')">
+                                {{ __('Master Data Dukung') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
                                 {{ __('Activity Logs') }}
@@ -140,11 +137,8 @@
                     <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*') || request()->routeIs('admin.opds.*')">
                         {{ __('Kelola Pengguna & OPD') }}
                     </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*')">
-                        {{ __('Master Dokumen') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.document-categories.index')" :active="request()->routeIs('admin.document-categories.*')">
-                        {{ __('Kategori Dokumen') }}
+                    <x-responsive-nav-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*') || request()->routeIs('admin.document-categories.*')">
+                        {{ __('Master Data Dukung') }}
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
                         {{ __('Activity Logs') }}

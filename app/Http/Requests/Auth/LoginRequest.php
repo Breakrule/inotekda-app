@@ -27,8 +27,15 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string', 'min:8'],
+            'website' => ['nullable', 'prohibited'], // Honeypot - must be empty
+            'captcha' => ['required', 'numeric', function (string $attribute, mixed $value, \Closure $fail) {
+                $answer = session('captcha_answer');
+                if ($answer === null || (int) $value !== $answer) {
+                    $fail('Jawaban captcha salah. Silakan coba lagi.');
+                }
+            }],
         ];
     }
 

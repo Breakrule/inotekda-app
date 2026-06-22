@@ -16,6 +16,7 @@ class ManageDocumentTypes extends Component
     public $scores = [];
     public $documentTypes = [];
     public $scoringMode = 'category';
+    public $activeTab = 'types'; // 'types' or 'categories'
 
     // Per-document-type category management
     public $newCategoryName = [];   // [docTypeId] = 'name'
@@ -24,10 +25,19 @@ class ManageDocumentTypes extends Component
     public $editCategoryName = '';
     public $editCategoryScore = 0;
 
+    // Global category management
+    public $globalCategories = [];
+    public $newGlobalCategoryName = '';
+    public $newGlobalCategoryDescription = '';
+    public $editingGlobalCategoryId = null;
+    public $editGlobalCategoryName = '';
+    public $editGlobalCategoryDescription = '';
+
     public function mount()
     {
         $this->scoringMode = AppSetting::scoringMode();
         $this->loadDocumentTypes();
+        $this->loadGlobalCategories();
 
         if (session()->has('success')) {
             $this->dispatch('show-feedback', message: session('success'), type: 'success');
@@ -41,6 +51,14 @@ class ManageDocumentTypes extends Component
         }])->orderBy('id')->get();
 
         $this->scores = $this->documentTypes->pluck('score', 'id')->toArray();
+    }
+
+    private function loadGlobalCategories()
+    {
+        $this->globalCategories = DocumentCategory::whereNull('document_type_id')
+            ->withCount('supportingDocuments')
+            ->orderBy('id')
+            ->get();
     }
 
     public function toggleScoringMode()
@@ -190,6 +208,100 @@ class ManageDocumentTypes extends Component
                 }
                 $cat->delete();
                 $this->loadDocumentTypes();
+                $this->dispatch('show-feedback', message: 'Kategori berhasil dihapus.', type: 'success');
+            }
+        } catch (Exception $e) {
+            $this->dispatch('show-feedback', message: 'Gagal: ' . $e->getMessage(), type: 'error');
+        }
+    }
+
+    // --- Global Category CRUD ---
+
+    public function addGlobalCategory()
+    {
+        $this->validate([
+            'newGlobalCategoryName' => 'required|string|max:255|unique:document_categories,name',
+        ]);
+
+        try {
+            DocumentCategory::create([
+                'name' => $this->newGlobalCategoryName,
+                'description' => $this->newGlobalCategoryDescription ?: null,
+                'is_active' => true,
+            ]);
+            $this->reset(['newGlobalCategoryName', 'newGlobalCategoryDescription']);
+            $this->loadGlobalCategories();
+            $this->dispatch('show-feedback', message: 'Kategori global berhasil ditambahkan.', type: 'success');
+        } catch (Exception $e) {
+            $this->dispatch('show-feedback', message: 'Gagal: ' . $e->getMessage(), type: 'error');
+        }
+    }
+
+    public function startEditGlobalCategory($id)
+    {
+        $category = DocumentCategory::find($id);
+        if ($category) {
+            $this->editingGlobalCategoryId = $id;
+            $this->editGlobalCategoryName = $category->name;
+            $this->editGlobalCategoryDescription = $category->description ?? '';
+        }
+    }
+
+    public function cancelEditGlobalCategory()
+    {
+        $this->reset(['editingGlobalCategoryId', 'editGlobalCategoryName', 'editGlobalCategoryDescription']);
+    }
+
+    public function updateGlobalCategory()
+    {
+        $this->validate([
+            'editGlobalCategoryName' => 'required|string|max:255|unique:document_categories,name,' . $this->editingGlobalCategoryId,
+        ]);
+
+        try {
+            $category = DocumentCategory::find($this->editingGlobalCategoryId);
+            if ($category) {
+                $category->update([
+                    'name' => $this->editGlobalCategoryName,
+                    'description' => $this->editGlobalCategoryDescription ?: null,
+                ]);
+                $this->cancelEditGlobalCategory();
+                $this->loadGlobalCategories();
+                $this->dispatch('show-feedback', message: 'Kategori berhasil diperbarui.', type: 'success');
+            }
+        } catch (Exception $e) {
+            $this->dispatch('show-feedback', message: 'Gagal: ' . $e->getMessage(), type: 'error');
+        }
+    }
+
+    public function toggleGlobalCategoryActive($id)
+    {
+        try {
+            $category = DocumentCategory::find($id);
+            if ($category) {
+                $category->is_active = !$category->is_active;
+                $category->save();
+                $this->loadGlobalCategories();
+                $status = $category->is_active ? 'diaktifkan' : 'dinonaktifkan';
+                $this->dispatch('show-feedback', message: "Kategori berhasil {$status}.", type: 'success');
+            }
+        } catch (Exception $e) {
+            $this->dispatch('show-feedback', message: 'Gagal: ' . $e->getMessage(), type: 'error');
+        }
+    }
+
+    public function deleteGlobalCategory($id)
+    {
+        try {
+            $category = DocumentCategory::find($id);
+            if ($category) {
+                $usageCount = $category->supportingDocuments()->count();
+                if ($usageCount > 0) {
+                    $this->dispatch('show-feedback', message: "Tidak bisa dihapus: {$usageCount} dokumen menggunakan kategori ini.", type: 'error');
+                    return;
+                }
+                $category->delete();
+                $this->loadGlobalCategories();
                 $this->dispatch('show-feedback', message: 'Kategori berhasil dihapus.', type: 'success');
             }
         } catch (Exception $e) {
