@@ -1,0 +1,16 @@
+schema_version: 1
+module_path: error_handling
+title: Laravel Standard Error Handling with Livewire Event-Driven Feedback
+scope: []
+source_files:
+    - bootstrap/app.php
+    - app/Http/Controllers/SsoController.php
+    - app/Http/Controllers/InovasiController.php
+    - app/Http/Controllers/PortalController.php
+    - app/Livewire/Admin/ManageDocumentCategories.php
+    - app/Livewire/Admin/ManageDocumentTypes.php
+    - app/Http/Requests/Auth/LoginRequest.php
+    - resources/views/components/input-error.blade.php
+    - resources/views/components/feedback-modal.blade.php
+depends_on: []
+related_to: []

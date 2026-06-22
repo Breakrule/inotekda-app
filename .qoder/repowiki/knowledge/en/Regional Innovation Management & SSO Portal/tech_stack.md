@@ -1,0 +1,3 @@
+- **SSO via firebase/php-jwt**: Implements HS256 JWT verification for centralized authentication with a master portal.
+- **Real-time UI via Livewire v3**: Used for complex interactive components like the innovation portal filter and document management tables.
+- **Document Processing**: Uses `intervention/image-laravel` for cover image resizing and `maatwebsite/excel`/`barryvdh/laravel-dompdf` for reporting exports.

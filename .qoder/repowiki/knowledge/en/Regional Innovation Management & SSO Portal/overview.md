@@ -1,0 +1,1 @@
+Manages regional innovation submissions, approvals, and public portal access with centralized JWT-based SSO integration.

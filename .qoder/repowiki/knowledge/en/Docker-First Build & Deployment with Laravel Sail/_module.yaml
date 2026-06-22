@@ -1,0 +1,14 @@
+schema_version: 1
+module_path: build_system
+title: Docker-First Build & Deployment with Laravel Sail
+scope: []
+source_files:
+    - compose.yaml
+    - composer.json
+    - package.json
+    - vite.config.js
+    - phpunit.xml
+    - tailwind.config.js
+    - postcss.config.js
+depends_on: []
+related_to: []

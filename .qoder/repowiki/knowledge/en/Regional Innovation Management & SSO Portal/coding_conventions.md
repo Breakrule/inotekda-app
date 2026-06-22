@@ -1,0 +1,3 @@
+- Super-admin bypass logic is centralized in Policy `before()` methods, granting full access except for specific actions like 'approve' which require additional business rule validation.
+- File uploads (covers, proposals) are processed in controllers with explicit storage disk usage ('public') and automatic cleanup of old files during updates.
+- Database queries for public-facing lists utilize MySQL FULLTEXT search (`MATCH...AGAINST`) for performance-optimized filtering of innovation titles and initiators.
