@@ -46,11 +46,14 @@ class Inovasi extends Model
     /**
      * The attributes that should be cast.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
-    protected $casts = [
-        // inisiator_inovasi_daerah is now a plain string — no cast needed
-    ];
+    protected function casts(): array
+    {
+        return [
+            // inisiator_inovasi_daerah is now a plain string — no cast needed
+        ];
+    }
 
     // Definisikan relasi ke user
     public function user()

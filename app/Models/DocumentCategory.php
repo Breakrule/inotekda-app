@@ -13,10 +13,13 @@ class DocumentCategory extends Model
 
     protected $fillable = ['name', 'slug', 'description', 'is_active', 'document_type_id', 'score'];
 
-    protected $casts = [
-        'is_active' => 'boolean',
-        'score' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'score' => 'integer',
+        ];
+    }
 
     public function getSlugOptions(): SlugOptions
     {

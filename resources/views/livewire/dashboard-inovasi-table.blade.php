@@ -97,7 +97,7 @@
     <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700">
         <div class="p-5 text-gray-900 dark:text-gray-100">
             <div class="overflow-x-auto max-h-[600px] overflow-y-auto rounded-xl border border-gray-100 dark:border-slate-700">
-                @include('partials.inovasi-table', ['inovasis' => $inovasis])
+                @include('partials.inovasi-table', ['inovasis' => $inovasis, 'mandatorySlugs' => $mandatorySlugs])
             </div>
             <div class="mt-4">
                 {{ $inovasis->links(data: ['scrollTo' => false]) }}

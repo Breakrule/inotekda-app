@@ -13,8 +13,6 @@ class PortalInovasi extends Component
 {
     use WithPagination;
 
-    protected $paginationTheme = 'tailwind';
-
     public string $search = '';
     public string $opd = '';
     public string $jenis = '';

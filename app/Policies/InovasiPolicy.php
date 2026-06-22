@@ -37,7 +37,7 @@ class InovasiPolicy
 
     /**
      * Determine whether the user can delete the model.
-     * Diizinkan HANYA jika user adalah Super Admin.
+     * Super-admin bypass is handled in before(). Non-super-admins cannot delete.
      */
     public function delete(User $user, Inovasi $inovasi): bool
     {

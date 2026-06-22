@@ -4,12 +4,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Opd;
 use Illuminate\Http\Request;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class OpdController extends Controller
 {
-    use AuthorizesRequests; // Untuk lingkungan Anda
-
     public function index()
     {
         $this->authorize('viewAny', Opd::class);

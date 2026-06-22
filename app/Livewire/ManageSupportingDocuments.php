@@ -13,13 +13,11 @@ use App\Models\RevisionNote;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 #[Layout('layouts.app')]
 class ManageSupportingDocuments extends Component
 {
     use WithFileUploads;
-    use AuthorizesRequests;
 
     // --- PROPERTI PUBLIK (STATE KOMPONEN) ---
     public Inovasi $inovasi;

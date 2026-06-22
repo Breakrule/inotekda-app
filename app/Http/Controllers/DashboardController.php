@@ -20,14 +20,23 @@ class DashboardController extends Controller
         $chartLabels = $opdStats->pluck('nama_opd');
         $chartData = $opdStats->pluck('total_inovasi');
 
-        // Data Statistik Utama
-        $totalInovasi = Inovasi::count();
-        $totalApproved = Inovasi::whereNotNull('approved_at')->count();
+        // Consolidated stats: single query for totals, featured, and jenis breakdown
+        $stats = Inovasi::query()
+            ->selectRaw("
+                COUNT(*) as total_inovasi,
+                COUNT(CASE WHEN approved_at IS NOT NULL THEN 1 END) as total_approved,
+                COUNT(CASE WHEN is_featured = 1 THEN 1 END) as total_featured,
+                COUNT(CASE WHEN jenis = 'Digital' THEN 1 END) as jenis_digital
+            ")
+            ->first();
+
+        $totalInovasi = $stats->total_inovasi;
+        $totalApproved = $stats->total_approved;
         $totalPending = $totalInovasi - $totalApproved;
-        $totalFeatured = Inovasi::where('is_featured', true)->count();
+        $totalFeatured = $stats->total_featured;
 
         // Jenis breakdown
-        $jenisDigital = Inovasi::where('jenis', 'Digital')->count();
+        $jenisDigital = $stats->jenis_digital;
         $jenisNonDigital = $totalInovasi - $jenisDigital;
 
         // Tahapan breakdown

@@ -6,9 +6,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\Inovasi;
 use App\Models\Opd;
-use Livewire\Attributes\Layout; // Pastikan ini ada jika Anda menggunakan layout
 
-#[Layout('layouts.app')]
 class DashboardInovasiTable extends Component
 {
     use WithPagination;
@@ -18,8 +16,6 @@ class DashboardInovasiTable extends Component
     public string $status = '';
     public int $perPage = 10;
     public $opdList;
-
-    protected $paginationTheme = 'tailwind';
 
     public function mount()
     {
@@ -73,9 +69,14 @@ class DashboardInovasiTable extends Component
             ->latest()
             ->paginate($this->perPage);
 
+        // Pre-fetch mandatory document slugs ONCE to avoid N+1 query
+        // in hasAllMandatoryDocuments() called per row in the view
+        $mandatorySlugs = \App\Models\DocumentType::where('is_mandatory', true)->pluck('slug');
+
         return view('livewire.dashboard-inovasi-table', [
             'inovasis' => $inovasis,
-            'opdList' => $this->opdList
+            'opdList' => $this->opdList,
+            'mandatorySlugs' => $mandatorySlugs,
         ]);
     }
 }

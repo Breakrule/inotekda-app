@@ -163,11 +163,13 @@
     </div>
 
     @push('scripts')
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"
+            crossorigin="anonymous"
+            onerror="document.getElementById('opdChart')?.closest('.lg\\:col-span-1')?.querySelector('.text-center')?.remove(); document.getElementById('opdChart')?.parentElement?.insertAdjacentHTML('afterend', '<p class=\'text-center text-sm text-red-400 py-4\'>Chart library gagal dimuat. Periksa koneksi internet Anda.</p>')"></script>
         <script>
             const opdCtx = document.getElementById('opdChart');
 
-            if (opdCtx) {
+            if (opdCtx && typeof Chart !== 'undefined') {
                 // Curated color palette (indigo → teal → emerald → amber spectrum)
                 const colorPalette = [
                     '#6366f1', '#818cf8', '#a78bfa', '#c084fc', '#e879f9',
@@ -211,10 +213,13 @@
                         tooltipEl.innerHTML = innerHtml;
                     }
 
-                    const { offsetLeft: positionX, offsetTop: positionY } = chart.canvas;
+                    // Use canvas-relative positioning within the relative container
+                    const canvasRect = chart.canvas.getBoundingClientRect();
+                    const containerRect = chart.canvas.parentNode.getBoundingClientRect();
+
                     tooltipEl.style.opacity = 1;
-                    tooltipEl.style.left = positionX + tooltip.caretX + 'px';
-                    tooltipEl.style.top = positionY + tooltip.caretY + 'px';
+                    tooltipEl.style.left = (canvasRect.left - containerRect.left + tooltip.caretX) + 'px';
+                    tooltipEl.style.top = (canvasRect.top - containerRect.top + tooltip.caretY) + 'px';
                 };
 
                 new Chart(opdCtx, {
