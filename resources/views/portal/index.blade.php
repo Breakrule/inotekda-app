@@ -13,11 +13,7 @@
     <meta name="twitter:image" content="{{ asset('images/og-banner.webp') }}">
 @endpush
 
-    <div class="bg-slate-950 pt-10">
-        <div class="max-w-7xl mx-auto">
-            <x-launch-hero :stats="$stats" />
-        </div>
-    </div>
+    <x-launch-hero :stats="$stats" />
 
     {{-- Section: Tentang INOTEKDA --}}
     <section id="tentang" class="py-16 md:py-24 bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 relative overflow-hidden">
@@ -141,29 +137,7 @@
         </div>
     </section>
 
-    {{-- Section: Galeri CTA --}}
-    <section id="galeri-cta" class="py-16 md:py-24 bg-gradient-to-br from-slate-50 to-indigo-50/30 dark:from-slate-950 dark:to-indigo-950/20 border-b border-gray-100 dark:border-slate-800">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl mx-auto text-center space-y-6">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/30">
-                    <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-                    <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">{{ $stats['total'] }} Inovasi Terpublikasikan</span>
-                </div>
-                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 dark:text-white tracking-tight">
-                    Galeri <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-cyan-500">Inovasi Daerah</span>
-                </h2>
-                <p class="text-base text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
-                    Jelajahi seluruh inovasi yang telah disetujui dan dipublikasikan dari berbagai Organisasi Perangkat Daerah di Kabupaten Kotabaru.
-                </p>
-                <a href="{{ route('portal.galery') }}" class="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 rounded-xl hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg hover:shadow-xl hover:scale-105">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-                    Lihat Semua Inovasi
-                    <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
-                </a>
-            </div>
-        </div>
-    </section>
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <section>
             <div class="text-center mb-8">
                 <h2 class="text-3xl font-extrabold text-slate-800 dark:text-slate-200">

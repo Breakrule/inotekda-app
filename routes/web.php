@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\DocumentTypeController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Livewire\Admin\ManageDocumentTypes;
 use App\Livewire\Admin\ManageDocumentCategories;
+use App\Livewire\Admin\ManageUsers;
 use App\Http\Controllers\PortalController;
 use App\Livewire\ManageSupportingDocuments;
 // use App\Http\Controllers\SupportingDocumentController; // (Dihapus karena tidak lagi digunakan)
@@ -77,7 +78,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // --- Rute Manajemen Akun ---
-    Route::resource('users', UserController::class)->except(['show']);
+    Route::get('users', ManageUsers::class)->name('users.index');
+    Route::resource('users', UserController::class)->except(['show', 'index']);
 
     // --- Rute Aksi Inovasi ---
     Route::post('/inovasi', [InovasiController::class, 'store'])->name('inovasi.store');

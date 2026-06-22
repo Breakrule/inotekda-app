@@ -189,11 +189,11 @@ it('portal index page loads without opdList prop', function () {
     $response = $this->get('/');
 
     $response->assertStatus(200);
-    $response->assertSee('Galeri');
-    $response->assertSee('Lihat Semua Inovasi');
+    $response->assertSee('Galeri Inovasi Publik');
+    $response->assertSee('Peta Sebaran Inovasi');
 });
 
-it('portal index page shows stats in galeri section', function () {
+it('portal index page shows stats in hero section', function () {
     Inovasi::factory()->approved()->create([
         'nama_inovasi' => 'Stats Test',
         'inisiator' => 'John',
@@ -202,7 +202,8 @@ it('portal index page shows stats in galeri section', function () {
     $response = $this->get('/');
 
     $response->assertStatus(200);
-    $response->assertSee('Inovasi Terpublikasikan');
+    $response->assertSee('Total Inovasi');
+    $response->assertSee('OPD Aktif');
 });
 
 it('portal index page shows about section highlights', function () {
@@ -266,15 +267,15 @@ it('hero section shows Penerapan stat card', function () {
     $response->assertSee('Sudah Diterapkan');
 });
 
-// ─── Footer Stats Tests (Task 5e) ───────────────────────────────────────────
+// ─── Hero Stats Tests ─────────────────────────────────────────────────────────
 
-it('footer contains quick stats row', function () {
+it('hero section contains stat labels', function () {
     $response = $this->get('/');
 
     $response->assertStatus(200);
     $response->assertSee('Total Inovasi');
     $response->assertSee('OPD Aktif');
-    $response->assertSee('Inovasi Digital');
+    $response->assertSee('Digital');
     $response->assertSee('Non Digital');
 });
 

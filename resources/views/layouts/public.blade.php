@@ -112,50 +112,6 @@
 
         <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pt-16 pb-8">
             <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-                {{-- Quick Stats Row --}}
-                @php
-                    $footerStats = \Illuminate\Support\Facades\Cache::remember('portal_statistics', now()->addMinutes(15), function () {
-                        $row = \Illuminate\Support\Facades\DB::selectOne("
-                            SELECT
-                                COUNT(*) as total,
-                                COUNT(DISTINCT nama_opd) as opd_count,
-                                SUM(jenis = 'Digital') as digital,
-                                SUM(jenis = 'Non Digital') as non_digital,
-                                SUM(tahapan = 'Penerapan') as penerapan
-                            FROM inovasis
-                            WHERE approved_at IS NOT NULL
-                        ");
-                        return [
-                            'total' => (int) ($row->total ?? 0),
-                            'opd_count' => (int) ($row->opd_count ?? 0),
-                            'digital' => (int) ($row->digital ?? 0),
-                            'non_digital' => (int) ($row->non_digital ?? 0),
-                            'penerapan' => (int) ($row->penerapan ?? 0),
-                        ];
-                    });
-                @endphp
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-12 p-6 rounded-2xl bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800/50 dark:to-slate-900/50 border border-slate-100 dark:border-slate-700">
-                    <div class="text-center">
-                        <div class="text-2xl font-black text-indigo-600 dark:text-indigo-400">{{ $footerStats['total'] }}</div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">Total Inovasi</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-black text-amber-600 dark:text-amber-400">{{ $footerStats['opd_count'] }}</div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">OPD Aktif</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-black text-blue-600 dark:text-blue-400">{{ $footerStats['digital'] }}</div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">Inovasi Digital</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400">{{ $footerStats['non_digital'] }}</div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">Non Digital</div>
-                    </div>
-                    <div class="text-center col-span-2 sm:col-span-1">
-                        <div class="text-2xl font-black text-rose-600 dark:text-rose-400">{{ $footerStats['penerapan'] }}</div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">Sudah Diterapkan</div>
-                    </div>
-                </div>
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 mb-12">
                     {{-- Brand Column --}}
                     <div class="md:col-span-6 lg:col-span-3">
