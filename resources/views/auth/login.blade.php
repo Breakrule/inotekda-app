@@ -119,6 +119,30 @@
                             <x-input-error :messages="$errors->get('captcha')" class="mt-2" />
                         </div>
 
+                        {{-- 2FA Code (Optional - for Super Admin) --}}
+                        <div class="mt-4" x-data="{ show2fa: {{ $errors->has('two_factor_code') ? 'true' : 'false' }} }">
+                            <button type="button" @click="show2fa = !show2fa"
+                                class="flex items-center text-sm text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                                <span x-show="!show2fa">Kode 2FA (Super Admin)</span>
+                                <span x-show="show2fa" x-cloak>Sembunyikan Kode 2FA</span>
+                                <svg class="w-4 h-4 ml-1 transition-transform" :class="{ 'rotate-180': show2fa }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="show2fa" x-cloak x-collapse class="mt-3">
+                                <div class="relative">
+                                    <x-auth.input-icon type="text" />
+                                    <x-text-input id="two_factor_code" type="text" name="two_factor_code"
+                                        autocomplete="one-time-code" inputmode="numeric" maxlength="6"
+                                        placeholder="Kode 6 digit dari Google Authenticator" class="pl-10 w-full" />
+                                </div>
+                                <x-input-error :messages="$errors->get('two_factor_code')" class="mt-2" />
+                            </div>
+                        </div>
+
                         <div class="flex items-center justify-between">
                             <label for="remember_me" class="inline-flex items-center">
                                 <input id="remember_me" type="checkbox"

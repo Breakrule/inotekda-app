@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\InovasiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
@@ -65,6 +66,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // --- Rute 2FA (Super Admin Only) ---
+    Route::get('/two-factor-setup', [TwoFactorController::class, 'show'])->name('two-factor.setup');
+    Route::post('/two-factor-setup/enable', [TwoFactorController::class, 'enable'])->name('two-factor.enable');
+    Route::post('/two-factor-setup/confirm', [TwoFactorController::class, 'confirmEnable'])->name('two-factor.confirm');
+    Route::post('/two-factor-setup/disable', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
 
     // --- Rute Panel Admin ---
     Route::prefix('admin')->middleware('can:viewAny,App\Models\User')->name('admin.')->group(function () {
