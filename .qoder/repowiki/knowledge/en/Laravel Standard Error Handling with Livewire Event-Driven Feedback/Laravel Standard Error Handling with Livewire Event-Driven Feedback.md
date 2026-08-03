@@ -1,3 +1,21 @@
+---
+kind: error_handling
+name: Laravel Standard Error Handling with Livewire Event-Driven Feedback
+category: error_handling
+scope:
+    - '**'
+source_files:
+    - bootstrap/app.php
+    - app/Http/Controllers/SsoController.php
+    - app/Http/Controllers/InovasiController.php
+    - app/Http/Controllers/PortalController.php
+    - app/Livewire/Admin/ManageDocumentCategories.php
+    - app/Livewire/Admin/ManageDocumentTypes.php
+    - app/Http/Requests/Auth/LoginRequest.php
+    - resources/views/components/input-error.blade.php
+    - resources/views/components/feedback-modal.blade.php
+---
+
 ## Overview
 
 This Laravel application uses **standard Laravel exception handling** combined with **Livewire event-driven feedback** for user-facing errors. There is no custom exception handler or dedicated error types — the system relies on Laravel's built-in mechanisms.

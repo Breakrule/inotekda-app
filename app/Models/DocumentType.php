@@ -28,7 +28,7 @@ class DocumentType extends Model
      */
     public function categories()
     {
-        return $this->hasMany(DocumentCategory::class);
+        return $this->hasMany(DocumentCategory::class)->orderBy('score', 'desc');
     }
 
     /**

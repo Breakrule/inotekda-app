@@ -1,3 +1,19 @@
+---
+kind: logging_system
+name: Laravel Monolog Logging with Spatie Activity Log
+category: logging_system
+scope:
+    - '**'
+source_files:
+    - config/logging.php
+    - config/activitylog.php
+    - app/Http/Controllers/SsoController.php
+    - app/Http/Controllers/Auth/AuthenticatedSessionController.php
+    - app/Models/Inovasi.php
+    - app/Http/Controllers/Admin/ActivityLogController.php
+    - .env.example
+---
+
 ## Overview
 
 This Laravel application uses a two-tier logging strategy:

@@ -1,3 +1,22 @@
+---
+kind: configuration_system
+name: Laravel Configuration System with Environment Variables and Custom Config Files
+category: configuration_system
+scope:
+    - '**'
+source_files:
+    - .env.example
+    - config/app.php
+    - config/sso.php
+    - config/inotekda.php
+    - config/database.php
+    - config/services.php
+    - config/filesystems.php
+    - bootstrap/app.php
+    - app/Models/AppSetting.php
+    - compose.yaml
+---
+
 ## Configuration Architecture
 
 This application uses **Laravel's standard configuration system** with a three-layer approach:

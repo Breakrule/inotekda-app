@@ -25,6 +25,54 @@
 
                     <x-auth-session-status class="my-4" :status="session('status')" />
 
+                    @php
+                        $emailError = $errors->first('email');
+                        $throttleSeconds = 0;
+                        if ($emailError && (str_contains($emailError, 'detik') || str_contains($emailError, 'seconds') || str_contains(strtolower($emailError), 'terlalu banyak') || str_contains(strtolower($emailError), 'too many'))) {
+                            preg_match('/(\d+)/', $emailError, $matches);
+                            $throttleSeconds = isset($matches[1]) ? (int)$matches[1] : 60;
+                        }
+                    @endphp
+
+                    @if ($throttleSeconds > 0)
+                        <div x-data="{ 
+                                seconds: {{ $throttleSeconds }},
+                                totalSeconds: {{ $throttleSeconds }},
+                                timer: null,
+                                startTimer() {
+                                    this.timer = setInterval(() => {
+                                        if (this.seconds > 0) {
+                                            this.seconds--;
+                                        } else {
+                                            clearInterval(this.timer);
+                                        }
+                                    }, 1000);
+                                }
+                            }" 
+                            x-init="startTimer()"
+                            class="my-4 p-5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-amber-200/80 dark:bg-amber-800/60 flex items-center justify-center text-amber-700 dark:text-amber-300 font-bold text-xs mt-0.5 flex-shrink-0">
+                                    ⏱️
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="text-sm font-bold text-amber-900 dark:text-amber-200">Batasan Permintaan Terdeteksi (429)</h4>
+                                    <p class="text-xs text-amber-700 dark:text-amber-300 mt-1 leading-relaxed">
+                                        Terlalu banyak percobaan login. Silakan tunggu hitung mundur untuk mencoba lagi:
+                                    </p>
+                                    <div class="mt-2.5 flex items-baseline gap-1.5">
+                                        <span class="text-3xl font-black text-amber-800 dark:text-amber-200 tabular-nums" x-text="seconds"></span>
+                                        <span class="text-xs font-bold text-amber-700 dark:text-amber-300">detik</span>
+                                    </div>
+                                    <div class="w-full bg-amber-200/60 dark:bg-amber-900/60 rounded-full h-1.5 mt-2.5 overflow-hidden">
+                                        <div class="bg-amber-500 dark:bg-amber-400 h-1.5 rounded-full transition-all duration-1000 ease-linear"
+                                             :style="'width: ' + ((seconds / totalSeconds) * 100) + '%'"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-6" x-data="{ loading: false }" x-on:submit="loading = true">
                         @csrf
 

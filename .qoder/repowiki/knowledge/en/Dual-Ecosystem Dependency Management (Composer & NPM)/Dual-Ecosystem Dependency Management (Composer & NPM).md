@@ -1,3 +1,17 @@
+---
+kind: dependency_management
+name: Dual-Ecosystem Dependency Management (Composer & NPM)
+category: dependency_management
+scope:
+    - '**'
+source_files:
+    - composer.json
+    - composer.lock
+    - package.json
+    - package-lock.json
+    - vite.config.js
+---
+
 The repository employs a standard dual-ecosystem dependency management strategy, utilizing **Composer** for PHP backend dependencies and **NPM** for frontend JavaScript/CSS tooling. This approach is typical for modern Laravel applications, separating server-side logic from client-side asset compilation.
 
 ### 1. PHP Dependency Management (Composer)

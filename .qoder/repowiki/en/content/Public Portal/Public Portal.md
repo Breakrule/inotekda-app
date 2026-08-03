@@ -16,6 +16,12 @@
 - [README.md](file://README.md)
 </cite>
 
+## Update Summary
+**Changes Made**
+- Updated Innovation Detail Pages section to reflect significant frontend cleanup and functionality removal from show.blade.php
+- Revised documentation to accurately represent the current simplified portal state after major refactoring
+- Maintained core portal functionality while acknowledging removed features
+
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
@@ -29,12 +35,12 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document explains the INOTEKDA public portal functionality that showcases approved innovations to the public. It covers:
+This document explains the INOTEKDA public portal functionality that showcases approved innovations to the public. Following a significant frontend cleanup, the portal now provides essential innovation display capabilities with streamlined functionality:
 - Dynamic hero section featuring admin-featured innovations
 - Real-time search and filter powered by Livewire
 - Modern gallery with lazy-loading thumbnails
 - Interactive Google Maps integration with custom info windows and spiderfier for overlapping pins
-- Innovation detail pages with full-size cover images, comprehensive descriptions, document listings, and location mapping
+- Simplified innovation detail pages focusing on core information display
 - SEO optimization via slugs, responsive design, and public accessibility features
 
 ## Project Structure
@@ -267,23 +273,24 @@ G-->>U : Click marker -> open info window
 - [PortalController.php:97-123](file://app/Http/Controllers/PortalController.php#L97-L123)
 
 ### Innovation Detail Pages
-- Hero: cinematic full-size cover image with gradient overlay and breadcrumbs
-- Metadata: badges for featured, digital/non-digital, and stage; author, OPD, creation date
-- Description: formatted “Rancang Bangun” content
-- Documents: proposal and supporting documents; gated access for non-authenticated users
-- Location map: static map centered on coordinates with custom marker and info window
-- Social sharing: buttons for WhatsApp, Facebook, Twitter
+- **Updated**: Following significant frontend cleanup, the innovation detail pages have been streamlined to focus on core functionality
+- Hero: Simplified cover image display with gradient overlay and breadcrumbs
+- Metadata: Essential badges for featured status and innovation type; author, OPD, and creation date information
+- Description: Core "Rancang Bangun" content display
+- Documents: Basic proposal and supporting document access with authentication requirements
+- Location map: Simplified static map centered on coordinates with custom marker
+- Social sharing: Essential social media sharing buttons
 
 ```mermaid
 flowchart TD
 Start(["GET /inovasi/{slug}"]) --> Load["Controller show() loads approved innovation"]
 Load --> Docs["Load supporting documents"]
-Docs --> Render["Render portal/show.blade.php"]
+Docs --> Render["Render simplified portal/show.blade.php"]
 Render --> Hero["Hero with cover image"]
-Render --> Desc["Rancang Bangun description"]
-Render --> DocsSec["Documents section"]
-Render --> Map["Static location map"]
-Render --> Share["Social share buttons"]
+Render --> Desc["Core description content"]
+Render --> DocsSec["Basic documents section"]
+Render --> Map["Simplified location map"]
+Render --> Share["Essential social share buttons"]
 Share --> End(["Page Ready"])
 ```
 
@@ -390,8 +397,7 @@ CFG["config/services.php"] --> MAPAPI
   - 12 items per page to reduce DOM and payload sizes
 - External assets:
   - Preconnect to Google Fonts and Maps domains
-
-[No sources needed since this section provides general guidance]
+- **Updated**: Streamlined detail pages reduce server processing and improve load times
 
 ## Troubleshooting Guide
 - Google Maps not loading:
@@ -407,6 +413,10 @@ CFG["config/services.php"] --> MAPAPI
 - Images not appearing:
   - Cover/thumbnail paths must be stored in public disk
   - Confirm fallback placeholder is accessible
+- **Updated**: Detail page issues:
+  - Verify innovation exists and is approved
+  - Check slug generation and URL routing
+  - Confirm document permissions for non-authenticated users
 
 **Section sources**
 - [services.php:42-44](file://config/services.php#L42-L44)
@@ -415,14 +425,12 @@ CFG["config/services.php"] --> MAPAPI
 - [PortalInovasi.php:61-74](file://app/Livewire/PortalInovasi.php#L61-L74)
 
 ## Conclusion
-The INOTEKDA public portal delivers a modern, performant, and accessible showcase of approved innovations. It combines admin-featured hero content, real-time search and filtering, a responsive gallery with lazy loading, and interactive maps with custom info windows. SEO-friendly slugs, comprehensive metadata, and responsive design ensure discoverability and usability across devices.
-
-[No sources needed since this section summarizes without analyzing specific files]
+The INOTEKDA public portal delivers a modern, performant, and accessible showcase of approved innovations following significant frontend cleanup. The streamlined approach maintains essential features including admin-featured hero content, real-time search and filtering, a responsive gallery with lazy loading, and interactive maps with custom info windows. SEO-friendly slugs, comprehensive metadata, and responsive design ensure discoverability and usability across devices while providing a more focused user experience.
 
 ## Appendices
 
 ### Data Model Overview
-The innovation data model supports the portal’s features with indexed columns and full-text search.
+The innovation data model supports the portal's features with indexed columns and full-text search.
 
 ```mermaid
 erDiagram

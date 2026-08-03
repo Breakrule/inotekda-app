@@ -15,10 +15,14 @@ return new class extends Migration {
             $table->string("name");
             $table->string("email")->unique();
             $table->timestamp("email_verified_at")->nullable();
+            $table->timestamp("last_login_at")->nullable();
+            $table->string("last_login_ip", 45)->nullable();
             $table->string("password");
             $table->string("role")->default("user");
             $table->string("nama_opd")->nullable();
             $table->rememberToken();
+            $table->text("two_factor_secret")->nullable();
+            $table->boolean("two_factor_enabled")->default(false);
             $table->timestamps();
         });
 

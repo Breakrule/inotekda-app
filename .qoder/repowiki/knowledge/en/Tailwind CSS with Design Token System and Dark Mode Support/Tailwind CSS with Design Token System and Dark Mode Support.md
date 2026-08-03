@@ -1,3 +1,22 @@
+---
+kind: frontend_style
+name: Tailwind CSS with Design Token System and Dark Mode Support
+category: frontend_style
+scope:
+    - '**'
+source_files:
+    - tailwind.config.js
+    - resources/css/app.css
+    - package.json
+    - postcss.config.js
+    - vite.config.js
+    - resources/views/layouts/app.blade.php
+    - resources/views/components/dark-mode-toggle.blade.php
+    - resources/views/components/primary-button.blade.php
+    - resources/views/components/text-input.blade.php
+    - resources/views/layouts/navigation.blade.php
+---
+
 ## Styling System Overview
 
 This Laravel application uses **Tailwind CSS v3** as its primary utility-first CSS framework, configured with a custom design token system based on CSS custom properties (CSS variables). The build pipeline is powered by **Vite** with `laravel-vite-plugin`, processing styles through **PostCSS** with Tailwind and Autoprefixer.

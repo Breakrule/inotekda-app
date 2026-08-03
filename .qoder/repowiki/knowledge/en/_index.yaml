@@ -3,11 +3,11 @@ schema_version: 1
 locale: en-US
 branch: docker
 nodes_managed: true
-exported_at: "2026-06-22T16:15:20Z"
+exported_at: "2026-07-21T00:46:22Z"
 modules:
     "":
-        dir_name: Regional Innovation Management & SSO Portal
-        title: Regional Innovation Management & SSO Portal
+        dir_name: Inotekda Regional Innovation Management Platform
+        title: Inotekda Regional Innovation Management Platform
         scope:
             - .agents/
             - app/
@@ -430,102 +430,6 @@ modules:
             - tests\TestCase.php
             - tests\Unit\ExampleTest.php
         source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    build_system:
-        dir_name: Docker-First Build & Deployment with Laravel Sail
-        title: Docker-First Build & Deployment with Laravel Sail
-        scope: []
-        source_files:
-            - compose.yaml
-            - composer.json
-            - package.json
-            - vite.config.js
-            - phpunit.xml
-            - tailwind.config.js
-            - postcss.config.js
-        children: []
-        depends_on: []
-        related_to: []
-    configuration_system:
-        dir_name: Laravel Configuration System with Environment Variables and Custom Config Files
-        title: Laravel Configuration System with Environment Variables and Custom Config Files
-        scope: []
-        source_files:
-            - .env.example
-            - config/app.php
-            - config/sso.php
-            - config/inotekda.php
-            - config/database.php
-            - config/services.php
-            - config/filesystems.php
-            - bootstrap/app.php
-            - app/Models/AppSetting.php
-            - compose.yaml
-        children: []
-        depends_on: []
-        related_to: []
-    dependency_management:
-        dir_name: Dual-Ecosystem Dependency Management (Composer & NPM)
-        title: Dual-Ecosystem Dependency Management (Composer & NPM)
-        scope: []
-        source_files:
-            - composer.json
-            - composer.lock
-            - package.json
-            - package-lock.json
-            - vite.config.js
-        children: []
-        depends_on: []
-        related_to: []
-    error_handling:
-        dir_name: Laravel Standard Error Handling with Livewire Event-Driven Feedback
-        title: Laravel Standard Error Handling with Livewire Event-Driven Feedback
-        scope: []
-        source_files:
-            - bootstrap/app.php
-            - app/Http/Controllers/SsoController.php
-            - app/Http/Controllers/InovasiController.php
-            - app/Http/Controllers/PortalController.php
-            - app/Livewire/Admin/ManageDocumentCategories.php
-            - app/Livewire/Admin/ManageDocumentTypes.php
-            - app/Http/Requests/Auth/LoginRequest.php
-            - resources/views/components/input-error.blade.php
-            - resources/views/components/feedback-modal.blade.php
-        children: []
-        depends_on: []
-        related_to: []
-    frontend_style:
-        dir_name: Tailwind CSS with Design Token System and Dark Mode Support
-        title: Tailwind CSS with Design Token System and Dark Mode Support
-        scope: []
-        source_files:
-            - tailwind.config.js
-            - resources/css/app.css
-            - package.json
-            - postcss.config.js
-            - vite.config.js
-            - resources/views/layouts/app.blade.php
-            - resources/views/components/dark-mode-toggle.blade.php
-            - resources/views/components/primary-button.blade.php
-            - resources/views/components/text-input.blade.php
-            - resources/views/layouts/navigation.blade.php
-        children: []
-        depends_on: []
-        related_to: []
-    logging_system:
-        dir_name: Laravel Monolog Logging with Spatie Activity Log
-        title: Laravel Monolog Logging with Spatie Activity Log
-        scope: []
-        source_files:
-            - config/logging.php
-            - config/activitylog.php
-            - app/Http/Controllers/SsoController.php
-            - app/Http/Controllers/Auth/AuthenticatedSessionController.php
-            - app/Models/Inovasi.php
-            - app/Http/Controllers/Admin/ActivityLogController.php
-            - .env.example
         children: []
         depends_on: []
         related_to: []

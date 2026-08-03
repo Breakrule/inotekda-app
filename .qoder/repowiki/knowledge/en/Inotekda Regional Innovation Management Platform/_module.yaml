@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: ""
-title: Regional Innovation Management & SSO Portal
+title: Inotekda Regional Innovation Management Platform
 scope:
     - .agents/
     - app/

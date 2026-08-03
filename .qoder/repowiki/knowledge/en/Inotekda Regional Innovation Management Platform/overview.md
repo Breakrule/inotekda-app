@@ -1,0 +1,1 @@
+Laravel-based platform for managing regional innovation submissions, approvals, and public portal access with JWT SSO integration and Google Authenticator two-factor authentication.

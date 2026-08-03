@@ -1,3 +1,19 @@
+---
+kind: build_system
+name: Docker-First Build & Deployment with Laravel Sail
+category: build_system
+scope:
+    - '**'
+source_files:
+    - compose.yaml
+    - composer.json
+    - package.json
+    - vite.config.js
+    - phpunit.xml
+    - tailwind.config.js
+    - postcss.config.js
+---
+
 The project employs a **Docker-first development and deployment strategy** centered around **Laravel Sail**. There are no traditional Makefiles or standalone shell scripts for building; instead, all build, test, and run operations are orchestrated via `docker compose` and Composer/NPM scripts.
 
 ### 1. Build System & Tooling

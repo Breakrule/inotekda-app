@@ -1,4 +1,0 @@
-- **Hybrid UI Architecture**: Combines traditional MVC controllers (`InovasiController`, `PortalController`) for CRUD and public views with Livewire components (`PortalInovasi`, `ManageSupportingDocuments`) for dynamic, real-time interactions like filtering and document management.
-- **SSO Integration Layer**: Implements a custom JWT-based SSO client (`SsoController`, `config/sso.php`) that verifies tokens from a master portal, synchronizes user roles/OPD data on login, and prevents token replay via JTI caching.
-- **Policy-Driven Authorization**: Uses Laravel Policies (`InovasiPolicy`, `UserPolicy`) to enforce role-based access, distinguishing between 'super-admin' (global oversight/approval) and 'user' (OPD-specific submission) capabilities.
-- **Domain-Centric Data Model**: Centers around the `Inovasi` model with rich relationships to `SupportingDocument`, `RevisionNote`, and `Opd`, utilizing Spatie packages for activity logging and slugging.
