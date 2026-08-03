@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>INOTEKDA — Inovasi & Teknologi Daerah Kabupaten Kotabaru</title>
+    
+    <meta name="description" content="INOTEKDA — Platform digital inovasi dan teknologi daerah Kabupaten Kotabaru. Dokumentasi, pemetaan, dan publikasi inovasi daerah secara terbuka dan transparan oleh BAPPERIDA.">
+    <meta name="keywords" content="inovasi daerah, Kotabaru, INOTEKDA, teknologi daerah, Bapperida, inovasi digital, peta sebaran inovasi">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="INOTEKDA — Inovasi & Teknologi Daerah Kabupaten Kotabaru">
+    <meta property="og:description" content="Platform digital terintegrasi untuk mendokumentasikan, memetakan, dan mempublikasikan inovasi daerah Kabupaten Kotabaru.">
+    <meta property="og:image" content="/images/og-banner.webp">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN Fallback for Static CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js for Reactive UI -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <script>
+        if (localStorage.getItem('darkMode') === 'true' || (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .glitch-text {
+            position: relative;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased bg-slate-950 text-slate-100 selection:bg-cyan-500 selection:text-white" x-data="portalApp()">
+
+    <!-- Header Navigation -->
+    <header 
+        x-data="{ scrolled: false, mobileOpen: false }"
+        @scroll.window="scrolled = window.scrollY > 40"
+        :class="scrolled ? 'bg-slate-900/90 backdrop-blur-md shadow-lg border-b border-slate-800' : 'bg-transparent'"
+        class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo & Title -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <img src="/images/logo.png" alt="Logo Inotekda Kotabaru" class="h-10 w-auto transition-transform duration-300 group-hover:scale-105" onerror="this.src='/favicon.ico'; this.className='h-8 w-8';">
+                    <div>
+                        <span class="font-bold text-lg leading-tight block text-white tracking-wide">INOTEKDA</span>
+                        <span class="text-[10px] font-semibold text-cyan-400 tracking-wider uppercase block">Kabupaten Kotabaru</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav Links -->
+                <div class="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-300">
+                    <a href="#tentang" class="hover:text-cyan-400 transition-colors">Tentang</a>
+                    <a href="#galeri" class="hover:text-cyan-400 transition-colors">Galeri Inovasi</a>
+                    <a href="#fitur" class="hover:text-cyan-400 transition-colors">Fitur Utama</a>
+                    <a href="#map-sebaran" class="hover:text-cyan-400 transition-colors">Peta Sebaran</a>
+                    <a href="#statistik" class="hover:text-cyan-400 transition-colors">Statistik OPD</a>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="flex items-center gap-3">
+                    <!-- Dark Mode Toggle -->
+                    <button @click="toggleDarkMode()" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors" title="Beralih Mode Tampilan">
+                        <svg x-show="!darkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        <svg x-show="darkMode" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                    </button>
+
+                    <!-- Login Button -->
+                    <button @click="openLoginModal = true" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-cyan-500 to-indigo-600 rounded-xl hover:from-cyan-400 hover:to-indigo-500 transition-all shadow-md shadow-cyan-500/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                        Akses Portal Admin
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button @click="mobileOpen = !mobileOpen" class="md:hidden p-2 rounded-xl bg-slate-800 text-slate-300">
+                        <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <svg x-show="mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu Dropdown -->
+        <div x-show="mobileOpen" x-cloak x-transition class="md:hidden bg-slate-900 border-b border-slate-800 px-6 py-4 space-y-3">
+            <a href="#tentang" @click="mobileOpen = false" class="block py-2 text-slate-300 hover:text-cyan-400 font-medium">Tentang</a>
+            <a href="#galeri" @click="mobileOpen = false" class="block py-2 text-slate-300 hover:text-cyan-400 font-medium">Galeri Inovasi</a>
+            <a href="#fitur" @click="mobileOpen = false" class="block py-2 text-slate-300 hover:text-cyan-400 font-medium">Fitur Utama</a>
+            <a href="#map-sebaran" @click="mobileOpen = false" class="block py-2 text-slate-300 hover:text-cyan-400 font-medium">Peta Sebaran</a>
+            <a href="#statistik" @click="mobileOpen = false" class="block py-2 text-slate-300 hover:text-cyan-400 font-medium">Statistik OPD</a>
+            <button @click="openLoginModal = true; mobileOpen = false" class="w-full text-center py-2.5 bg-cyan-600 text-white font-bold rounded-xl text-sm">
+                Akses Portal Admin
+            </button>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative min-h-screen pt-28 pb-16 flex items-center overflow-hidden bg-slate-950">
+        <!-- Background Atmospheric FX -->
+        <div class="absolute inset-0 pointer-events-none">
+            <div class="absolute -top-40 -right-40 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[140px]"></div>
+            <div class="absolute -bottom-40 -left-40 w-[600px] h-[600px] bg-cyan-600/10 rounded-full blur-[140px]"></div>
+            <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(circle, #ffffff 1px, transparent 1px); background-size: 32px 32px;"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Column: Title & Action -->
+                <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
+                    <!-- Status Badge -->
+                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-400 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                        </span>
+                        BAPPERIDA KABUPATEN KOTABARU — SISTEM INOVASI DAERAH
+                    </div>
+
+                    <!-- Heading -->
+                    <div class="space-y-2">
+                        <h1 class="text-5xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight text-white leading-none">
+                            INOTEKDA
+                        </h1>
+                        <p class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 tracking-wide uppercase">
+                            Inovasi & Teknologi Daerah
+                        </p>
+                        <p class="text-lg text-slate-400 font-medium">Kabupaten Kotabaru — "Sa-ijaan Inovatif"</p>
+                    </div>
+
+                    <!-- Paragraph -->
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                        Platform resmi Pemerintah Kabupaten Kotabaru untuk mendokumentasikan, memetakan, dan mempublikasikan rencana aksi serta rekapitulasi karya inovasi daerah secara terpadu, terbuka, dan akuntabel.
+                    </p>
+
+                    <!-- CTAs -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a href="#galeri" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 text-sm font-bold text-white bg-gradient-to-r from-cyan-500 to-indigo-600 rounded-2xl shadow-xl shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.02] transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                            Jelajahi Inovasi
+                        </a>
+                        <a href="#map-sebaran" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 text-sm font-bold text-slate-300 bg-slate-900 border border-slate-800 rounded-2xl hover:border-slate-700 hover:text-white transition-all">
+                            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                            Peta Sebaran
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: Live Statistics Grid -->
+                <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                    <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl shadow-xl hover:border-cyan-500/40 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <div class="text-3xl font-extrabold text-white" x-text="stats.total">128</div>
+                        <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider mt-1">Total Inovasi</div>
+                        <p class="text-[11px] text-slate-400 mt-2">Terdaftar & Terverifikasi</p>
+                    </div>
+
+                    <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl shadow-xl hover:border-indigo-500/40 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h6l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </div>
+                        <div class="text-3xl font-extrabold text-white" x-text="stats.digital">84</div>
+                        <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mt-1">Inovasi Digital</div>
+                        <p class="text-[11px] text-slate-400 mt-2">Berbasis TI / Aplikasi</p>
+                    </div>
+
+                    <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl shadow-xl hover:border-emerald-500/40 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                        </div>
+                        <div class="text-3xl font-extrabold text-white" x-text="stats.nonDigital">44</div>
+                        <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mt-1">Non-Digital</div>
+                        <p class="text-[11px] text-slate-400 mt-2">Tata Kelola & Pelayanan</p>
+                    </div>
+
+                    <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl shadow-xl hover:border-amber-500/40 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        </div>
+                        <div class="text-3xl font-extrabold text-white" x-text="stats.opdCount">52</div>
+                        <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mt-1">OPD & Kecamatan</div>
+                        <p class="text-[11px] text-slate-400 mt-2">Partisipasi Aktif</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: TENTANG INOTEKDA -->
+    <section id="tentang" class="py-20 bg-slate-900 border-t border-b border-slate-800 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto space-y-4">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                    Mengenal <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400">INOTEKDA Kotabaru</span>
+                </h2>
+                <div class="w-20 h-1 bg-gradient-to-r from-cyan-500 to-indigo-500 mx-auto rounded-full"></div>
+                <p class="text-slate-300 text-lg leading-relaxed">
+                    INOTEKDA (Inovasi & Teknologi Daerah) adalah platform strategis yang dikembangkan BAPPERIDA Kabupaten Kotabaru sebagai pusat data, evaluasi, dan publikasi inovasi pelayanan publik dan tata kelola pemerintahan.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+                <div class="p-8 rounded-3xl bg-slate-950/60 border border-slate-800 space-y-4 hover:border-cyan-500/50 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold text-xl">01</div>
+                    <h3 class="text-xl font-bold text-white">Terbuka & Transparan</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Masyarakat dan stakeholder dapat mengakses secara langsung direktori karya inovasi daerah, profil inovator, dan bukti kemanfaatan inovasi.
+                    </p>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-slate-950/60 border border-slate-800 space-y-4 hover:border-indigo-500/50 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-xl">02</div>
+                    <h3 class="text-xl font-bold text-white">Standar Indeks Inovasi</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Dilengkapi instrumen penilaian parameter teknis sesuai kriteria Kementerian Dalam Negeri (IGD / IGA) dengan 20+ indikator data dukung.
+                    </p>
+                </div>
+
+                <div class="p-8 rounded-3xl bg-slate-950/60 border border-slate-800 space-y-4 hover:border-emerald-500/50 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold text-xl">03</div>
+                    <h3 class="text-xl font-bold text-white">Pemetaan 22 Kecamatan</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Mencakup distribusi sebaran inovasi dari perkotaan hingga wilayah pesisir dan kepulauan di seluruh wilayah Kabupaten Kotabaru.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: GALERI INOVASI PUBLIK (INTERACTIVE SEARCH & FILTER) -->
+    <section id="galeri" class="py-20 bg-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-cyan-400 font-bold text-xs uppercase tracking-widest block mb-2">DIREKTORI PUBLIK</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Galeri Inovasi Daerah</h2>
+                    <p class="text-slate-400 text-sm mt-1">Telusuri karya inovasi pelayanan publik & tata kelola dari seluruh OPD Kotabaru</p>
+                </div>
+
+                <!-- Search Input -->
+                <div class="w-full md:w-80 relative">
+                    <input 
+                        type="text" 
+                        x-model="searchQuery" 
+                        placeholder="Cari nama inovasi / OPD..." 
+                        class="w-full pl-11 pr-4 py-3 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors">
+                    <svg class="w-5 h-5 text-slate-500 absolute left-4 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2 mb-10">
+                <button 
+                    @click="activeFilter = 'all'" 
+                    :class="activeFilter === 'all' ? 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'"
+                    class="px-5 py-2 rounded-xl text-xs font-bold transition-all">
+                    Semua Inovasi
+                </button>
+                <button 
+                    @click="activeFilter = 'Digital'" 
+                    :class="activeFilter === 'Digital' ? 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'"
+                    class="px-5 py-2 rounded-xl text-xs font-bold transition-all">
+                    Digital
+                </button>
+                <button 
+                    @click="activeFilter = 'Non Digital'" 
+                    :class="activeFilter === 'Non Digital' ? 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'"
+                    class="px-5 py-2 rounded-xl text-xs font-bold transition-all">
+                    Non-Digital
+                </button>
+                <button 
+                    @click="activeFilter = 'Penerapan'" 
+                    :class="activeFilter === 'Penerapan' ? 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'"
+                    class="px-5 py-2 rounded-xl text-xs font-bold transition-all">
+                    Tahap Penerapan
+                </button>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <template x-for="item in filteredInovasis" :key="item.id">
+                    <div class="group bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden hover:border-cyan-500/50 hover:shadow-2xl hover:shadow-cyan-500/10 transition-all duration-300 flex flex-col justify-between">
+                        <div>
+                            <!-- Card Header Image / Placeholder -->
+                            <div class="relative h-48 bg-slate-800 overflow-hidden">
+                                <img :src="item.image" :alt="item.nama" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='/images/placeholder-inovasi.webp'">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80"></div>
+                                
+                                <div class="absolute top-4 left-4 flex gap-2">
+                                    <span 
+                                        :class="item.jenis === 'Digital' ? 'bg-cyan-500 text-slate-950' : 'bg-emerald-500 text-slate-950'"
+                                        class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider shadow-md"
+                                        x-text="item.jenis">
+                                    </span>
+                                    <span class="px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md text-slate-300 border border-slate-700 text-[11px] font-bold" x-text="item.tahapan"></span>
+                                </div>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="p-6 space-y-3">
+                                <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider" x-text="item.opd"></div>
+                                <h3 class="text-lg font-bold text-white group-hover:text-cyan-300 transition-colors line-clamp-2" x-text="item.nama"></h3>
+                                <p class="text-slate-400 text-xs leading-relaxed line-clamp-3" x-text="item.deskripsi"></p>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="p-6 pt-0 border-t border-slate-800/60 mt-4 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-500" x-text="'Inisiator: ' + item.inisiator"></span>
+                            <button @click="openModalDetail(item)" class="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors">
+                                Detail
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Empty State -->
+            <div x-show="filteredInovasis.length === 0" class="text-center py-16 bg-slate-900/50 rounded-3xl border border-slate-800 space-y-3">
+                <svg class="w-12 h-12 text-slate-600 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <p class="text-slate-400 font-bold">Tidak ada inovasi yang sesuai dengan pencarian.</p>
+                <button @click="searchQuery = ''; activeFilter = 'all'" class="text-xs text-cyan-400 underline font-semibold">Reset Filter</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION: FITUR UTAMA PLATFORM -->
+    <section id="fitur" class="py-20 bg-slate-900 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <span class="text-cyan-400 font-bold text-xs uppercase tracking-widest block">MODUL UTAMA</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Fitur Unggulan Sistem INOTEKDA</h2>
+                <p class="text-slate-400 text-sm">Dirancang untuk memudahkan tata kelola, dokumentasi, dan verifikasi inovasi daerah</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="p-6 rounded-3xl bg-slate-950 border border-slate-800 space-y-4 hover:border-cyan-500/40 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Galeri Inovasi Publik</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Showcase publik interaktif yang menampilkan daftar inovasi lengkap dengan deskripsi, latar belakang, dan dokumen pendukung.</p>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-slate-950 border border-slate-800 space-y-4 hover:border-indigo-500/40 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Peta Sebaran Interaktif</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Visualisasi spasial berbasis koordinat lokasi penerapan inovasi di seluruh wilayah 22 kecamatan Kabupaten Kotabaru.</p>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-slate-950 border border-slate-800 space-y-4 hover:border-emerald-500/40 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Evaluasi & Data Dukung</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Manajemen verifikasi 20 indikator parameter data dukung kemanfaatan, regulasi, dan keberlanjutan inovasi.</p>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-slate-950 border border-slate-800 space-y-4 hover:border-amber-500/40 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 0121 9z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">SSO Integrasi & 2FA</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Autentikasi terpusat untuk akun OPD/Admin dilengkapi verifikasi dua faktor (TOTP Google Authenticator) dan SSO JWT.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: PETA SEBARAN INOVASI -->
+    <section id="map-sebaran" class="py-20 bg-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12 space-y-3">
+                <span class="text-cyan-400 font-bold text-xs uppercase tracking-widest block">SEBARAN GEOGRAFIS</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Peta Sebaran Inovasi Kabupaten Kotabaru</h2>
+                <p class="text-slate-400 text-sm">Pemetaan lokasi fisik & instansi pelaksana inovasi di seluruh wilayah kecamatan</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-2xl">
+                <!-- Map Header Controls -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="text-xs font-bold text-white uppercase tracking-wider">Sebaran Aktif — 22 Kecamatan</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs font-semibold text-slate-400">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Inovasi Digital</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Non-Digital</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Region Grid / SVG Map Placeholder -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 py-4">
+                    <template x-for="kec in districts" :key="kec.name">
+                        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 hover:border-cyan-500/50 hover:bg-slate-800/50 transition-all cursor-pointer group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-300 group-hover:text-cyan-400 transition-colors" x-text="kec.name"></span>
+                                <span class="px-2 py-0.5 rounded-md bg-cyan-950 text-cyan-400 text-[10px] font-extrabold" x-text="kec.count + ' Inovasi'"></span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
+                                <div class="bg-gradient-to-r from-cyan-500 to-indigo-500 h-full" :style="'width: ' + (kec.count * 12) + '%'"></div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: STATISTIK OPD -->
+    <section id="statistik" class="py-20 bg-slate-900 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12 space-y-3">
+                <span class="text-cyan-400 font-bold text-xs uppercase tracking-widest block">KINERJA OPD</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Peringkat Inovasi Per Perangkat Daerah</h2>
+                <p class="text-slate-400 text-sm">Rekapitulasi kontribusi karya inovasi perangkat daerah & kecamatan</p>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-900 border-b border-slate-800 text-xs uppercase font-extrabold text-slate-400">
+                            <tr>
+                                <th class="p-4 pl-6">No</th>
+                                <th class="p-4">Perangkat Daerah / Instansi</th>
+                                <th class="p-4 text-center">Inovasi Digital</th>
+                                <th class="p-4 text-center">Non Digital</th>
+                                <th class="p-4 text-center">Total Inovasi</th>
+                                <th class="p-4 text-right pr-6">Status Kontribusi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60 font-medium text-slate-300">
+                            <template x-for="(opd, idx) in opdLeaderboard" :key="opd.nama">
+                                <tr class="hover:bg-slate-900/50 transition-colors">
+                                    <td class="p-4 pl-6 text-slate-500 font-bold" x-text="idx + 1"></td>
+                                    <td class="p-4 font-bold text-white" x-text="opd.nama"></td>
+                                    <td class="p-4 text-center text-cyan-400 font-bold" x-text="opd.digital"></td>
+                                    <td class="p-4 text-center text-emerald-400 font-bold" x-text="opd.nonDigital"></td>
+                                    <td class="p-4 text-center">
+                                        <span class="px-3 py-1 rounded-full bg-slate-800 text-white font-extrabold text-xs" x-text="opd.total"></span>
+                                    </td>
+                                    <td class="p-4 text-right pr-6">
+                                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Aktif Memenuhi
+                                        </span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-12 text-slate-400 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <img src="/images/logo.png" alt="Logo" class="h-8 w-auto" onerror="this.src='/favicon.ico'">
+                <div>
+                    <p class="font-bold text-white text-sm">BAPPERIDA KABUPATEN KOTABARU</p>
+                    <p class="text-slate-500 text-[11px]">Badan Perencanaan Pembangunan, Riset dan Inovasi Daerah</p>
+                </div>
+            </div>
+
+            <p class="text-center md:text-right text-slate-500">
+                &copy; 2026 INOTEKDA Kotabaru. "Inovasi Bersatu, Membangun Bumi Sa-ijaan".
+            </p>
+        </div>
+    </footer>
+
+    <!-- MODAL DETAIL INOVASI -->
+    <div x-show="openModal" x-cloak x-transition class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div @click.away="openModal = false" class="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 relative shadow-2xl">
+            <button @click="openModal = false" class="absolute top-6 right-6 p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20" x-text="selectedInovasi.jenis"></span>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300" x-text="selectedInovasi.tahapan"></span>
+                </div>
+                <h3 class="text-2xl font-extrabold text-white" x-text="selectedInovasi.nama"></h3>
+                <p class="text-xs text-cyan-400 font-bold uppercase tracking-wider" x-text="selectedInovasi.opd"></p>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-300">
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Rancang Bangun / Latar Belakang</h4>
+                    <p class="leading-relaxed text-slate-300 bg-slate-950 p-4 rounded-2xl border border-slate-800" x-text="selectedInovasi.deskripsi"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 text-xs">
+                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                        <span class="text-slate-500 block">Inisiator Inovasi</span>
+                        <span class="font-bold text-white" x-text="selectedInovasi.inisiator"></span>
+                    </div>
+                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                        <span class="text-slate-500 block">Tanggal Penerapan</span>
+                        <span class="font-bold text-white" x-text="selectedInovasi.tanggal"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-800 flex justify-end">
+                <button @click="openModal = false" class="px-6 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-xl hover:bg-slate-700">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ACCESS / LOGIN INFO -->
+    <div x-show="openLoginModal" x-cloak x-transition class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div @click.away="openLoginModal = false" class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6 relative shadow-2xl text-center">
+            <button @click="openLoginModal = false" class="absolute top-6 right-6 p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <div class="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center mx-auto">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xl font-extrabold text-white">Akses Portal Admin INOTEKDA</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Portal penginputan dan verifikasi khusus bagi Operator OPD, Verifikator BAPPERIDA, dan Super Admin Kabupaten Kotabaru.
+                </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-left space-y-2 text-xs">
+                <div class="flex items-center gap-2 text-cyan-400 font-bold">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Akses Sistem Terintegrasi
+                </div>
+                <p class="text-slate-400">Silakan gunakan akun OPD/SuperAdmin terdaftar atau autentikasi via SSO BAPPERIDA Kotabaru.</p>
+            </div>
+
+            <button @click="openLoginModal = false" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-cyan-500/20">
+                Kembali Ke Portal Publik
+            </button>
+        </div>
+    </div>
+
+    <!-- Alpine App State & Data Script -->
+    <script>
+        function portalApp() {
+            return {
+                darkMode: localStorage.getItem('darkMode') === 'true' || (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches),
+                searchQuery: '',
+                activeFilter: 'all',
+                openModal: false,
+                openLoginModal: false,
+                selectedInovasi: {},
+
+                stats: {
+                    total: 128,
+                    digital: 84,
+                    nonDigital: 44,
+                    opdCount: 52
+                },
+
+                toggleDarkMode() {
+                    this.darkMode = !this.darkMode;
+                    localStorage.setItem('darkMode', this.darkMode);
+                    if (this.darkMode) {
+                        document.documentElement.classList.add('dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                    }
+                },
+
+                openModalDetail(item) {
+                    this.selectedInovasi = item;
+                    this.openModal = true;
+                },
+
+                districts: [
+                    { name: 'Pulau Laut Utara', count: 12 },
+                    { name: 'Pulau Laut Sigam', count: 9 },
+                    { name: 'Kelumpang Hilir', count: 8 },
+                    { name: 'Pamukan Utara', count: 7 },
+                    { name: 'Pulau Laut Tengah', count: 6 },
+                    { name: 'Kelumpang Selatan', count: 5 },
+                    { name: 'Pulau Laut Timur', count: 5 },
+                    { name: 'Pamukan Barat', count: 4 },
+                ],
+
+                opdLeaderboard: [
+                    { nama: 'BAPPERIDA Kabupaten Kotabaru', digital: 8, nonDigital: 4, total: 12 },
+                    { nama: 'Dinas Kesehatan', digital: 7, nonDigital: 3, total: 10 },
+                    { nama: 'Dinas Pendidikan dan Kebudayaan', digital: 6, nonDigital: 3, total: 9 },
+                    { nama: 'RSUD Pangeran Jaya Sumitra', digital: 5, nonDigital: 3, total: 8 },
+                    { nama: 'Dinas Komunikasi dan Informatika', digital: 7, nonDigital: 1, total: 8 },
+                    { nama: 'Badan Pendapatan Daerah', digital: 5, nonDigital: 2, total: 7 },
+                    { nama: 'Dinas Kependudukan & Pencatatan Sipil', digital: 5, nonDigital: 1, total: 6 },
+                ],
+
+                inovasis: [
+                    {
+                        id: 1,
+                        nama: 'SI-SULUT (Sistem Informasi Surat & Layanan Terpadu)',
+                        opd: 'BAPPERIDA Kabupaten Kotabaru',
+                        jenis: 'Digital',
+                        tahapan: 'Penerapan',
+                        inisiator: 'OPD',
+                        tanggal: '12 Januari 2025',
+                        image: '/images/placeholder-inovasi.webp',
+                        deskripsi: 'Sistem digitalisasi persuratan dan pelayanan publik terintegrasi untuk mempercepat koordinasi antar-instansi serta transparansi berkas di lingkungan Pemkab Kotabaru.'
+                    },
+                    {
+                        id: 2,
+                        nama: 'GEBRAK (Gerakan Bersama Penanganan Stunting Kotabaru)',
+                        opd: 'Dinas Kesehatan',
+                        jenis: 'Non Digital',
+                        tahapan: 'Penerapan',
+                        inisiator: 'OPD',
+                        tanggal: '05 Maret 2024',
+                        image: '/images/placeholder-inovasi.webp',
+                        deskripsi: 'Program kolaboratif pemantauan gizi anak dan pendampingan keluarga berisiko stunting berbasis posyandu terpadu di 22 kecamatan.'
+                    },
+                    {
+                        id: 3,
+                        nama: 'PETA-SAIJAAN (Pemetaan Potensi Wilayah Pesisir)',
+                        opd: 'Dinas Perikanan',
+                        jenis: 'Digital',
+                        tahapan: 'Penerapan',
+                        inisiator: 'ASN',
+                        tanggal: '18 November 2024',
+                        image: '/images/placeholder-inovasi.webp',
+                        deskripsi: 'Platform SIG interaktif mendata sebaran nelayan, zonasi tangkap ikan, dan sarana budidaya perikanan di Pulau Laut dan wilayah kepulauan.'
+                    },
+                    {
+                        id: 4,
+                        nama: 'E-SDA Kotabaru (Sistem Informasi Sumber Daya Alam)',
+                        opd: 'Badan Perencanaan Pembangunan, Riset dan Inovasi Daerah',
+                        jenis: 'Digital',
+                        tahapan: 'Penerapan',
+                        inisiator: 'OPD',
+                        tanggal: '10 Februari 2025',
+                        image: '/images/placeholder-inovasi.webp',
+                        deskripsi: 'Aplikasi pendataan potensi pertambangan, kehutanan, dan energi terbarukan untuk mendukung perencanaan pembangunan berkelanjutan.'
+                    },
+                    {
+                        id: 5,
+                        nama: 'KLINIK INOVASI BAPPERIDA',
+                        opd: 'BAPPERIDA Kabupaten Kotabaru',
+                        jenis: 'Non Digital',
+                        tahapan: 'Penerapan',
+                        inisiator: 'OPD',
+                        tanggal: '01 Agustus 2024',
+                        image: '/images/placeholder-inovasi.webp',
+                        deskripsi: 'Layanan konsultasi dan pendampingan penyusunan proposal serta dokumen pendukung indikator inovasi daerah bagi seluruh OPD.'
+                    },
+                    {
+                        id: 6,
+                        nama: 'LAPAN-SAIJAAN (Layanan Pendaftaran Antrean Online)',
+                        opd: 'RSUD Pangeran Jaya Sumitra',
+                        jenis: 'Digital',
+                        tahapan: 'Penerapan',
+                        inisiator: 'OPD',
+                        tanggal: '15 September 2024',
+                        image: '/images/placeholder-inovasi.webp',
+                        deskripsi: 'Aplikasi antrean obat dan pendaftaran poliklinik berbasis WhatsApp & Web untuk memangkas waktu tunggu pasien di RSUD Kotabaru.'
+                    }
+                ],
+
+                get filteredInovasis() {
+                    return this.inovasis.filter(item => {
+                        const matchesQuery = item.nama.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
+                                             item.opd.toLowerCase().includes(this.searchQuery.toLowerCase());
+                        
+                        if (this.activeFilter === 'all') return matchesQuery;
+                        if (this.activeFilter === 'Penerapan') return matchesQuery && item.tahapan === 'Penerapan';
+                        return matchesQuery && item.jenis === this.activeFilter;
+                    });
+                }
+            };
+        }
+    </script>
+</body>
+</html>
