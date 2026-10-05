@@ -19,6 +19,15 @@
 - [app.blade.php](file://resources/views/layouts/app.blade.php)
 </cite>
 
+## Update Summary
+**Changes Made**
+- Updated visual design section to reflect gradient welcome banners and modern UI enhancements
+- Enhanced KPI stat cards documentation with hover animations and progress indicators
+- Added detailed Chart.js integration with custom dark-themed tooltips
+- Improved real-time search functionality documentation with debounced filtering
+- Enhanced analytics indicators with visual progress bars and status badges
+- Updated responsive design implementation details
+
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
@@ -32,10 +41,10 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document describes the real-time innovation dashboard and analytics system, focusing on the DashboardInovasiTable Livewire component. It covers filtering and search, pagination, statistics tables, export functionality, and the integration with Google Maps for location-based analytics. It also explains responsive design, state management, and component communication within the dashboard ecosystem.
+This document describes the real-time innovation dashboard and analytics system, focusing on the DashboardInovasiTable Livewire component. It covers filtering and search, pagination, statistics tables, export functionality, and the integration with Google Maps for location-based analytics. The system features a modern visual upgrade with gradient welcome banners, animated KPI stat cards, interactive Chart.js visualizations with custom dark-themed tooltips, and enhanced real-time search capabilities.
 
 ## Project Structure
-The dashboard integrates server-side rendering for summary cards and charts with a Livewire component for dynamic filtering and paginated tables. Google Maps is integrated via controller endpoints and client-side scripts for interactive location visualization.
+The dashboard integrates server-side rendering for summary cards and charts with a Livewire component for dynamic filtering and paginated tables. Google Maps is integrated via controller endpoints and client-side scripts for interactive location visualization. The interface features a modern design with gradient backgrounds, hover animations, and responsive layouts.
 
 ```mermaid
 graph TB
@@ -93,11 +102,11 @@ GMAP_EDIT --> |"client JS"| PC
 - [web.php:26-29](file://routes/web.php#L26-L29)
 
 ## Core Components
-- DashboardInovasiTable: A Livewire component that manages filters (search, OPD, status), pagination, and renders the innovation table with supporting documents completeness and approval status.
-- Dashboard page: Renders summary cards, charts, OPD statistics table, and embeds the Livewire table component.
-- Statistics tables: OPD innovation counts, approval rates, and trend analysis visuals.
-- Export functionality: Excel/PDF exports filtered by current filters.
-- Google Maps integration: Public portal map endpoint and client-side scripts for map creation/editing.
+- **DashboardInovasiTable**: A Livewire component that manages filters (search, OPD, status), pagination, and renders the innovation table with supporting documents completeness and approval status. Features debounced real-time search with 500ms delay.
+- **Dashboard page**: Renders summary cards with gradient backgrounds, animated KPI stat cards with hover effects, interactive Chart.js visualizations with custom dark-themed tooltips, OPD statistics table, and embeds the Livewire table component.
+- **Statistics tables**: OPD innovation counts, approval rates, and trend analysis visuals with progress bars and color-coded indicators.
+- **Export functionality**: Excel/PDF exports filtered by current filters with rate limiting protection.
+- **Google Maps integration**: Public portal map endpoint and client-side scripts for map creation/editing.
 
 **Section sources**
 - [DashboardInovasiTable.php:10-83](file://app/Livewire/DashboardInovasiTable.php#L10-L83)
@@ -107,12 +116,12 @@ GMAP_EDIT --> |"client JS"| PC
 - [PortalController.php:94-123](file://app/Http/Controllers/PortalController.php#L94-L123)
 
 ## Architecture Overview
-The dashboard follows a layered architecture:
-- Presentation: Blade templates for summary cards, charts, and tables.
-- Interaction: Livewire component for dynamic filtering and pagination.
-- Data Access: Eloquent models and controllers for statistics and exports.
-- Real-time: Livewire’s reactive properties trigger re-renders without full page reloads.
-- Location Analytics: Controller endpoint serves map data; client-side scripts initialize Google Maps.
+The dashboard follows a layered architecture with modern visual enhancements:
+- **Presentation**: Blade templates with gradient backgrounds, hover animations, and responsive design for summary cards, charts, and tables.
+- **Interaction**: Livewire component for dynamic filtering and pagination with real-time updates.
+- **Data Access**: Eloquent models and controllers for statistics and exports with optimized queries.
+- **Real-time**: Livewire's reactive properties trigger re-renders without full page reloads, with debounced search for performance.
+- **Location Analytics**: Controller endpoint serves map data; client-side scripts initialize Google Maps.
 
 ```mermaid
 sequenceDiagram
@@ -146,16 +155,16 @@ LW-->>V : Re-render table
 ### DashboardInovasiTable Livewire Component
 Responsibilities:
 - Maintains filter state: search term, OPD, status, items per page.
-- Resets pagination when filter properties change.
+- Resets pagination when filter properties change using the `updating` lifecycle hook.
 - Applies filters to a base query and eager-loads related data.
 - Pre-fetches mandatory document slugs to avoid N+1 queries when checking completeness per row.
 
 Key behaviors:
-- Search: Escapes SQL wildcard characters and matches either innovation name or initiator.
-- OPD: Filters by OPD name.
-- Status: Approved vs pending using nullable approved timestamp.
-- Pagination: Uses Livewire’s WithPagination trait with configurable per-page values.
-- Export buttons: Build URLs with current filters for Excel/PDF exports.
+- **Search**: Debounced live binding with 500ms delay to reduce unnecessary requests, escapes SQL wildcard characters and matches either innovation name or initiator.
+- **OPD**: Filters by OPD name with immediate re-render.
+- **Status**: Approved vs pending using nullable approved timestamp.
+- **Pagination**: Uses Livewire's WithPagination trait with configurable per-page values (10, 20, 50, 100).
+- **Export buttons**: Build URLs with current filters for Excel/PDF exports.
 
 ```mermaid
 classDiagram
@@ -192,9 +201,10 @@ DashboardInovasiTable --> Opd : "lists"
 - [DashboardInovasiTable.php:45-81](file://app/Livewire/DashboardInovasiTable.php#L45-L81)
 
 ### Filtering and Search Functionality
-- Debounced live binding on search input to reduce unnecessary requests.
+- **Debounced live binding** on search input with 500ms delay to reduce unnecessary requests.
 - Live bindings on OPD, status, and perPage triggers immediate re-render and pagination reset.
 - Search pattern escapes SQL wildcards to prevent unintended LIKE matches.
+- Real-time search with loading indicators during query execution.
 
 ```mermaid
 flowchart TD
@@ -219,16 +229,17 @@ Render --> End(["UI updated"])
 - [DashboardInovasiTable.php:48-66](file://app/Livewire/DashboardInovasiTable.php#L48-L66)
 
 ### Data Visualization and Statistics
-- Summary cards: Total innovations, approved, pending, and featured counts with progress bars.
-- Charts: Doughnut chart for OPD distribution rendered via Chart.js.
-- OPD statistics table: Shows total innovations, approvals, and approval ratio per OPD with visual bars.
+- **Summary cards**: Total innovations, approved, pending, and featured counts with gradient backgrounds and hover animations.
+- **Charts**: Doughnut chart for OPD distribution rendered via Chart.js with custom dark-themed tooltips and modern color palette.
+- **OPD statistics table**: Shows total innovations, approvals, and approval ratio per OPD with visual progress bars and color-coded indicators.
+- **Progress indicators**: Animated progress bars showing approval ratios and digital vs non-digital breakdowns.
 
 ```mermaid
 graph LR
 DC["DashboardController@index"] --> |opdStats| DB["dashboard.blade.php"]
 DC --> |chart data| DB
 DB --> |includes| OPDSTATS["opd-stats-table.blade.php"]
-DB --> |renders| CHART["Chart.js doughnut"]
+DB --> |renders| CHART["Chart.js doughnut with custom tooltips"]
 ```
 
 **Diagram sources**
@@ -242,16 +253,17 @@ DB --> |renders| CHART["Chart.js doughnut"]
 - [opd-stats-table.blade.php:1-61](file://resources/views/partials/opd-stats-table.blade.php#L1-L61)
 
 ### Real-time Updates and Pagination Handling
-- Livewire’s reactive properties automatically trigger re-rendering when filters change.
-- The updating lifecycle hook resets pagination for filter changes to keep results consistent.
+- Livewire's reactive properties automatically trigger re-rendering when filters change.
+- The `updating` lifecycle hook resets pagination for filter changes to keep results consistent.
 - Pagination links are rendered with a scroll-to-top disabled option for smoother UX.
+- Loading states with opacity changes during data refresh.
 
 ```mermaid
 sequenceDiagram
 participant LW as "DashboardInovasiTable"
 participant UI as "dashboard-inovasi-table.blade.php"
 participant DB as "Database"
-UI->>LW : wire : model.live.search/opd/status/perPage
+UI->>LW : wire : model.live.debounce.500ms="search"
 LW->>LW : updating(property) resetPage()
 LW->>DB : query with filters + paginate(perPage)
 DB-->>LW : paginated results
@@ -269,8 +281,9 @@ LW-->>UI : render table partial
 
 ### Export Functionality
 - Super admin actions to export filtered data to Excel or PDF.
-- Export routes throttle requests to prevent abuse.
+- Export routes throttle requests to prevent abuse with 429 error handling.
 - Export controllers apply the same filters as the Livewire component.
+- Beautiful error handling with countdown timers for rate-limited requests.
 
 ```mermaid
 sequenceDiagram
@@ -325,9 +338,13 @@ MAP-->>U : Interactive map with info windows
 - [google-maps-script-edit.blade.php:1-56](file://resources/views/partials/google-maps-script-edit.blade.php#L1-L56)
 
 ### Responsive Design Implementation
-- Tailwind-based responsive grid for stat cards and charts.
-- Scrollable containers for tables to maintain usability on small screens.
-- Dark mode support initialized via layout script to prevent flash of unstyled content.
+- **Modern gradient backgrounds**: Welcome banner with gradient from indigo to purple with decorative blur effects.
+- **Animated KPI cards**: Hover animations with shadow effects, gradient overlays, and smooth transitions.
+- **Responsive grid layouts**: Tailwind-based responsive grid for stat cards and charts that adapt to different screen sizes.
+- **Dark mode support**: Full dark theme with proper contrast ratios and smooth transitions.
+- **Interactive elements**: Progress bars with smooth animations, status badges with pulse effects, and loading indicators.
+
+**Updated** Enhanced visual design with modern gradients, animations, and responsive layouts throughout the dashboard interface.
 
 **Section sources**
 - [dashboard.blade.php:17-121](file://resources/views/dashboard.blade.php#L17-L121)
@@ -336,8 +353,9 @@ MAP-->>U : Interactive map with info windows
 
 ### State Management and Component Communication
 - Livewire component encapsulates state and lifecycle hooks for filtering and pagination.
-- Blade templates pass computed data (e.g., chart labels/data) to views.
-- Layout injects Livewire runtime and global scripts for interactivity.
+- Blade templates pass computed data (e.g., chart labels/data) to views with modern styling.
+- Layout injects Livewire runtime and global scripts for interactivity including 429 error handling.
+- Real-time search with debounced updates to optimize performance.
 
 **Section sources**
 - [DashboardInovasiTable.php:29-41](file://app/Livewire/DashboardInovasiTable.php#L29-L41)
@@ -377,11 +395,14 @@ PC --> |"mapLocations"| PC
 - [web.php:26-29](file://routes/web.php#L26-L29)
 
 ## Performance Considerations
-- N+1 Prevention: Mandatory document slugs are pre-fetched once per render to avoid repeated queries during row rendering.
-- Caching: Portal map locations and statistics are cached to reduce database load.
-- Pagination: Livewire pagination limits result sets and avoids loading entire datasets.
-- Debounced Search: Reduces backend load by limiting rapid successive requests.
-- Export Throttling: Rate-limiting protects server resources during report generation.
+- **N+1 Prevention**: Mandatory document slugs are pre-fetched once per render to avoid repeated queries during row rendering.
+- **Caching**: Portal map locations and statistics are cached to reduce database load.
+- **Pagination**: Livewire pagination limits result sets and avoids loading entire datasets.
+- **Debounced Search**: Reduces backend load by limiting rapid successive requests with 500ms delay.
+- **Export Throttling**: Rate-limiting protects server resources during report generation with user-friendly error handling.
+- **Optimized Queries**: Consolidated statistics queries reduce database calls for dashboard metrics.
+
+**Updated** Enhanced performance with debounced search, optimized queries, and improved error handling for better user experience.
 
 **Section sources**
 - [DashboardInovasiTable.php:74-74](file://app/Livewire/DashboardInovasiTable.php#L74-L74)
@@ -389,11 +410,15 @@ PC --> |"mapLocations"| PC
 - [web.php:102-105](file://routes/web.php#L102-L105)
 
 ## Troubleshooting Guide
-- Filters not resetting: Ensure updating lifecycle hook is present and properties are included in the reset list.
-- Empty export results: Verify filters are applied consistently in export controller and route throttling is respected.
-- Chart not rendering: Confirm Chart.js is loaded and DOM element exists; check network errors and console messages.
-- Map markers missing: Validate coordinates are numeric and within bounds; confirm map endpoint returns data and client script initializes successfully.
-- Pagination issues: Confirm pagination links are rendered and perPage values are valid.
+- **Filters not resetting**: Ensure updating lifecycle hook is present and properties are included in the reset list.
+- **Empty export results**: Verify filters are applied consistently in export controller and route throttling is respected.
+- **Chart not rendering**: Confirm Chart.js is loaded and DOM element exists; check network errors and console messages.
+- **Map markers missing**: Validate coordinates are numeric and within bounds; confirm map endpoint returns data and client script initializes successfully.
+- **Pagination issues**: Confirm pagination links are rendered and perPage values are valid.
+- **Search performance**: Check if debounced search is working properly and not causing excessive requests.
+- **Visual glitches**: Verify CSS classes for gradients and animations are loading correctly in both light and dark modes.
+
+**Updated** Added troubleshooting guidance for visual components and performance-related issues.
 
 **Section sources**
 - [DashboardInovasiTable.php:29-41](file://app/Livewire/DashboardInovasiTable.php#L29-L41)
@@ -403,10 +428,12 @@ PC --> |"mapLocations"| PC
 - [dashboard-inovasi-table.blade.php:103](file://resources/views/livewire/dashboard-inovasi-table.blade.php#L103)
 
 ## Conclusion
-The dashboard combines Livewire-driven interactivity with server-rendered analytics to deliver a responsive, real-time experience. The DashboardInovasiTable component efficiently handles filtering, pagination, and export while leveraging caching and pre-fetching for performance. The integration with Google Maps and Chart.js enriches insights with spatial and visual analytics.
+The dashboard combines Livewire-driven interactivity with server-rendered analytics to deliver a responsive, real-time experience with modern visual enhancements. The DashboardInovasiTable component efficiently handles filtering, pagination, and export while leveraging caching and pre-fetching for performance. The integration with Google Maps and Chart.js enriches insights with spatial and visual analytics. The recent visual upgrade brings gradient backgrounds, animated KPI cards, custom tooltips, and enhanced user interactions that significantly improve the overall user experience.
 
 ## Appendices
 - Component rendering pipeline and Livewire bootstrapping are handled by the application layout and JavaScript entrypoint.
+- Modern UI patterns include gradient backgrounds, hover animations, progress indicators, and responsive design principles.
+- Dark mode support is fully implemented with proper contrast ratios and smooth transitions throughout the interface.
 
 **Section sources**
 - [app.blade.php:27](file://resources/views/layouts/app.blade.php#L27)

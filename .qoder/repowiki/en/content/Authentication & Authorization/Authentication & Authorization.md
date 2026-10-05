@@ -10,25 +10,27 @@
 - [app/Policies/UserPolicy.php](file://app/Policies/UserPolicy.php)
 - [app/Http/Requests/Auth/LoginRequest.php](file://app/Http/Requests/Auth/LoginRequest.php)
 - [routes/auth.php](file://routes/auth.php)
+- [routes/web.php](file://routes/web.php)
 - [app/Http/Controllers/Auth/PasswordResetLinkController.php](file://app/Http/Controllers/Auth/PasswordResetLinkController.php)
 - [app/Http/Controllers/Auth/NewPasswordController.php](file://app/Http/Controllers/Auth/NewPasswordController.php)
 - [app/Http/Controllers/Auth/VerifyEmailController.php](file://app/Http/Controllers/Auth/VerifyEmailController.php)
 - [app/Http/Controllers/ProfileController.php](file://app/Http/Controllers/ProfileController.php)
 - [app/Http/Controllers/Auth/RegisteredUserController.php](file://app/Http/Controllers/Auth/RegisteredUserController.php)
 - [app/Http/Controllers/TwoFactorController.php](file://app/Http/Controllers/TwoFactorController.php)
-- [database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php](file://database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php)
+- [database/migrations/0001_01_01_000000_create_users_table.php](file://database/migrations/0001_01_01_000000_create_users_table.php)
 - [resources/views/auth/two-factor-challenge.blade.php](file://resources/views/auth/two-factor-challenge.blade.php)
 - [resources/views/profile/two-factor.blade.php](file://resources/views/profile/two-factor.blade.php)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Added comprehensive Two-Factor Authentication (2FA) system using TOTP standards for super-admin users
-- Integrated two-stage authentication flow with enhanced login process
-- Added 2FA lifecycle management including QR code generation, verification, and enable/disable operations
+- Enhanced with comprehensive Two-Factor Authentication (2FA) using TOTP algorithm via Google Authenticator
+- Added complete 2FA lifecycle management including QR code setup, verification, and enable/disable operations
+- Integrated two-stage authentication flow with enhanced login process for Super Admin accounts
 - Updated database schema with two_factor_secret and two_factor_enabled columns
 - Added new blade templates for 2FA challenge and management interface
 - Enhanced existing authentication controllers to support 2FA workflow
+- Implemented secure session-based 2FA challenge with expiration handling
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -63,6 +65,7 @@ CFG_SSO["config/sso.php"]
 end
 subgraph "HTTP Layer"
 ROUTES_AUTH["routes/auth.php"]
+ROUTES_WEB["routes/web.php"]
 CTRL_LOGIN["Auth/AuthenticatedSessionController.php"]
 CTRL_SSO["SsoController.php"]
 CTRL_REG["Auth/RegisteredUserController.php"]
@@ -76,7 +79,7 @@ end
 subgraph "Domain"
 MODEL_USER["Models/User.php"]
 POLICY_USER["Policies/UserPolicy.php"]
-MIGRATION_2FA["Migration: two_factor_columns"]
+MIGRATION_USERS["Migration: users table"]
 end
 subgraph "Views"
 VIEW_2FA_CHALLENGE["auth/two-factor-challenge.blade.php"]
@@ -90,14 +93,14 @@ ROUTES_AUTH --> CTRL_LOGIN
 ROUTES_AUTH --> CTRL_VERIFY_EMAIL
 ROUTES_AUTH --> CTRL_PW_RESET
 ROUTES_AUTH --> CTRL_NEW_PW
-ROUTES_AUTH --> CTRL_PROFILE
-ROUTES_AUTH --> CTRL_2FA
+ROUTES_WEB --> CTRL_PROFILE
+ROUTES_WEB --> CTRL_2FA
 REQ_LOGIN --> CTRL_LOGIN
 MODEL_USER --> CTRL_LOGIN
 MODEL_USER --> CTRL_SSO
 MODEL_USER --> POLICY_USER
 MODEL_USER --> CTRL_2FA
-MIGRATION_2FA --> MODEL_USER
+MIGRATION_USERS --> MODEL_USER
 CTRL_PROFILE --> MODEL_USER
 CTRL_2FA --> VIEW_2FA_CHALLENGE
 CTRL_2FA --> VIEW_2FA_MANAGE
@@ -106,24 +109,26 @@ CTRL_2FA --> VIEW_2FA_MANAGE
 **Diagram sources**
 - [config/auth.php:1-116](file://config/auth.php#L1-L116)
 - [config/sso.php:1-28](file://config/sso.php#L1-L28)
-- [routes/auth.php:1-56](file://routes/auth.php#L1-L56)
-- [app/Http/Controllers/Auth/AuthenticatedSessionController.php:1-91](file://app/Http/Controllers/Auth/AuthenticatedSessionController.php#L1-L91)
+- [routes/auth.php:1-63](file://routes/auth.php#L1-L63)
+- [routes/web.php:55-75](file://routes/web.php#L55-L75)
+- [app/Http/Controllers/Auth/AuthenticatedSessionController.php:1-170](file://app/Http/Controllers/Auth/AuthenticatedSessionController.php#L1-L170)
 - [app/Http/Controllers/SsoController.php:1-106](file://app/Http/Controllers/SsoController.php#L1-L106)
 - [app/Http/Controllers/Auth/RegisteredUserController.php:1-51](file://app/Http/Controllers/Auth/RegisteredUserController.php#L1-L51)
 - [app/Http/Controllers/Auth/PasswordResetLinkController.php:1-45](file://app/Http/Controllers/Auth/PasswordResetLinkController.php#L1-L45)
 - [app/Http/Controllers/Auth/NewPasswordController.php:1-63](file://app/Http/Controllers/Auth/NewPasswordController.php#L1-L63)
 - [app/Http/Controllers/Auth/VerifyEmailController.php:1-28](file://app/Http/Controllers/Auth/VerifyEmailController.php#L1-L28)
 - [app/Http/Controllers/ProfileController.php:1-61](file://app/Http/Controllers/ProfileController.php#L1-L61)
-- [app/Http/Controllers/TwoFactorController.php:1-200](file://app/Http/Controllers/TwoFactorController.php#L1-L200)
+- [app/Http/Controllers/TwoFactorController.php:1-129](file://app/Http/Controllers/TwoFactorController.php#L1-L129)
 - [app/Http/Requests/Auth/LoginRequest.php:1-93](file://app/Http/Requests/Auth/LoginRequest.php#L1-L93)
-- [app/Models/User.php:1-58](file://app/Models/User.php#L1-L58)
+- [app/Models/User.php:1-116](file://app/Models/User.php#L1-L116)
 - [app/Policies/UserPolicy.php:1-40](file://app/Policies/UserPolicy.php#L1-L40)
-- [database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php:1-50](file://database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php#L1-L50)
+- [database/migrations/0001_01_01_000000_create_users_table.php:13-26](file://database/migrations/0001_01_01_000000_create_users_table.php#L13-L26)
 
 **Section sources**
 - [config/auth.php:1-116](file://config/auth.php#L1-L116)
 - [config/sso.php:1-28](file://config/sso.php#L1-L28)
-- [routes/auth.php:1-56](file://routes/auth.php#L1-L56)
+- [routes/auth.php:1-63](file://routes/auth.php#L1-L63)
+- [routes/web.php:55-75](file://routes/web.php#L55-L75)
 
 ## Core Components
 - Authentication Guards and Providers: Session-based guard with Eloquent provider for the Users model.
@@ -137,7 +142,7 @@ CTRL_2FA --> VIEW_2FA_MANAGE
 **Section sources**
 - [config/auth.php:16-116](file://config/auth.php#L16-L116)
 - [config/sso.php:10-27](file://config/sso.php#L10-L27)
-- [app/Models/User.php:53-57](file://app/Models/User.php#L53-L57)
+- [app/Models/User.php:63-76](file://app/Models/User.php#L63-L76)
 - [app/Policies/UserPolicy.php:12-39](file://app/Policies/UserPolicy.php#L12-L39)
 
 ## Architecture Overview
@@ -165,6 +170,7 @@ LoginCtrl-->>Browser : "Redirect to verification notice"
 else "Email verified"
 LoginCtrl->>UserM : "check 2FA status"
 alt "2FA enabled"
+LoginCtrl->>LoginCtrl : "store session data"
 LoginCtrl-->>Browser : "Redirect to 2FA challenge"
 Browser->>TwoFactorCtrl : "POST verify 2FA code"
 TwoFactorCtrl->>UserM : "verify TOTP code"
@@ -178,11 +184,11 @@ end
 ```
 
 **Diagram sources**
-- [routes/auth.php:14-32](file://routes/auth.php#L14-L32)
-- [app/Http/Controllers/Auth/AuthenticatedSessionController.php:30-70](file://app/Http/Controllers/Auth/AuthenticatedSessionController.php#L30-L70)
+- [routes/auth.php:14-26](file://routes/auth.php#L14-L26)
+- [app/Http/Controllers/Auth/AuthenticatedSessionController.php:30-104](file://app/Http/Controllers/Auth/AuthenticatedSessionController.php#L30-L104)
 - [app/Http/Requests/Auth/LoginRequest.php:47-60](file://app/Http/Requests/Auth/LoginRequest.php#L47-L60)
-- [app/Models/User.php:53-57](file://app/Models/User.php#L53-L57)
-- [app/Http/Controllers/TwoFactorController.php:1-200](file://app/Http/Controllers/TwoFactorController.php#L1-L200)
+- [app/Models/User.php:63-76](file://app/Models/User.php#L63-L76)
+- [app/Http/Controllers/TwoFactorController.php:1-129](file://app/Http/Controllers/TwoFactorController.php#L1-L129)
 
 ## Detailed Component Analysis
 
@@ -202,11 +208,11 @@ Deny --> End
 ```
 
 **Diagram sources**
-- [app/Models/User.php:53-57](file://app/Models/User.php#L53-L57)
+- [app/Models/User.php:63-66](file://app/Models/User.php#L63-L66)
 - [app/Policies/UserPolicy.php:12-39](file://app/Policies/UserPolicy.php#L12-L39)
 
 **Section sources**
-- [app/Models/User.php:53-57](file://app/Models/User.php#L53-L57)
+- [app/Models/User.php:63-66](file://app/Models/User.php#L63-L66)
 - [app/Policies/UserPolicy.php:12-39](file://app/Policies/UserPolicy.php#L12-L39)
 
 ### SSO Integration with JWT
@@ -284,13 +290,13 @@ RegCtrl-->>Browser : "Redirect to dashboard"
 - [app/Models/User.php:20-28](file://app/Models/User.php#L20-L28)
 
 **Section sources**
-- [app/Http/Requests/Auth/LoginRequest.php:27-60](file://app/Http/Requests/Auth/LoginRequest.php#L27-60)
-- [app/Http/Controllers/Auth/AuthenticatedSessionController.php:30-70](file://app/Http/Controllers/Auth/AuthenticatedSessionController.php#L30-L70)
+- [app/Http/Requests/Auth/LoginRequest.php:27-60](file://app/Http/Requests/Auth/LoginRequest.php#L27-L60)
+- [app/Http/Controllers/Auth/AuthenticatedSessionController.php:30-104](file://app/Http/Controllers/Auth/AuthenticatedSessionController.php#L30-L104)
 - [app/Http/Controllers/Auth/RegisteredUserController.php:30-49](file://app/Http/Controllers/Auth/RegisteredUserController.php#L30-L49)
 - [app/Http/Controllers/Auth/PasswordResetLinkController.php:26-43](file://app/Http/Controllers/Auth/PasswordResetLinkController.php#L26-L43)
 - [app/Http/Controllers/Auth/NewPasswordController.php:31-61](file://app/Http/Controllers/Auth/NewPasswordController.php#L31-L61)
 - [app/Http/Controllers/Auth/VerifyEmailController.php:15-26](file://app/Http/Controllers/Auth/VerifyEmailController.php#L15-L26)
-- [routes/auth.php:34-55](file://routes/auth.php#L34-L55)
+- [routes/auth.php:34-62](file://routes/auth.php#L34-L62)
 
 ### Profile Management
 - Edit and Update: Validates and persists profile changes; marks email unverified if changed.
@@ -365,10 +371,10 @@ TwoFactorCtrl-->>Browser : "2FA disabled"
 ```
 
 **Diagram sources**
-- [app/Http/Controllers/TwoFactorController.php:1-200](file://app/Http/Controllers/TwoFactorController.php#L1-L200)
-- [app/Models/User.php:1-58](file://app/Models/User.php#L1-L58)
-- [resources/views/auth/two-factor-challenge.blade.php:1-100](file://resources/views/auth/two-factor-challenge.blade.php#L1-L100)
-- [resources/views/profile/two-factor.blade.php:1-100](file://resources/views/profile/two-factor.blade.php#L1-L100)
+- [app/Http/Controllers/TwoFactorController.php:16-128](file://app/Http/Controllers/TwoFactorController.php#L16-L128)
+- [app/Models/User.php:68-114](file://app/Models/User.php#L68-L114)
+- [resources/views/auth/two-factor-challenge.blade.php:1-77](file://resources/views/auth/two-factor-challenge.blade.php#L1-L77)
+- [resources/views/profile/two-factor.blade.php:1-183](file://resources/views/profile/two-factor.blade.php#L1-L183)
 
 ### Database Schema Updates
 The system extends the User model with two new columns to support 2FA functionality:
@@ -387,12 +393,22 @@ The system extends the User model with two new columns to support 2FA functional
 - **Code Validation**: Proper time-window validation for TOTP code acceptance
 - **QR Code Generation**: Visual setup interface for popular authenticator apps
 - **Fallback Mechanism**: Manual key entry option for users without QR scanning capability
+- **Session Security**: Temporary session storage with expiration handling for 2FA challenges
+- **Rate Limiting**: Throttled 2FA verification attempts to prevent brute-force attacks
+
+### Implementation Details
+- **Google2FA Integration**: Uses the PragmaRX Google2FA package for TOTP calculations
+- **QR Code Generation**: SVG-based QR codes generated using BaconQrCode library
+- **Session Management**: Secure temporary storage of user ID and remember preferences during 2FA challenge
+- **Expiration Handling**: 5-minute timeout for 2FA challenge sessions to prevent indefinite sessions
+- **Activity Logging**: Comprehensive logging of 2FA enable/disable actions for audit trails
 
 **Section sources**
-- [app/Http/Controllers/TwoFactorController.php:1-200](file://app/Http/Controllers/TwoFactorController.php#L1-L200)
-- [database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php:1-50](file://database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php#L1-L50)
-- [resources/views/auth/two-factor-challenge.blade.php:1-100](file://resources/views/auth/two-factor-challenge.blade.php#L1-L100)
-- [resources/views/profile/two-factor.blade.php:1-100](file://resources/views/profile/two-factor.blade.php#L1-L100)
+- [app/Http/Controllers/TwoFactorController.php:16-128](file://app/Http/Controllers/TwoFactorController.php#L16-L128)
+- [database/migrations/0001_01_01_000000_create_users_table.php:24-25](file://database/migrations/0001_01_01_000000_create_users_table.php#L24-L25)
+- [resources/views/auth/two-factor-challenge.blade.php:1-77](file://resources/views/auth/two-factor-challenge.blade.php#L1-L77)
+- [resources/views/profile/two-factor.blade.php:1-183](file://resources/views/profile/two-factor.blade.php#L1-L183)
+- [app/Models/User.php:68-114](file://app/Models/User.php#L68-L114)
 
 ## Dependency Analysis
 - Controllers depend on:
@@ -422,14 +438,14 @@ ROUTES_AUTH["routes/auth.php"] --> CTRL_LOGIN
 ROUTES_AUTH --> CTRL_PW_RESET
 ROUTES_AUTH --> CTRL_NEW_PW
 ROUTES_AUTH --> CTRL_VERIFY_EMAIL
-ROUTES_AUTH --> CTRL_PROFILE
-ROUTES_AUTH --> CTRL_2FA
-MIGRATION_2FA["two_factor_migration"] --> MODEL_USER
+ROUTES_WEB["routes/web.php"] --> CTRL_PROFILE
+ROUTES_WEB --> CTRL_2FA
+MIGRATION_USERS["users_migration"] --> MODEL_USER
 ```
 
 **Diagram sources**
 - [app/Http/Requests/Auth/LoginRequest.php:1-93](file://app/Http/Requests/Auth/LoginRequest.php#L1-L93)
-- [app/Http/Controllers/Auth/AuthenticatedSessionController.php:1-91](file://app/Http/Controllers/Auth/AuthenticatedSessionController.php#L1-L91)
+- [app/Http/Controllers/Auth/AuthenticatedSessionController.php:1-170](file://app/Http/Controllers/Auth/AuthenticatedSessionController.php#L1-L170)
 - [app/Http/Controllers/SsoController.php:1-106](file://app/Http/Controllers/SsoController.php#L1-L106)
 - [config/sso.php:1-28](file://config/sso.php#L1-L28)
 - [app/Http/Controllers/Auth/PasswordResetLinkController.php:1-45](file://app/Http/Controllers/Auth/PasswordResetLinkController.php#L1-L45)
@@ -437,13 +453,15 @@ MIGRATION_2FA["two_factor_migration"] --> MODEL_USER
 - [config/auth.php:1-116](file://config/auth.php#L1-L116)
 - [app/Http/Controllers/Auth/VerifyEmailController.php:1-28](file://app/Http/Controllers/Auth/VerifyEmailController.php#L1-L28)
 - [app/Http/Controllers/ProfileController.php:1-61](file://app/Http/Controllers/ProfileController.php#L1-L61)
-- [app/Http/Controllers/TwoFactorController.php:1-200](file://app/Http/Controllers/TwoFactorController.php#L1-L200)
+- [app/Http/Controllers/TwoFactorController.php:1-129](file://app/Http/Controllers/TwoFactorController.php#L1-L129)
 - [app/Policies/UserPolicy.php:1-40](file://app/Policies/UserPolicy.php#L1-L40)
-- [routes/auth.php:1-56](file://routes/auth.php#L1-L56)
-- [database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php:1-50](file://database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php#L1-L50)
+- [routes/auth.php:1-63](file://routes/auth.php#L1-L63)
+- [routes/web.php:55-75](file://routes/web.php#L55-L75)
+- [database/migrations/0001_01_01_000000_create_users_table.php:13-26](file://database/migrations/0001_01_01_000000_create_users_table.php#L13-L26)
 
 **Section sources**
-- [routes/auth.php:14-55](file://routes/auth.php#L14-L55)
+- [routes/auth.php:14-62](file://routes/auth.php#L14-L62)
+- [routes/web.php:55-75](file://routes/web.php#L55-L75)
 - [config/auth.php:16-116](file://config/auth.php#L16-L116)
 - [config/sso.php:10-27](file://config/sso.php#L10-L27)
 
@@ -453,6 +471,8 @@ MIGRATION_2FA["two_factor_migration"] --> MODEL_USER
 - Session Regeneration: Successful login and logout regenerate session identifiers to reduce session fixation risk.
 - Minimal Payload: SSO relies on compact claims; avoid excessive metadata to keep token sizes small.
 - **2FA Performance**: TOTP calculations are lightweight and use efficient cryptographic algorithms. Secret key storage is optimized with proper indexing.
+- **Session Expiration**: 2FA challenge sessions expire after 5 minutes to prevent indefinite sessions.
+- **QR Code Optimization**: SVG-based QR codes provide scalable graphics with minimal bandwidth usage.
 
 ## Troubleshooting Guide
 - Login Failures
@@ -476,6 +496,8 @@ MIGRATION_2FA["two_factor_migration"] --> MODEL_USER
   - **Verify server time synchronization for accurate TOTP code generation.**
   - **Confirm that the two_factor_secret column contains valid base32-encoded data.**
   - **Check that two_factor_enabled flag is properly set when enabling/disabling 2FA.**
+  - **Verify 2FA challenge session expiration (5-minute timeout) if users cannot complete verification.**
+  - **Check rate limiting on 2FA verification attempts (6 attempts per minute).**
 
 **Section sources**
 - [app/Http/Requests/Auth/LoginRequest.php:67-83](file://app/Http/Requests/Auth/LoginRequest.php#L67-L83)
@@ -485,7 +507,7 @@ MIGRATION_2FA["two_factor_migration"] --> MODEL_USER
 - [app/Http/Controllers/Auth/VerifyEmailController.php:15-26](file://app/Http/Controllers/Auth/VerifyEmailController.php#L15-L26)
 - [app/Http/Controllers/SsoController.php:27-53](file://app/Http/Controllers/SsoController.php#L27-L53)
 - [routes/auth.php:38-44](file://routes/auth.php#L38-L44)
-- [app/Http/Controllers/TwoFactorController.php:1-200](file://app/Http/Controllers/TwoFactorController.php#L1-L200)
+- [app/Http/Controllers/TwoFactorController.php:16-128](file://app/Http/Controllers/TwoFactorController.php#L16-L128)
 
 ## Conclusion
 INOTEKDA's authentication and authorization system integrates Laravel Breeze–based workflows with robust SSO capabilities and comprehensive two-factor authentication. Role-based redirection and centralized policies enforce governance, while SSO adds secure cross-application identity. The enhanced 2FA system provides an additional security layer for super-admin accounts using industry-standard TOTP implementation. Built-in protections like rate limiting, email verification, session regeneration, and two-factor authentication align with security best practices suitable for government environments.
@@ -503,14 +525,17 @@ INOTEKDA's authentication and authorization system integrates Laravel Breeze–b
 
 **Section sources**
 - [app/Policies/UserPolicy.php:17-39](file://app/Policies/UserPolicy.php#L17-L39)
-- [app/Http/Controllers/TwoFactorController.php:1-200](file://app/Http/Controllers/TwoFactorController.php#L1-L200)
+- [app/Http/Controllers/TwoFactorController.php:16-128](file://app/Http/Controllers/TwoFactorController.php#L16-L128)
 
 ### Two-Factor Authentication Configuration
 - **Supported Authenticator Apps**: Google Authenticator, Authy, Microsoft Authenticator, and other TOTP-compliant applications
 - **Secret Key Format**: Base32-encoded strings stored securely in database
 - **Time Window**: Standard 30-second TOTP intervals with slight tolerance for clock drift
 - **Recovery Options**: Manual key entry for users who cannot scan QR codes
+- **Session Timeout**: 5-minute expiration for 2FA challenge sessions
+- **Rate Limiting**: 6 verification attempts per minute to prevent brute-force attacks
 
 **Section sources**
-- [database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php:1-50](file://database/migrations/2026_07_20_000001_add_two_factor_columns_to_users_table.php#L1-L50)
-- [app/Http/Controllers/TwoFactorController.php:1-200](file://app/Http/Controllers/TwoFactorController.php#L1-L200)
+- [database/migrations/0001_01_01_000000_create_users_table.php:24-25](file://database/migrations/0001_01_01_000000_create_users_table.php#L24-L25)
+- [app/Http/Controllers/TwoFactorController.php:16-128](file://app/Http/Controllers/TwoFactorController.php#L16-L128)
+- [routes/auth.php:21-26](file://routes/auth.php#L21-L26)
