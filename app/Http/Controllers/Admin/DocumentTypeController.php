@@ -14,9 +14,8 @@ class DocumentTypeController extends Controller
      */
     public function index()
     {
-        $this->authorize('viewAny', DocumentType::class);
-        $documentTypes = DocumentType::all();
-        return view('admin.document-types.index', compact('documentTypes'));
+        // View replaced by ManageDocumentTypes Livewire component (Route: admin.document-types.index)
+        return redirect()->route('admin.document-types.index');
     }
 
     // (BARU) Method untuk menampilkan form tambah

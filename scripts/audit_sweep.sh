@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Temporary diagnostic: static audit sweep run inside the Sail container.
-cd /home/user/projects/kotabaru-site/inotekda-app-dev || exit 1
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$DIR" || exit 1
 D="docker compose exec -T inotekda"
 
 echo "########## 1. PHP LINT (app/, routes/, database/, config/, tests/) ##########"

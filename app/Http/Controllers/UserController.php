@@ -12,10 +12,8 @@ class UserController extends Controller
 {
     public function index()
     {
-        $this->authorize('viewAny', User::class);
-        $users = User::orderBy('name')->paginate(15);
-        $opds = \App\Models\Opd::orderBy('name')->paginate(50, ['*'], 'opd_page');
-        return view('users.index', compact('users', 'opds'));
+        // View replaced by ManageUsers Livewire component (Route: users.index)
+        return redirect()->route('users.index');
     }
 
     public function create()

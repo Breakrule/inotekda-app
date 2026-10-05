@@ -23,3 +23,21 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /Unused
+*.zip
+*.tar.gz
+
+# Security & SSH keys
+/.ssh
+*.key
+*.pem
+id_ed25519*
+id_rsa*
+
+# SQLite & local db dumps
+*.sqlite*
+/laravel
+categories_dump.json
+
+# Scratch & temporary scripts
+test_render.php
+*.tmp

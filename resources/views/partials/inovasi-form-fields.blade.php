@@ -154,11 +154,16 @@
             </div>
         </div>
     </div>
-    <div class="p-6 space-y-6" x-data="{
-        urusanUtama: '{{ old('urusan_utama', @$inovasi->urusan_utama) }}',
-        urusanBeririsan: '{{ old('urusan_beririsan', @$inovasi->urusan_beririsan) }}',
-        pelayananDasar: ['Pendidikan', 'Kesehatan', 'Pekerjaan Umum dan Penataan Ruang', 'Perumahan Rakyat dan Kawasan Permukiman', 'Ketentraman, Ketertiban Umum, dan Pelindungan Masyarakat', 'Sosial'],
-        allOptions: [
+    @php
+        $pelayananDasar = [
+            'Pendidikan',
+            'Kesehatan',
+            'Pekerjaan Umum dan Penataan Ruang',
+            'Perumahan Rakyat dan Kawasan Permukiman',
+            'Ketentraman, Ketertiban Umum, dan Pelindungan Masyarakat',
+            'Sosial',
+        ];
+        $allUrusan = [
             'Pendidikan',
             'Kesehatan',
             'Pekerjaan Umum dan Penataan Ruang',
@@ -195,8 +200,15 @@
             'Kepegawaian',
             'Pendidikan dan Pelatihan',
             'Penelitian dan Pengembangan',
-            'Fungsi lain sesuai dengan ketentuan peraturan perundang-undangan'
-        ],
+            'Fungsi lain sesuai dengan ketentuan peraturan perundang-undangan',
+        ];
+        $currentUrusanUtama = old('urusan_utama', @$inovasi->urusan_utama);
+        $currentUrusanBeririsan = old('urusan_beririsan', @$inovasi->urusan_beririsan);
+    @endphp
+    <div class="p-6 space-y-6" x-data="{
+        urusanUtama: '{{ $currentUrusanUtama }}',
+        urusanBeririsan: '{{ $currentUrusanBeririsan }}',
+        pelayananDasar: {{ json_encode($pelayananDasar) }},
         get isPelayananDasar() {
             return this.pelayananDasar.includes(this.urusanUtama);
         }
@@ -210,14 +222,14 @@
                 <select id="urusan_utama" name="urusan_utama" x-model="urusanUtama" @change="if (urusanUtama === urusanBeririsan) urusanBeririsan = ''"
                     class="block w-full rounded-xl border-gray-200 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800" required>
                     <option value="">-- Pilih Urusan Utama --</option>
-                    <template x-for="opt in allOptions" :key="opt">
-                        <option :value="opt" x-text="opt" :selected="urusanUtama === opt"></option>
-                    </template>
+                    @foreach ($allUrusan as $opt)
+                        <option value="{{ $opt }}" @selected($currentUrusanUtama === $opt)>{{ $opt }}</option>
+                    @endforeach
                 </select>
                 <x-input-error :messages="$errors->get('urusan_utama')" class="mt-1.5" />
                 
                 {{-- Dynamic Badge --}}
-                <div class="mt-2.5" x-show="urusanUtama">
+                <div class="mt-2.5" x-show="urusanUtama" x-cloak>
                     <span x-show="isPelayananDasar" x-transition class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/30">
                         Urusan Wajib Pelayanan Dasar
                     </span>
@@ -235,9 +247,9 @@
                 <select id="urusan_beririsan" name="urusan_beririsan" x-model="urusanBeririsan"
                     class="block w-full rounded-xl border-gray-200 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800">
                     <option value="">-- Pilih Urusan Beririsan --</option>
-                    <template x-for="opt in allOptions" :key="opt">
-                        <option x-show="opt !== urusanUtama" :value="opt" x-text="opt" :selected="urusanBeririsan === opt"></option>
-                    </template>
+                    @foreach ($allUrusan as $opt)
+                        <option value="{{ $opt }}" :disabled="urusanUtama === '{{ addslashes($opt) }}'" @selected($currentUrusanBeririsan === $opt)>{{ $opt }}</option>
+                    @endforeach
                 </select>
                 <x-input-error :messages="$errors->get('urusan_beririsan')" class="mt-1.5" />
             </div>

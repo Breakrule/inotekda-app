@@ -15,7 +15,6 @@ use App\Livewire\Admin\ManageDocumentTypes;
 use App\Livewire\Admin\ManageUsers;
 use App\Http\Controllers\PortalController;
 use App\Livewire\ManageSupportingDocuments;
-// use App\Http\Controllers\SupportingDocumentController; // (Dihapus karena tidak lagi digunakan)
 
 
 /*
