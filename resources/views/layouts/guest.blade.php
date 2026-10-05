@@ -32,6 +32,7 @@
     <div class="min-h-screen flex flex-col sm:justify-center items-center bg-gray-100 dark:bg-gray-900">
         {{ $slot }}
     </div>
+    @livewireScripts
 </body>
 
 </html>

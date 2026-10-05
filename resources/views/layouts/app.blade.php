@@ -24,7 +24,6 @@
 </head>
 
 <body class="font-sans antialiased">
-    @livewireScriptConfig
     <div class="min-h-screen bg-background text-text-primary">
         @include('layouts.navigation')
 
@@ -110,6 +109,7 @@
             }
         });
     </script>
+    @livewireScripts
 </body>
 
 </html>

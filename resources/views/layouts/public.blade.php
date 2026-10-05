@@ -190,7 +190,7 @@
     </div>
 
     @stack('scripts')
-    @livewireScriptConfig
+    @livewireScripts
 </body>
 
 </html>

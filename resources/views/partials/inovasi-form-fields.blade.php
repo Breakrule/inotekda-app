@@ -38,13 +38,14 @@
                                name="inisiator_inovasi_daerah"
                                value="{{ $initOption }}"
                                x-model="selected"
-                               class="sr-only"
+                               @checked(old('inisiator_inovasi_daerah', is_array(@$inovasi->inisiator_inovasi_daerah) ? (@$inovasi->inisiator_inovasi_daerah[0] ?? '') : @$inovasi->inisiator_inovasi_daerah) === $initOption)
+                               class="sr-only peer"
                                required>
-                        <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
+                        <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center peer-checked:bg-indigo-50 peer-checked:border-indigo-400 peer-checked:shadow-sm dark:peer-checked:bg-indigo-900/30 dark:peer-checked:border-indigo-500"
                              :class="selected === '{{ $initOption }}'
                                  ? 'bg-indigo-50 border-indigo-400 shadow-sm dark:bg-indigo-900/30 dark:border-indigo-500'
                                  : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
-                            <div class="text-xs font-semibold"
+                            <div class="text-xs font-semibold peer-checked:text-indigo-700 dark:peer-checked:text-indigo-300"
                                  :class="selected === '{{ $initOption }}' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'">
                                 {{ $initOption }}
                             </div>
@@ -79,12 +80,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" x-data="{ klasifikasi: '{{ old('klasifikasi_inovasi', @$inovasi->klasifikasi_inovasi ?: '') }}' }">
                 @foreach (['Inovasi Perangkat Daerah', 'Inovasi Desa dan Kelurahan', 'Inovasi Masyarakat'] as $klasifikasiOption)
                     <label class="relative cursor-pointer">
-                        <input type="radio" name="klasifikasi_inovasi" value="{{ $klasifikasiOption }}" x-model="klasifikasi" class="sr-only" required>
-                        <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
+                        <input type="radio" name="klasifikasi_inovasi" value="{{ $klasifikasiOption }}" x-model="klasifikasi"
+                               @checked(old('klasifikasi_inovasi', @$inovasi->klasifikasi_inovasi) === $klasifikasiOption)
+                               class="sr-only peer" required>
+                        <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center peer-checked:bg-indigo-50 peer-checked:border-indigo-400 peer-checked:shadow-sm dark:peer-checked:bg-indigo-900/30 dark:peer-checked:border-indigo-500"
                             :class="klasifikasi === '{{ $klasifikasiOption }}'
                                 ? 'bg-indigo-50 border-indigo-400 shadow-sm dark:bg-indigo-900/30 dark:border-indigo-500'
                                 : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
-                            <div class="text-xs font-semibold" :class="klasifikasi === '{{ $klasifikasiOption }}' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'">{{ $klasifikasiOption }}</div>
+                            <div class="text-xs font-semibold peer-checked:text-indigo-700 dark:peer-checked:text-indigo-300" :class="klasifikasi === '{{ $klasifikasiOption }}' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'">{{ $klasifikasiOption }}</div>
                         </div>
                     </label>
                 @endforeach
@@ -219,7 +222,7 @@
                 <label for="urusan_utama" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
                     Urusan Utama <span class="text-red-500">*</span>
                 </label>
-                <select id="urusan_utama" name="urusan_utama" x-model="urusanUtama" @change="if (urusanUtama === urusanBeririsan) urusanBeririsan = ''"
+                <select id="urusan_utama" name="urusan_utama" x-model="urusanUtama" @change="urusanUtama = $event.target.value; if (urusanUtama === urusanBeririsan) urusanBeririsan = ''"
                     class="block w-full rounded-xl border-gray-200 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800" required>
                     <option value="">-- Pilih Urusan Utama --</option>
                     @foreach ($allUrusan as $opt)
@@ -229,11 +232,15 @@
                 <x-input-error :messages="$errors->get('urusan_utama')" class="mt-1.5" />
                 
                 {{-- Dynamic Badge --}}
-                <div class="mt-2.5" x-show="urusanUtama" x-cloak>
-                    <span x-show="isPelayananDasar" x-transition class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/30">
+                <div class="mt-2.5" x-show="Boolean(urusanUtama)" style="display: {{ $currentUrusanUtama ? 'block' : 'none' }};">
+                    <span x-show="pelayananDasar.includes(urusanUtama)"
+                          style="display: {{ ($currentUrusanUtama && in_array($currentUrusanUtama, $pelayananDasar)) ? 'inline-flex' : 'none' }};"
+                          class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/30">
                         Urusan Wajib Pelayanan Dasar
                     </span>
-                    <span x-show="!isPelayananDasar" x-transition class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800/30">
+                    <span x-show="urusanUtama && !pelayananDasar.includes(urusanUtama)"
+                          style="display: {{ ($currentUrusanUtama && !in_array($currentUrusanUtama, $pelayananDasar)) ? 'inline-flex' : 'none' }};"
+                          class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800/30">
                         Urusan Wajib Non Pelayanan Dasar
                     </span>
                 </div>
@@ -297,35 +304,41 @@
             <div class="grid grid-cols-3 gap-3" x-data="{ tahapan: '{{ old('tahapan', @$inovasi->tahapan ?: 'Inisiatif') }}' }">
                 {{-- Inisiatif --}}
                 <label class="relative cursor-pointer">
-                    <input type="radio" name="tahapan" value="Inisiatif" x-model="tahapan" class="sr-only">
-                    <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
+                    <input type="radio" name="tahapan" value="Inisiatif" x-model="tahapan"
+                           @checked(old('tahapan', @$inovasi->tahapan ?: 'Inisiatif') === 'Inisiatif')
+                           class="sr-only peer">
+                    <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center peer-checked:bg-indigo-50 peer-checked:border-indigo-400 peer-checked:shadow-sm dark:peer-checked:bg-indigo-900/30 dark:peer-checked:border-indigo-500"
                         :class="tahapan === 'Inisiatif'
                             ? 'bg-indigo-50 border-indigo-400 shadow-sm dark:bg-indigo-900/30 dark:border-indigo-500'
                             : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
                         <div class="text-xl mb-1">💡</div>
-                        <div class="text-xs font-semibold" :class="tahapan === 'Inisiatif' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'">Inisiatif</div>
+                        <div class="text-xs font-semibold peer-checked:text-indigo-700 dark:peer-checked:text-indigo-300" :class="tahapan === 'Inisiatif' ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-400 dark:text-slate-500'">Inisiatif</div>
                     </div>
                 </label>
                 {{-- Uji Coba --}}
                 <label class="relative cursor-pointer">
-                    <input type="radio" name="tahapan" value="Uji Coba" x-model="tahapan" class="sr-only">
-                    <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
+                    <input type="radio" name="tahapan" value="Uji Coba" x-model="tahapan"
+                           @checked(old('tahapan', @$inovasi->tahapan) === 'Uji Coba')
+                           class="sr-only peer">
+                    <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center peer-checked:bg-amber-50 peer-checked:border-amber-400 peer-checked:shadow-sm dark:peer-checked:bg-amber-900/30 dark:peer-checked:border-amber-500"
                         :class="tahapan === 'Uji Coba'
                             ? 'bg-amber-50 border-amber-400 shadow-sm dark:bg-amber-900/30 dark:border-amber-500'
                             : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
                         <div class="text-xl mb-1">🧪</div>
-                        <div class="text-xs font-semibold" :class="tahapan === 'Uji Coba' ? 'text-amber-700 dark:text-amber-300' : 'text-slate-400 dark:text-slate-500'">Uji Coba</div>
+                        <div class="text-xs font-semibold peer-checked:text-amber-700 dark:peer-checked:text-amber-300" :class="tahapan === 'Uji Coba' ? 'text-amber-700 dark:text-amber-300' : 'text-slate-400 dark:text-slate-500'">Uji Coba</div>
                     </div>
                 </label>
                 {{-- Penerapan --}}
                 <label class="relative cursor-pointer">
-                    <input type="radio" name="tahapan" value="Penerapan" x-model="tahapan" class="sr-only">
-                    <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center"
+                    <input type="radio" name="tahapan" value="Penerapan" x-model="tahapan"
+                           @checked(old('tahapan', @$inovasi->tahapan) === 'Penerapan')
+                           class="sr-only peer">
+                    <div class="rounded-xl border-2 p-3 text-center transition-all h-full flex flex-col items-center justify-center peer-checked:bg-emerald-50 peer-checked:border-emerald-400 peer-checked:shadow-sm dark:peer-checked:bg-emerald-900/30 dark:peer-checked:border-emerald-500"
                         :class="tahapan === 'Penerapan'
                             ? 'bg-emerald-50 border-emerald-400 shadow-sm dark:bg-emerald-900/30 dark:border-emerald-500'
                             : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
                         <div class="text-xl mb-1">🚀</div>
-                        <div class="text-xs font-semibold" :class="tahapan === 'Penerapan' ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400 dark:text-slate-500'">Penerapan</div>
+                        <div class="text-xs font-semibold peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300" :class="tahapan === 'Penerapan' ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400 dark:text-slate-500'">Penerapan</div>
                     </div>
                 </label>
             </div>
@@ -339,23 +352,27 @@
             </label>
             <div class="grid grid-cols-2 gap-3">
                 <label class="relative cursor-pointer">
-                    <input type="radio" name="jenis" value="Digital" x-model="jenis" class="sr-only">
-                    <div class="rounded-xl border-2 p-3.5 text-center transition-all"
+                    <input type="radio" name="jenis" value="Digital" x-model="jenis"
+                           @checked(old('jenis', @$inovasi->jenis ?: 'Digital') === 'Digital')
+                           class="sr-only peer">
+                    <div class="rounded-xl border-2 p-3.5 text-center transition-all peer-checked:bg-blue-50 peer-checked:border-blue-400 peer-checked:shadow-sm dark:peer-checked:bg-blue-900/30 dark:peer-checked:border-blue-500"
                         :class="jenis === 'Digital'
                             ? 'bg-blue-50 border-blue-400 shadow-sm dark:bg-blue-900/30 dark:border-blue-500'
                             : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
                         <svg class="w-6 h-6 mx-auto mb-1 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                        <div class="text-xs font-semibold" :class="jenis === 'Digital' ? 'text-blue-700 dark:text-blue-300' : 'text-slate-400 dark:text-slate-500'">Digital</div>
+                        <div class="text-xs font-semibold peer-checked:text-blue-700 dark:peer-checked:text-blue-300" :class="jenis === 'Digital' ? 'text-blue-700 dark:text-blue-300' : 'text-slate-400 dark:text-slate-500'">Digital</div>
                     </div>
                 </label>
                 <label class="relative cursor-pointer">
-                    <input type="radio" name="jenis" value="Non Digital" x-model="jenis" class="sr-only">
-                    <div class="rounded-xl border-2 p-3.5 text-center transition-all"
+                    <input type="radio" name="jenis" value="Non Digital" x-model="jenis"
+                           @checked(old('jenis', @$inovasi->jenis) === 'Non Digital')
+                           class="sr-only peer">
+                    <div class="rounded-xl border-2 p-3.5 text-center transition-all peer-checked:bg-emerald-50 peer-checked:border-emerald-400 peer-checked:shadow-sm dark:peer-checked:bg-emerald-900/30 dark:peer-checked:border-emerald-500"
                         :class="jenis === 'Non Digital'
                             ? 'bg-emerald-50 border-emerald-400 shadow-sm dark:bg-emerald-900/30 dark:border-emerald-500'
                             : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'">
                         <svg class="w-6 h-6 mx-auto mb-1 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0v-4m0 4h5m0-4v-4m0 4h2"></path></svg>
-                        <div class="text-xs font-semibold" :class="jenis === 'Non Digital' ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400 dark:text-slate-500'">Non Digital</div>
+                        <div class="text-xs font-semibold peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300" :class="jenis === 'Non Digital' ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400 dark:text-slate-500'">Non Digital</div>
                     </div>
                 </label>
             </div>
