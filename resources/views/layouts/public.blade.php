@@ -106,7 +106,7 @@
             </div>
         </header>
 
-        <main class="pt-20">
+        <main class="{{ request()->routeIs('portal.index') ? 'pt-0' : 'pt-20' }}">
             {{ $slot }}
         </main>
 

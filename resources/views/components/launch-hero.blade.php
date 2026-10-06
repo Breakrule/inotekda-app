@@ -20,7 +20,7 @@
         <div class="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-slate-950 to-transparent"></div>
     </div>
 
-    <div class="relative z-10 w-full mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">
+    <div class="relative z-10 w-full mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-28 pb-16 sm:pt-36 sm:pb-20 lg:pt-40 lg:pb-28">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 
             {{-- ─────────────────────────────────────────────────────────────────
@@ -308,7 +308,8 @@
             }, { threshold: 0.15 });
 
             if (counters.length > 0) {
-                observer.observe(counters[0]);
+                const container = counters[0].closest('.grid') || counters[0];
+                observer.observe(container);
             }
         });
     </script>

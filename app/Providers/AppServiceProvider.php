@@ -10,6 +10,7 @@ use App\Models\DocumentType;
 use App\Models\User;
 use App\Models\Opd;
 use App\Models\SupportingDocument;
+use App\Observers\InovasiObserver;
 use App\Policies\InovasiPolicy;
 use App\Policies\DocumentTypePolicy;
 use App\Policies\UserPolicy;
@@ -41,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Inovasi::observe(InovasiObserver::class);
         Blade::component('layouts.public', 'public-layout');
         Paginator::useTailwind();
 

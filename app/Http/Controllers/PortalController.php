@@ -17,12 +17,23 @@ class PortalController extends Controller
     public function index()
     {
         // Optimize featured query: use select() and longer cache
+        // Fetch featured innovations, falling back to latest approved if none are explicitly featured
         $allFeatured = Cache::remember('portal_featured_inovasis_v2', now()->addMinutes(30), function () {
-            return Inovasi::whereNotNull('approved_at')
+            $featured = Inovasi::whereNotNull('approved_at')
                 ->where('is_featured', true)
                 ->select(['id', 'nama_inovasi', 'slug', 'inisiator', 'nama_opd', 'jenis', 'tahapan', 'cover_image_path', 'cover_thumbnail_path', 'created_at', 'is_featured', 'rancang_bangun'])
                 ->latest()
                 ->get();
+
+            if ($featured->isEmpty()) {
+                $featured = Inovasi::whereNotNull('approved_at')
+                    ->select(['id', 'nama_inovasi', 'slug', 'inisiator', 'nama_opd', 'jenis', 'tahapan', 'cover_image_path', 'cover_thumbnail_path', 'created_at', 'is_featured', 'rancang_bangun'])
+                    ->latest()
+                    ->take(3)
+                    ->get();
+            }
+
+            return $featured;
         });
 
         // (FIX) Clone collection before mutating to avoid corrupting the cache
@@ -31,26 +42,7 @@ class PortalController extends Controller
         $featuredInovasis = $featuredClone->take(2);
 
         // Ambil statistik ringkas untuk dashboard utama
-        $stats = Cache::remember('portal_statistics', now()->addMinutes(15), function () {
-            $row = DB::selectOne("
-                SELECT
-                    COUNT(*) as total,
-                    COUNT(DISTINCT nama_opd) as opd_count,
-                    SUM(jenis = 'Digital') as digital,
-                    SUM(jenis = 'Non Digital') as non_digital,
-                    SUM(tahapan = 'Penerapan') as penerapan
-                FROM inovasis
-                WHERE approved_at IS NOT NULL
-            ");
-
-            return [
-                'total' => (int) $row->total,
-                'opd_count' => (int) $row->opd_count,
-                'digital' => (int) $row->digital,
-                'non_digital' => (int) $row->non_digital,
-                'penerapan' => (int) $row->penerapan,
-            ];
-        });
+        $stats = $this->getPortalStatistics();
 
         $googleMapsApiKey = config('services.google.maps_api_key');
 
@@ -67,28 +59,36 @@ class PortalController extends Controller
      */
     public function galery()
     {
-        $stats = Cache::remember('portal_statistics', now()->addMinutes(15), function () {
+        $stats = $this->getPortalStatistics();
+
+        return view('portal.galery', compact('stats'));
+    }
+
+    /**
+     * Ambil statistik ringkas agregat (ANSI-SQL compliant untuk MySQL dan PostgreSQL).
+     */
+    protected function getPortalStatistics(): array
+    {
+        return Cache::remember('portal_statistics', now()->addMinutes(15), function () {
             $row = DB::selectOne("
                 SELECT
                     COUNT(*) as total,
                     COUNT(DISTINCT nama_opd) as opd_count,
-                    SUM(jenis = 'Digital') as digital,
-                    SUM(jenis = 'Non Digital') as non_digital,
-                    SUM(tahapan = 'Penerapan') as penerapan
+                    COUNT(CASE WHEN jenis = 'Digital' THEN 1 END) as digital,
+                    COUNT(CASE WHEN jenis = 'Non Digital' THEN 1 END) as non_digital,
+                    COUNT(CASE WHEN tahapan = 'Penerapan' THEN 1 END) as penerapan
                 FROM inovasis
                 WHERE approved_at IS NOT NULL
             ");
 
             return [
-                'total' => (int) ($row->total ?? 0),
-                'opd_count' => (int) ($row->opd_count ?? 0),
-                'digital' => (int) ($row->digital ?? 0),
+                'total'       => (int) ($row->total ?? 0),
+                'opd_count'   => (int) ($row->opd_count ?? 0),
+                'digital'     => (int) ($row->digital ?? 0),
                 'non_digital' => (int) ($row->non_digital ?? 0),
-                'penerapan' => (int) ($row->penerapan ?? 0),
+                'penerapan'   => (int) ($row->penerapan ?? 0),
             ];
         });
-
-        return view('portal.galery', compact('stats'));
     }
 
     /**

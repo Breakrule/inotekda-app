@@ -11,9 +11,104 @@
     <meta name="twitter:title" content="INOTEKDA Kotabaru">
     <meta name="twitter:description" content="Dokumentasi inovasi daerah Kabupaten Kotabaru.">
     <meta name="twitter:image" content="{{ asset('images/og-banner.webp') }}">
+    <script type="application/ld+json">
+    {
+      "@@context": "https://schema.org",
+      "@@type": "GovernmentOrganization",
+      "name": "INOTEKDA Kotabaru",
+      "alternateName": "Inovasi & Teknologi Daerah Kabupaten Kotabaru",
+      "url": "{{ route('portal.index') }}",
+      "logo": "{{ asset('images/logo.png') }}",
+      "parentOrganization": {
+        "@@type": "GovernmentOrganization",
+        "name": "Bapperida Kabupaten Kotabaru"
+      }
+    }
+    </script>
 @endpush
 
     <x-launch-hero :stats="$stats" />
+
+    {{-- Section: Inovasi Unggulan (Featured Showcase) --}}
+    @php 
+        $showcaseList = collect([$heroInovasi])->concat($featuredInovasis)->filter(); 
+    @endphp
+
+    @if($showcaseList->isNotEmpty())
+    <section id="inovasi-unggulan" class="py-16 md:py-24 bg-slate-50 dark:bg-slate-950 border-b border-gray-100 dark:border-slate-800">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider mb-3">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+                        Sorotan Utama
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        Inovasi Unggulan Daerah
+                    </h2>
+                    <p class="mt-2 text-slate-500 dark:text-slate-400 text-sm md:text-base max-w-xl">
+                        Karya inovasi pilihan yang telah terbukti memberikan dampak positif bagi pelayanan publik dan masyarakat Kotabaru.
+                    </p>
+                </div>
+                <a href="{{ route('portal.galery') }}" 
+                   class="mt-6 md:mt-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors">
+                    Jelajahi Semua Inovasi
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                @foreach($showcaseList as $inovasi)
+                    <article class="group relative flex flex-col bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5">
+                        <div class="relative h-52 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <img src="{{ $inovasi->cover_thumbnail_path ? Storage::url($inovasi->cover_thumbnail_path) : ($inovasi->cover_image_path ? Storage::url($inovasi->cover_image_path) : asset('images/placeholder-inovasi.webp')) }}" 
+                                 alt="{{ $inovasi->nama_inovasi }}" 
+                                 loading="lazy"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                 onerror="this.onerror=null;this.src='{{ asset('images/placeholder-inovasi.webp') }}'">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+                            <div class="absolute top-4 left-4 flex gap-2">
+                                <span class="px-3 py-1 text-[11px] font-bold rounded-lg text-white backdrop-blur-md shadow-sm {{ $inovasi->jenis === 'Digital' ? 'bg-blue-600/90' : 'bg-emerald-600/90' }}">
+                                    {{ $inovasi->jenis }}
+                                </span>
+                            </div>
+                            <div class="absolute bottom-3 left-4 right-4">
+                                <span class="text-xs font-semibold text-white/90 drop-shadow truncate block">
+                                    {{ $inovasi->nama_opd }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                    <a href="{{ route('portal.show', $inovasi->slug) }}" class="focus:outline-none">
+                                        {{ $inovasi->nama_inovasi }}
+                                    </a>
+                                </h3>
+                                <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-2.5 line-clamp-3 leading-relaxed">
+                                    {{ Str::limit(strip_tags($inovasi->rancang_bangun), 130) }}
+                                </p>
+                            </div>
+
+                            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
+                                    <span class="w-2 h-2 rounded-full {{ $inovasi->tahapan === 'Penerapan' ? 'bg-emerald-500' : ($inovasi->tahapan === 'Uji Coba' ? 'bg-amber-500' : 'bg-indigo-500') }}"></span>
+                                    <span>{{ $inovasi->tahapan }}</span>
+                                </div>
+                                <a href="{{ route('portal.show', $inovasi->slug) }}" 
+                                   class="font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                                    Detail
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+    @endif
 
     {{-- Section: Tentang INOTEKDA --}}
     <section id="tentang" class="py-16 md:py-24 bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 relative overflow-hidden">
@@ -38,7 +133,7 @@
                             <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">Terbuka untuk Publik</h4>
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Terbuka untuk Publik</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Akses bebas untuk semua masyarakat</p>
                         </div>
                     </div>
@@ -47,7 +142,7 @@
                             <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">Data Real-time</h4>
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Data Real-time</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Informasi terkini dan terupdate</p>
                         </div>
                     </div>
@@ -56,7 +151,7 @@
                             <svg class="w-5 h-5 text-cyan-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">Seluruh Kecamatan</h4>
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Seluruh Kecamatan</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Mencakup 22 kecamatan di Kotabaru</p>
                         </div>
                     </div>
@@ -170,6 +265,20 @@
             let mapInitialized = false;
             let map;
 
+            @if(empty($googleMapsApiKey))
+                const skeletonEl = document.getElementById('map-skeleton');
+                if (skeletonEl) {
+                    skeletonEl.innerHTML = `
+                        <div class="text-center p-8 space-y-3">
+                            <div class="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center mx-auto">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            </div>
+                            <h4 class="text-base font-bold text-slate-800 dark:text-slate-200">Peta Sebaran Dinonaktifkan</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">Google Maps API key belum dikonfigurasi dalam sistem.</p>
+                        </div>
+                    `;
+                }
+            @else
             // Intersection Observer to lazy load map
             const mapObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
@@ -190,7 +299,7 @@
                 document.head.appendChild(script);
             }
 
-            async function initSebaranMap() {
+            window.initSebaranMap = async function() {
                 try {
                     const response = await fetch('{{ route("portal.map-locations") }}');
                     const locations = await response.json();
@@ -376,6 +485,7 @@
                     </div>
                 `;
             }
+            @endif
         </script>
     @endpush
 </x-public-layout>
