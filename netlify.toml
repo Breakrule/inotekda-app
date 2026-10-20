@@ -1,0 +1,59 @@
+# Netlify Configuration for INOTEKDA Kotabaru
+# Documentation: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  command = "npm run build && node scripts/build-dist.js"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--prefer-offline --no-audit"
+
+[context.production]
+  command = "npm run build && node scripts/build-dist.js"
+  publish = "dist"
+
+[context.deploy-preview]
+  command = "npm run build && node scripts/build-dist.js"
+  publish = "dist"
+
+[context.branch-deploy]
+  command = "npm run build && node scripts/build-dist.js"
+  publish = "dist"
+
+# Security & Performance Headers
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/build/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=*"
+
+# Map Locations API Endpoint handled by Netlify Function
+[[redirects]]
+  from = "/api/map-locations"
+  to = "/.netlify/functions/map-locations"
+  status = 200
+
+# Single Page Application routing: serve index.html for all non-file routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
