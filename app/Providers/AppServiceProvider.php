@@ -2,13 +2,15 @@
 
 namespace App\Providers;
 
-use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate; // <-- Add this
+use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade; // <-- 1. Tambahkan ini
 use App\Models\Inovasi;
 use App\Models\DocumentType;
 use App\Models\User;
 use App\Models\Opd;
 use App\Models\SupportingDocument;
+use App\Observers\InovasiObserver;
 use App\Policies\InovasiPolicy;
 use App\Policies\DocumentTypePolicy;
 use App\Policies\UserPolicy;
@@ -40,11 +42,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Inovasi::observe(InovasiObserver::class);
         Blade::component('layouts.public', 'public-layout');
         Paginator::useTailwind();
 
-        // (BARU) Paksa HTTPS saat di Production
-        if ($this->app->environment('production')) {
+        // Gate: only super-admin can access dashboard
+        Gate::define('viewDashboard', function (User $user) {
+            return $user->isSuperAdmin();
+        });
+
+        // (BARU) Paksa HTTPS jika bukan di local
+        if (!$this->app->environment('local')) {
             URL::forceScheme('https');
         }
     }

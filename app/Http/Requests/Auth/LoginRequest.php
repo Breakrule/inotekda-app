@@ -12,6 +12,11 @@ use Illuminate\Validation\ValidationException;
 class LoginRequest extends FormRequest
 {
     /**
+     * Indicates whether the user needs 2FA challenge.
+     */
+    public bool $needsTwoFactorChallenge = false;
+
+    /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
@@ -27,8 +32,16 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string', 'min:8'],
+            'website' => ['nullable', 'prohibited'], // Honeypot - must be empty
+            'captcha' => ['required', 'numeric', function (string $attribute, mixed $value, \Closure $fail) {
+                $answer = session('captcha_answer');
+                if ($answer === null || (int) $value !== $answer) {
+                    $fail('Jawaban captcha salah. Silakan coba lagi.');
+                }
+            }],
+            'two_factor_code' => ['nullable', 'string', 'size:6'],
         ];
     }
 
@@ -50,6 +63,32 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        // Check if user requires 2FA
+        $user = Auth::user();
+
+        if ($user->hasTwoFactorEnabled()) {
+            $twoFactorCode = $this->input('two_factor_code');
+
+            if ($twoFactorCode && $user->verifyTwoFactorCode($twoFactorCode)) {
+                // Valid 2FA code provided on login form - proceed normally
+                return;
+            }
+
+            if ($twoFactorCode) {
+                // Invalid code provided
+                Auth::guard('web')->logout();
+                RateLimiter::hit($this->throttleKey());
+
+                throw ValidationException::withMessages([
+                    'two_factor_code' => 'Kode 2FA tidak valid. Silakan coba lagi.',
+                ]);
+            }
+
+            // No code provided - flag for 2FA challenge redirect
+            Auth::guard('web')->logout();
+            $this->needsTwoFactorChallenge = true;
+        }
     }
 
     /**

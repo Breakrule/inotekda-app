@@ -14,6 +14,13 @@
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+    {{-- Blocking script: prevent dark mode FOUC (flash of unstyled content) --}}
+    <script>
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
 </head>
 
 <body class="font-sans antialiased">
@@ -43,8 +50,66 @@
             </p>
         </footer>
     </div>
-    <script src="{{ asset('js/app.js') }}" defer></script>
     @stack('scripts')
+    <script>
+        window.addEventListener('show-feedback', event => {
+            Swal.fire({
+                title: event.detail.type === 'success' ? 'Berhasil!' : 'Terjadi Kesalahan',
+                text: event.detail.message,
+                icon: event.detail.type,
+                confirmButtonColor: '#4f46e5',
+            });
+        });
+
+        document.addEventListener('livewire:init', () => {
+            if (typeof Livewire !== 'undefined' && Livewire.hook) {
+                Livewire.hook('request', ({ fail }) => {
+                    fail(({ status, preventDefault }) => {
+                        if (status === 429) {
+                            preventDefault();
+                            let seconds = 60;
+                            let timerInterval;
+                            
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    title: 'Terlalu Banyak Permintaan (429)',
+                                    html: `
+                                        <div class="p-4 bg-amber-50 dark:bg-amber-950/40 rounded-2xl border border-amber-200 dark:border-amber-800/60 mt-2 text-left">
+                                            <div class="flex items-center gap-3 mb-2">
+                                                <span class="text-2xl">⏱️</span>
+                                                <p class="text-xs text-amber-800 dark:text-amber-200 font-medium">Mohon tunggu hitung mundur berikut sebelum mencoba kembali:</p>
+                                            </div>
+                                            <div class="text-center py-2">
+                                                <span id="swal-countdown-429" class="text-4xl font-black text-amber-700 dark:text-amber-300">60</span>
+                                                <span class="text-sm font-bold text-amber-600 dark:text-amber-400">detik</span>
+                                            </div>
+                                        </div>
+                                    `,
+                                    icon: 'warning',
+                                    showConfirmButton: false,
+                                    timer: 60000,
+                                    timerProgressBar: true,
+                                    didOpen: () => {
+                                        const content = Swal.getHtmlContainer();
+                                        const countdownEl = content.querySelector('#swal-countdown-429');
+                                        timerInterval = setInterval(() => {
+                                            seconds--;
+                                            if (countdownEl) countdownEl.textContent = Math.max(0, seconds);
+                                            if (seconds <= 0) clearInterval(timerInterval);
+                                        }, 1000);
+                                    },
+                                    willClose: () => {
+                                        clearInterval(timerInterval);
+                                    }
+                                });
+                            }
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+    @livewireScripts
 </body>
 
 </html>

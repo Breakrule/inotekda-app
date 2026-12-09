@@ -14,9 +14,8 @@ class DocumentTypeController extends Controller
      */
     public function index()
     {
-        $this->authorize('viewAny', DocumentType::class);
-        $documentTypes = DocumentType::all();
-        return view('admin.document-types.index', compact('documentTypes'));
+        // View replaced by ManageDocumentTypes Livewire component (Route: admin.document-types.index)
+        return redirect()->route('admin.document-types.index');
     }
 
     // (BARU) Method untuk menampilkan form tambah
@@ -43,13 +42,6 @@ class DocumentTypeController extends Controller
         DocumentType::create($validated);
 
         return redirect()->route('admin.document-types.index')->with('success', 'Tipe dokumen baru berhasil ditambahkan.');
-    }
-    /**
-     * Display the specified resource.
-     */
-    public function show(DocumentType $documentType)
-    {
-        //
     }
 
     /**
@@ -96,7 +88,7 @@ class DocumentTypeController extends Controller
     // (BARU) Method untuk menghapus data
     public function destroy(DocumentType $documentType)
     {
-        $this->authorize('delete', DocumentType::class);
+        $this->authorize('delete', $documentType);
         $documentType->delete();
         return redirect()->route('admin.document-types.index')->with('success', 'Tipe dokumen berhasil dihapus.');
     }

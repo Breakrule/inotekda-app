@@ -7,22 +7,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Opd; // (BARU) Tambahkan model Opd
 use Illuminate\Validation\Rules;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class UserController extends Controller
 {
-    use AuthorizesRequests;
     public function index()
     {
-        $this->authorize('viewAny', User::class);
-        $users = User::orderBy('name')->paginate(15);
-        return view('users.index', compact('users'));
+        // View replaced by ManageUsers Livewire component (Route: users.index)
+        return redirect()->route('users.index');
     }
 
     public function create()
     {
         $this->authorize('create', User::class);
-        $opds = config('inotekda.opds');
+        $opds = Opd::orderBy('name')->get();
         return view('users.create', compact('opds'));
     }
 
@@ -63,22 +60,24 @@ class UserController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
             'role' => ['required', 'in:user,super-admin'],
             'nama_opd' => ['nullable', 'string'],
         ]);
 
-        $user->update([
+        $data = [
             'name' => $request->name,
             'email' => $request->email,
             'role' => $request->role,
             'nama_opd' => $request->role === 'user' ? $request->nama_opd : null,
-        ]);
+        ];
 
         if ($request->filled('password')) {
-            $user->update(['password' => Hash::make($request->password)]);
+            $data['password'] = Hash::make($request->password);
         }
+
+        $user->update($data);
 
         return redirect()->route('users.index')->with('success', 'Data pengguna berhasil diperbarui.');
     }

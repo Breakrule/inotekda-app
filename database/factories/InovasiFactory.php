@@ -3,14 +3,22 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\User;
 
 class InovasiFactory extends Factory
 {
     public function definition(): array
     {
         return [
+            'user_id' => User::factory(),
+            'nama_opd' => fake()->randomElement(['Dinas Pendidikan', 'Dinas Kesehatan', 'Bappeda', 'Dinas Kominfo']),
             'nama_inovasi' => fake()->unique()->sentence(4),
-            'deskripsi' => fake()->paragraph(),
+            'rancang_bangun' => fake()->paragraphs(3, true),
+            'inisiator_inovasi_daerah' => 'OPD',
+            'klasifikasi_inovasi' => 'Inovasi Perangkat Daerah',
+            'bentuk_inovasi' => 'Inovasi Pelayanan Publik',
+            'urusan_utama' => 'Kesehatan',
+            'urusan_beririsan' => 'Pendidikan',
             'tahapan' => fake()->randomElement(['Inisiatif', 'Uji Coba', 'Penerapan']),
             'inisiator' => fake()->name(),
             'latitude' => fake()->latitude(-3.5, -3.2),

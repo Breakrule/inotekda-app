@@ -5,9 +5,11 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     // (BARU) Tambahkan blok server ini
     server: {
-        host: '0.0.0.0', // Izinkan akses dari luar container
+        port: parseInt(process.env.VITE_PORT) || 5173,
+        host: '0.0.0.0',
+        allowedHosts: true,
         hmr: {
-            host: 'localhost', // Host untuk hot reload
+            host: 'localhost',
         },
         watch: {
             usePolling: true, // Penting untuk Windows agar perubahan file terdeteksi

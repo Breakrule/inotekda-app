@@ -6,9 +6,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\Inovasi;
 use App\Models\Opd;
-use Livewire\Attributes\Layout; // Pastikan ini ada jika Anda menggunakan layout
 
-#[Layout('layouts.app')]
 class DashboardInovasiTable extends Component
 {
     use WithPagination;
@@ -17,8 +15,12 @@ class DashboardInovasiTable extends Component
     public string $opd = '';
     public string $status = '';
     public int $perPage = 10;
+    public $opdList;
 
-    protected $paginationTheme = 'tailwind';
+    public function mount()
+    {
+        $this->opdList = Opd::orderBy('name')->get();
+    }
 
     /**
      * (DIUBAH) Menggunakan 'updating' adalah best practice
@@ -44,9 +46,10 @@ class DashboardInovasiTable extends Component
 
         // Terapkan filter hanya jika ada isinya
         if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('nama_inovasi', 'like', '%' . $this->search . '%')
-                    ->orWhere('inisiator', 'like', '%' . $this->search . '%');
+            $search = str_replace(['%', '_'], ['\%', '\_'], $this->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_inovasi', 'like', '%' . $search . '%')
+                    ->orWhere('inisiator', 'like', '%' . $search . '%');
             });
         }
 
@@ -66,9 +69,14 @@ class DashboardInovasiTable extends Component
             ->latest()
             ->paginate($this->perPage);
 
+        // Pre-fetch mandatory document slugs ONCE to avoid N+1 query
+        // in hasAllMandatoryDocuments() called per row in the view
+        $mandatorySlugs = \App\Models\DocumentType::where('is_mandatory', true)->pluck('slug');
+
         return view('livewire.dashboard-inovasi-table', [
             'inovasis' => $inovasis,
-            'opdList' => Opd::orderBy('name')->get()
+            'opdList' => $this->opdList,
+            'mandatorySlugs' => $mandatorySlugs,
         ]);
     }
 }

@@ -1,0 +1,6 @@
+- Role checks use the `isSuperAdmin()` method on User models rather than direct string comparisons, centralizing the 'super-admin' role check across policies and controllers.
+- Activity logging is wrapped in `function_exists('activity')` guards before calling the Spatie activity log facade, allowing graceful degradation when the package is not installed.
+- Two-factor authentication state is stored as paired `two_factor_secret` (text) and `two_factor_enabled` (boolean) columns on the users table, with secrets hidden from serialization and cast to boolean.
+- Controller methods return explicit typed responses (`RedirectResponse`, `View|RedirectResponse`) following modern PHP type declarations.
+- Validation logic is extracted into dedicated Request classes under `app/Http/Requests/` (e.g., `LoginRequest`, `ProfileUpdateRequest`) instead of inline controller validation.
+- Blade views use Tailwind CSS utility classes with dark mode support via `dark:` prefixes and Alpine.js directives (`x-data`, `x-show`, `x-cloak`) for client-side interactivity.

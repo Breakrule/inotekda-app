@@ -1,0 +1,1 @@
+Development server runs concurrently via `composer dev` which starts `php artisan serve`, `php artisan queue:listen --tries=1`, `php artisan pail --timeout=0`, and `npm run dev` simultaneously. Tests use Pest v3 with `composer test` which clears config before running. Post-create-project script auto-generates app key, creates SQLite database file, and runs migrations gracefully.

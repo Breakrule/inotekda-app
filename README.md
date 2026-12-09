@@ -2,132 +2,238 @@
 
 **"Inovasi Bersatu, Membangun Bumi Sa-ijaan"**
 
-Aplikasi Inotekda Kotabaru adalah platform web terpadu yang dirancang untuk BAPPERIDA Kabupaten Kotabaru. Aplikasi ini memiliki dua fungsi utama:
-1.  **Sistem Manajemen Internal**: Sebagai alat bantu bagi Super Admin (BAPPERIDA) dan User OPD untuk menginput, mengelola, memvalidasi, dan memonitor data inovasi daerah.
-2.  **Portal Publik**: Sebagai etalase publik untuk memamerkan inovasi-inovasi yang telah disetujui kepada masyarakat.
+A unified web platform for BAPPERIDA Kabupaten Kotabaru to manage, validate, evaluate, and showcase regional innovations. The application serves two primary functions:
 
-Aplikasi ini dibangun dengan fokus pada performa, *user experience* modern, dan kemandirian admin.
+1. **Internal Management System** — Enables Super Admins (BAPPERIDA) and OPD Users to input, manage, evaluate, validate, and monitor regional innovation data and supporting evidence.
+2. **Public Portal** — Displays approved innovations to the public in a modern, searchable showcase with interactive mapping and media galleries.
 
----
-
-## Tumpukan Teknologi (Tech Stack)
-
-Aplikasi ini dibangun menggunakan tumpukan teknologi modern yang berpusat pada ekosistem Laravel.
-
-### Backend (Sisi Server)
-* **Framework**: Laravel 12
-* **Bahasa**: PHP 8.4
-* **Komponen Interaktif**: **Livewire 3** (digunakan untuk semua filter, pencarian, dan tabel dinamis tanpa *refresh* halaman).
-* **Database**: MySQL (dikonfigurasi dengan *Full-Text Search*).
-* **Manipulasi Gambar**: `Intervention/Image` (untuk membuat *thumbnail* 1600x900px dan 400x300px secara otomatis).
-* **Paket Utama**:
-    * `spatie/laravel-activitylog`: Untuk fitur Audit Trail (Log Aktivitas).
-    * `spatie/laravel-sluggable`: Untuk URL yang ramah di Portal Publik.
-    * `maatwebsite/excel`: Untuk ekspor data ke Excel.
-    * `barryvdh/laravel-dompdf`: Untuk ekspor data ke PDF.
-
-### Frontend (Sisi Klien)
-* **CSS Framework**: Tailwind CSS (dengan mode Terang/Gelap).
-* **JavaScript**: Alpine.js (untuk interaksi UI ringan seperti modal, *dropdown*, dan *pop-up*).
-* **Build Tool**: Vite (untuk kompilasi aset CSS/JS).
-* **Layanan API**:
-    * **Google Maps API**: Digunakan untuk input koordinat (dengan *autocomplete*) dan Peta Sebaran Inovasi di portal.
-    * **Swiper.js**: Untuk *carousel* "Inovasi Unggulan" di halaman utama.
+Built with a focus on performance, state-of-the-art modern UX, accessibility, and administrative self-sufficiency.
 
 ---
 
-## Fitur Utama
+## Tech Stack
 
-### 1. Portal Publik (Frontend)
-* **Hero Section Dinamis**: Menampilkan *carousel* inovasi yang ditandai sebagai "Unggulan" oleh admin.
-* **Pencarian & Filter Livewire**: Pencarian *real-time* (saat mengetik) yang mencakup Nama Inovasi dan Inisiator. Filter juga bersifat dinamis tanpa *refresh* halaman.
-* **Galeri Inovasi**: Tampilan galeri modern dengan 12 inovasi per halaman.
-* **Optimasi Gambar**:
-    * Kartu galeri memuat *thumbnail* **400x300px** (`object-contain`) agar ringan dan tidak terpotong.
-    * Semua gambar galeri menggunakan `loading="lazy"` untuk mempercepat *load* awal halaman.
-* **Peta Sebaran Inovasi**: Peta Google Maps interaktif yang menampilkan semua lokasi inovasi.
-    * **Info Window Kustom**: Menampilkan foto, nama, OPD, dan link detail saat pin diklik.
-    * **Spiderfier**: Mengatasi masalah pin yang tumpang tindih (lokasi sama) dengan melebarkannya saat diklik.
-* **Halaman Detail Inovasi**: Halaman detail untuk setiap inovasi, lengkap dengan gambar sampul (versi besar **1600x900px**), deskripsi, daftar dokumen, dan peta lokasi.
-* **Desain Responsif**: Sepenuhnya dapat diakses di perangkat *mobile*.
+### Backend
+| Component | Technology |
+|-----------|------------|
+| Framework | Laravel 12 |
+| Language | PHP 8.5 |
+| Interactive Components | Livewire 3 (real-time filters, search, dynamic tables, upload progress) |
+| Database | MySQL 8.0 (Full-Text Search) |
+| Image Processing | Intervention Image (auto-generate 1600×900px & 400×300px thumbnails) |
+| Authentication | Laravel Breeze + TOTP 2FA (Google Authenticator) + JWT-based SSO |
+| Testing | Pest PHP |
 
-### 2. Dashboard & Alur Kerja Internal (Backend)
-* **Sistem Peran (RBAC)**:
-    * **Super Admin**: Kontrol penuh, dapat melihat semua data dan mengelola sistem.
-    * **User OPD**: Hanya dapat melihat inovasi dari OPD-nya sendiri (melalui menu "Inovasi Saya") dan menginput inovasi baru.
-* **Dashboard Analitik**: Menampilkan ringkasan (Total, Approved, Pending), *Doughnut Chart* (Sebaran OPD), dan *Line Chart* (Tren Inovasi).
-* **Tabel Inovasi Livewire**: Filter dan pencarian di dashboard juga bersifat *real-time* tanpa *refresh* halaman.
-* **Paginasi Mulus**: Paginasi di Livewire tidak "melompat ke atas" (`scrollTo: false`), memberikan pengalaman *scrolling* yang lancar.
-* **Manajemen Input Inovasi**:
-    * Form input dengan peta Google Maps (Places Autocomplete).
-    * Logika *auto-resize* gambar saat diunggah (membuat versi 1600x900px dan 400x300px).
-* **Manajemen Data Dukung (Full Livewire)**:
-    * Seluruh halaman (upload, hapus) dikelola oleh Livewire tanpa *refresh* halaman.
-    * **Input Dinamis**: Form input otomatis berubah menjadi **Input File** atau **Input URL** berdasarkan tipe dokumen (Dokumen, Gambar, Video).
-    * **Validasi Real-time**: Menampilkan *pop-up* error modal jika file terlalu besar atau format salah, lengkap dengan tombol untuk situs kompresi.
+### Key Packages
+| Package | Purpose |
+|---------|---------|
+| `spatie/laravel-activitylog` | Audit trail / activity logging |
+| `spatie/laravel-sluggable` | SEO-friendly URLs for the public portal |
+| `maatwebsite/excel` | Excel export for innovation reports |
+| `barryvdh/laravel-dompdf` | PDF export for innovation reports |
+| `pragmarx/google2fa` / `bacon-qr-code` | Two-Factor Authentication (2FA) |
+| `rahulhaque/laravel-filepond` | File upload handling |
+| `firebase/php-jwt` | SSO JWT token verification |
+| `livewire/livewire` | Reactive UI components |
 
-### 3. Panel Admin (Manajemen Master Data)
-* **Manajemen Akun**: CRUD penuh untuk akun pengguna.
-* **Manajemen Master OPD**: CRUD penuh untuk daftar OPD.
-* **Manajemen Master Dokumen**:
-    * CRUD penuh untuk 20+ tipe dokumen pendukung.
-    * Admin dapat mengatur **Nama Dokumun**, **Status Wajib**, **Nilai (Score)**, **Tipe Unggahan** (Dokumen/Gambar/Video), dan **Batas Ukuran File** (dalam KB).
+### Frontend
+| Component | Technology |
+|-----------|------------|
+| CSS Framework | Tailwind CSS v3 (Curated color tokens, sleek dark mode) |
+| JavaScript | Alpine.js (modals, dropdowns, pop-ups, countdown timers) |
+| Build Tool | Vite |
+| Charting | Chart.js (dashboard analytics with custom HTML tooltips) |
+| Maps | Google Maps API (Places Autocomplete, Innovation Spread Map) |
+| Carousel | Swiper.js (featured innovations showcase) |
+| Dialogs & Toast | SweetAlert2 (confirmation, feedback, 429 countdown toasts) |
 
-### 4. Fitur Profesional & Keamanan
-* **Laporan & Ekspor**: Mengunduh data yang sudah terfilter di dashboard sebagai file **Excel** atau **PDF** (interaktif dengan *hyperlink* ke portal).
-* **Audit Trail**: Halaman "Log Aktivitas" yang mencatat semua aksi penting (Create, Update, Delete, Approve) di seluruh aplikasi.
-* **Notifikasi Email**: Sistem mengirim email ke pengguna saat inovasi mereka disetujui (dikonfigurasi dengan SMTP server).
-
----
-
-## Panduan Instalasi Lokal (Menggunakan Laragon)
-
-1.  **Instal Prasyarat**:
-    * Laragon (Full)
-    * Node.js (LTS)
-    * Composer
-    * Git
-
-2.  **Clone Proyek**:
-    * Buka terminal Laragon, masuk ke folder `www` (`cd C:\laragon\www`).
-    * Jalankan: `git clone [URL_GITHUB_ANDA] inotekda-app`
-    * Masuk ke folder: `cd inotekda-app`
-
-3.  **Setup Backend**:
-    * `composer install`
-    * `copy .env.example .env`
-    * `php artisan key:generate`
-    * Buat database baru di Laragon (misal: `inotekda_db`).
-    * Atur file `.env` Anda dengan kredensial database (username `root`, password kosong) dan **Google Maps API Key**.
-    * Atur `APP_URL=http://inotekda-app.test`
-
-4.  **Setup Frontend**:
-    * `npm install`
-    * `npm run build` (atau `npm run dev` untuk pengembangan)
-
-5.  **Finalisasi Database & Storage**:
-    * **Siapkan Gambar Dummy**: Buat folder `storage/app/public/covers/dummy/` dan isi dengan 5 gambar (`1.jpg`, `2.jpg`, dst.).
-    * **Jalankan Migrasi & Seeder**:
-        ```bash
-        php artisan migrate:fresh --seed
-        ```
-    * **Buat Symbolic Link (Wajib untuk Gambar)**:
-        ```bash
-        php artisan storage:link
-        ```
-        *(Jika gagal, jalankan terminal sebagai Administrator, hapus `public/storage` jika ada, lalu jalankan lagi).*
-
-6.  **Akses Aplikasi**:
-    * Pastikan Laragon berjalan.
-    * Akses "Pretty URL" Anda di browser: **`http://inotekda-app.test`**
+### Infrastructure
+| Component | Technology |
+|-----------|------------|
+| Containerization | Docker Compose (Laravel Sail) |
+| PHP Runtime | PHP 8.5 (custom Sail image) |
+| Node Runtime | Node 20 (Alpine) |
+| Shared Network | `kotabaru_net` (external) |
 
 ---
 
-## Akun Demo (Lokal)
+## Architecture
 
-* **Super Admin**:
-    * Email: `admin@gmail.com`
-    * Password: `1`
-* **User OPD**:
-    * Email: `1@inotekda.loc`
-    * Password: `kotabaru`
+### Directory Structure
+```
+├── app/
+│   ├── Http/Controllers/          # Traditional controllers
+│   ├── Livewire/                   # Reactive components
+│   │   ├── Admin/                  # Manage Users & Admin tools
+│   │   ├── DashboardInovasiTable.php# Dashboard filterable table
+│   │   ├── ManageSupportingDocuments.php # Supporting data & scoring manager
+│   │   └── PortalInovasi.php      # Public portal component
+│   ├── Models/                     # Eloquent models
+│   ├── Policies/                   # Authorization policies
+│   ├── Providers/                  # Service providers
+│   └── View/Components/            # Blade components
+├── config/
+│   ├── inotekda.php               # OPD & document type definitions
+│   └── sso.php                    # SSO configuration
+├── database/
+│   ├── migrations/                 # Consolidated database schema
+│   └── seeders/                    # Master & supporting seed data
+├── resources/
+│   ├── views/
+│   │   ├── admin/                  # Admin panel views
+│   │   ├── auth/                   # Auth & 2FA views
+│   │   ├── errors/                 # Custom error pages (429 countdown, etc.)
+│   │   ├── inovasi/                # Innovation management views
+│   │   ├── livewire/               # Livewire component views
+│   │   ├── portal/                 # Public portal views
+│   │   └── partials/               # Shared partials & tables
+│   └── js/                         # Vite entry points
+├── routes/
+│   ├── web.php                     # Main application routes
+│   └── auth.php                    # Authentication routes
+├── tests/                          # Pest test suite
+└── docs/                           # Project documentation
+```
+
+### Role-Based Access & Security
+
+| Role | Permissions & Security |
+|------|------------------------|
+| **Super Admin** | Full system access — view/manage all innovations, manage user accounts, OPD records, document types & scoring categories, approve/reject innovations, access activity logs. Supports mandatory 2FA via Google Authenticator. |
+| **OPD User** | View own OPD's innovations ("Inovasi Saya"), create/edit/delete own innovations, upload & manage supporting documents. |
+
+### Route Groups
+
+| Group | Middleware | Routes |
+|-------|-----------|--------|
+| **Public** | None | `/`, `/inovasi/{slug}`, `/galeri-inovasi`, `/api/map-locations` |
+| **SSO** | None | `/sso/callback` |
+| **Authenticated** | `auth`, `verified` | Dashboard, innovation CRUD, profile, 2FA setup, supporting documents |
+| **Admin** | `can:viewAny,App\Models\User` | `/admin/users`, `/admin/opds`, `/admin/document-types`, `/admin/activity-logs` |
+| **Reports** | `throttle:5,1` | `/laporan/excel`, `/laporan/pdf` |
+
+---
+
+## Key Features & UI Improvements
+
+### 1. Public Portal
+- **Dynamic Hero Section** — Carousel of admin-featured innovations
+- **Real-time Search & Filter** — Livewire-powered search by innovation name and initiator without page refresh
+- **Modern Gallery** — Grid showcase with lazy-loaded thumbnails (`object-contain`)
+- **Innovation Spread Map** — Interactive Google Maps with custom info windows & overlapping pin spiderfier
+- **Detail Pages** — Full-size cover images, descriptions, document lists, location maps
+- **Fully Responsive** — Mobile-first responsive layout with dark mode support
+
+### 2. Modernized Analytics Dashboard (`/dashboard`)
+- **Hero Welcome Banner** — Gradient welcome card with user greeting & quick action buttons
+- **KPI Stat Cards** — Upgraded stat cards (Total, Approved, Pending, Unggulan) with gradient icon badges, hover lift animations, and percentage progress indicators
+- **Visual Breakdown Cards** — Gradient ratio card for Digital vs Non-Digital innovations & Tahapan progress breakdown (Inisiatif, Uji Coba, Penerapan)
+- **Interactive Chart** — Chart.js doughnut distribution chart with custom dark-themed HTML tooltip
+- **Filterable Inovasi Table** — Livewire filter bar with instant search, OPD filter, status filter, Livewire loading indicators, and export buttons
+
+### 3. Accessible Supporting Data Management (`/data-dukung`)
+- **Accessibility & Low-Vision Support** — Increased font scaling (`text-sm` base, `text-base` selects/titles), enlarged icon containers (`w-12 h-12`), clear status pills (🟢 Lengkap, 🟡 Belum Kategori, 🔴 Wajib), and larger touch targets catering to elderly or low-vision users
+- **Interactive Indicator Guidance System** — Styled **Petunjuk / Evidence** (🔍) & **Informasi Data Pendukung** (📎) boxes for all 20+ document types
+- **Dynamic Multi-Option Guidance**:
+  - **Item 15 (Layanan Terintegrasi)**: Automatically displays tailored evidence rules depending on whether **[Non-Digital]** (e.g., Mal Pelayanan Publik) or **[Digital]** (e.g., SuperApp) is selected
+  - **Item 18 (Kemanfaatan Inovasi)**: Interactive sub-indicator switcher (18.1 – 18.6) with distinct guidelines per sub-indicator
+- **Scoring Modes** — Supports both **Category Scoring** (multi-level dropdown selection) and **Custom Scoring**
+- **Bulk Export** — Super Admin ZIP download for all supporting evidence files
+
+### 4. Interactive 429 Rate-Limit Countdown System
+- **Custom 429 Error Page (`errors/429.blade.php`)** — Replaced default error page with a custom notification box featuring a live ticking countdown timer (second-by-second) and auto-unlocking retry button
+- **Login Rate-Limit Protection** — Inline countdown notice box directly on the login form when throttled
+- **Livewire 429 Handler** — Global `livewire:init` hook intercepting AJAX 429 responses with a SweetAlert countdown toast
+
+### 5. Security & Administration
+- **Two-Factor Authentication (2FA)** — TOTP authentication (Google Authenticator) with QR code setup & recovery codes for Super Admin accounts
+- **Reports & Export** — Export dashboard & filtered data to **Excel** or **PDF** with active hyperlinks
+- **Audit Trail** — Spatie Activity Log tracking all creation, modification, deletion, and approval actions
+
+---
+
+## Quick Start (Docker Compose)
+
+### Prerequisites
+- Docker & Docker Compose
+- Git
+
+### 1. Clone & Setup
+```bash
+git clone <repository-url> inotekda-app
+cd inotekda-app
+```
+
+### 2. Environment Configuration
+```bash
+cp .env.example .env
+```
+
+Configure `.env`:
+```ini
+APP_URL=http://localhost:8003
+
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=inotekda_db
+DB_USERNAME=sail
+DB_PASSWORD=password
+
+SSO_SECRET=change-this-to-a-random-64-char-string
+SSO_MASTER_URL=http://kotabaru.site
+
+GOOGLE_MAPS_API_KEY=your-api-key-here
+```
+
+### 3. Start Services
+```bash
+docker compose up -d
+```
+
+Services run on:
+- **App**: `http://localhost:8003`
+- **Vite (HMR)**: `http://localhost:5174`
+- **MySQL**: `localhost:33061`
+
+### 4. Install Dependencies & Migrate
+```bash
+docker compose exec inotekda composer install
+docker compose exec inotekda php artisan key:generate
+
+# Run migrations and seed data:
+docker compose exec inotekda php artisan migrate:fresh --seed
+docker compose exec inotekda php artisan storage:link
+```
+
+### 5. Default Accounts
+| Role | Email | Password |
+|------|-------|----------|
+| Super Admin | `admin@gmail.com` | `1` |
+| OPD User | `1@inotekda.loc` | `kotabaru` |
+
+---
+
+## Testing & Quality Assurance
+
+The project uses **Pest PHP** for automated testing:
+
+```bash
+docker compose exec inotekda php artisan test
+```
+
+Includes test coverage for:
+- Authentication, 2FA, & Login Throttling
+- User Management (Admin)
+- Innovation CRUD & Authorization Policies
+- Supporting Document Guidance & Upload Validation
+- Public Portal & API Endpoints
+
+---
+
+## License & Credits
+
+- **License**: MIT License
+- **BAPPERIDA Kabupaten Kotabaru** — Innovation for regional development
+- **Laravel Framework** — Web framework for artisans
+- **Livewire & Alpine.js** — Reactive stack

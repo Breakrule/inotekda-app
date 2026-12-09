@@ -9,7 +9,6 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // (DIUBAH) Tambahkan kembali DB::raw() untuk menghitung total_approved
         $opdStats = Inovasi::query()
             ->select(
                 'nama_opd',
@@ -21,10 +20,30 @@ class DashboardController extends Controller
         $chartLabels = $opdStats->pluck('nama_opd');
         $chartData = $opdStats->pluck('total_inovasi');
 
-        // Data Statistik Utama
-        $totalInovasi = Inovasi::count();
-        $totalApproved = Inovasi::whereNotNull('approved_at')->count();
+        // Consolidated stats: single query for totals, featured, and jenis breakdown
+        $stats = Inovasi::query()
+            ->selectRaw("
+                COUNT(*) as total_inovasi,
+                COUNT(CASE WHEN approved_at IS NOT NULL THEN 1 END) as total_approved,
+                COUNT(CASE WHEN is_featured = 1 THEN 1 END) as total_featured,
+                COUNT(CASE WHEN jenis = 'Digital' THEN 1 END) as jenis_digital
+            ")
+            ->first();
+
+        $totalInovasi = $stats->total_inovasi;
+        $totalApproved = $stats->total_approved;
         $totalPending = $totalInovasi - $totalApproved;
+        $totalFeatured = $stats->total_featured;
+
+        // Jenis breakdown
+        $jenisDigital = $stats->jenis_digital;
+        $jenisNonDigital = $totalInovasi - $jenisDigital;
+
+        // Tahapan breakdown
+        $tahapanStats = Inovasi::query()
+            ->select('tahapan', DB::raw('COUNT(*) as total'))
+            ->groupBy('tahapan')
+            ->pluck('total', 'tahapan');
 
         return view('dashboard', compact(
             'opdStats',
@@ -32,7 +51,11 @@ class DashboardController extends Controller
             'chartData',
             'totalInovasi',
             'totalApproved',
-            'totalPending'
+            'totalPending',
+            'totalFeatured',
+            'jenisDigital',
+            'jenisNonDigital',
+            'tahapanStats'
         ));
     }
 }

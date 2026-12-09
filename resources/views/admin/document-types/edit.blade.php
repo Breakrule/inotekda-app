@@ -40,8 +40,8 @@
                         <div class="mt-4" x-show="uploadType !== 'video'" x-transition>
                             <x-input-label for="size_limit_kb" value="Batas Ukuran (dalam KB)" />
                             <x-text-input id="size_limit_kb" class="block mt-1 w-full" type="number"
-                                name="size_limit_kb" :value="old('size_limit_kb', $documentType->size_limit_kb)" min="1" />
-                            <p class="text-xs mt-1 text-gray-500 dark:text-gray-400">Contoh: 500 KB, 5120 untuk 5 MB.
+                                name="size_limit_kb" :value="old('size_limit_kb', $documentType->size_limit_kb ?: 10240)" min="1" />
+                            <p class="text-xs mt-1 text-gray-500 dark:text-gray-400">Contoh: 10240 untuk 10 MB, 5120 untuk 5 MB.
                             </p>
                             <x-input-error :messages="$errors->get('size_limit_kb')" class="mt-2" />
                         </div>

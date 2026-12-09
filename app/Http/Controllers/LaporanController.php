@@ -8,12 +8,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class LaporanController extends Controller
 {
-    use AuthorizesRequests;
-
     private function getFilteredInovasi(Request $request)
     {
         $query = Inovasi::query();

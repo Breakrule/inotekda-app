@@ -18,6 +18,11 @@
   --color-text-secondary: #6B7280;
 }
 
+/* Prevent Alpine.js flash-of-unstyled-content for elements hidden until init */
+[x-cloak] {
+  display: none !important;
+}
+
 @layer base {
   .dark {
     --color-primary: #60A5FA;

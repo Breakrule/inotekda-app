@@ -15,11 +15,11 @@
                 </div>
 
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-
-                    @if (!auth()->user()->isSuperAdmin())
+                    @if (auth()->user()->isSuperAdmin())
+                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                            {{ __('Dashboard') }}
+                        </x-nav-link>
+                    @else
                         <x-nav-link :href="route('inovasi.saya')" :active="request()->routeIs('inovasi.saya')">
                             {{ __('Inovasi Saya') }}
                         </x-nav-link>
@@ -62,14 +62,11 @@
                         @can('viewAny', App\Models\User::class)
                             <div class="border-t border-slate-200 dark:border-slate-600"></div>
 
-                            <x-dropdown-link :href="route('users.index')" :active="request()->routeIs('users.*')">
-                                {{ __('Manage Accounts') }}
+                            <x-dropdown-link :href="route('users.index')" :active="request()->routeIs('users.*') || request()->routeIs('admin.opds.*')">
+                                {{ __('Kelola Pengguna & OPD') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.opds.index')" :active="request()->routeIs('admin.opds.*')">
-                                {{ __('Master OPD') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*')">
-                                {{ __('Master Dokumen') }}
+                            <x-dropdown-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*') || request()->routeIs('admin.document-categories.*')">
+                                {{ __('Master Data Dukung') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
                                 {{ __('Activity Logs') }}
@@ -90,6 +87,7 @@
             </div>
 
             <div class="-me-2 flex items-center sm:hidden">
+                <x-dark-mode-toggle class="me-2" />
                 <button @click="open = ! open"
                     class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
@@ -106,11 +104,11 @@
 
     <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-
-            @if (!auth()->user()->isSuperAdmin())
+            @if (auth()->user()->isSuperAdmin())
+                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                    {{ __('Dashboard') }}
+                </x-responsive-nav-link>
+            @else
                 <x-responsive-nav-link :href="route('inovasi.saya')" :active="request()->routeIs('inovasi.saya')">
                     {{ __('Inovasi Saya') }}
                 </x-responsive-nav-link>
@@ -137,14 +135,11 @@
 
                 @can('viewAny', App\Models\User::class)
                     <div class="border-t border-slate-200 dark:border-slate-700"></div>
-                    <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
-                        {{ __('Manage Accounts') }}
+                    <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*') || request()->routeIs('admin.opds.*')">
+                        {{ __('Kelola Pengguna & OPD') }}
                     </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.opds.index')" :active="request()->routeIs('admin.opds.*')">
-                        {{ __('Master OPD') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*')">
-                        {{ __('Master Dokumen') }}
+                    <x-responsive-nav-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*') || request()->routeIs('admin.document-categories.*')">
+                        {{ __('Master Data Dukung') }}
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.activity-logs.index')" :active="request()->routeIs('admin.activity-logs.*')">
                         {{ __('Activity Logs') }}

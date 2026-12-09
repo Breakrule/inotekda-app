@@ -17,6 +17,14 @@ class RevisionNote extends Model
     protected $fillable = ['inovasi_id', 'user_id', 'content'];
 
     /**
+     * Get the inovasi that owns the revision note.
+     */
+    public function inovasi()
+    {
+        return $this->belongsTo(Inovasi::class);
+    }
+
+    /**
      * Get the user that owns the revision note.
      */
     public function user()

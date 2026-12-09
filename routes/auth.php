@@ -16,7 +16,14 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
-        ->middleware(['guest', 'throttle:6,1']); // Using default throttle settings
+        ->middleware(['guest', 'throttle:6,1']);
+
+    Route::get('two-factor-challenge', [AuthenticatedSessionController::class, 'showTwoFactorChallenge'])
+        ->name('two-factor.challenge');
+
+    Route::post('two-factor-challenge', [AuthenticatedSessionController::class, 'verifyTwoFactor'])
+        ->middleware('throttle:6,1')
+        ->name('two-factor.verify');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

@@ -19,8 +19,15 @@ class InovasiPolicy
     }
 
     /**
+     * All authenticated users can create innovations.
+     */
+    public function create(User $user): bool
+    {
+        return true;
+    }
+
+    /**
      * Determine whether the user can update the model.
-     * Diizinkan jika user adalah Super Admin ATAU pemilik inovasi.
      */
     public function update(User $user, Inovasi $inovasi): bool
     {
@@ -30,7 +37,7 @@ class InovasiPolicy
 
     /**
      * Determine whether the user can delete the model.
-     * Diizinkan HANYA jika user adalah Super Admin.
+     * Super-admin bypass is handled in before(). Non-super-admins cannot delete.
      */
     public function delete(User $user, Inovasi $inovasi): bool
     {

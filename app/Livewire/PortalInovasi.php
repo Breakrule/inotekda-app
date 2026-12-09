@@ -1,31 +1,21 @@
 <?php
 
-namespace App\Livewire; // <-- PERBAIKAN DI SINI
+namespace App\Livewire;
 
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\Computed;
 use App\Models\Inovasi;
 use App\Models\Opd;
+use Illuminate\Support\Facades\Cache;
 
 class PortalInovasi extends Component
 {
     use WithPagination;
 
-    protected $paginationTheme = 'tailwind';
-
-    // (DIHAPUS) Atribut #[Url] dihapus dari properti
     public string $search = '';
     public string $opd = '';
     public string $jenis = '';
-
-    // Properti untuk menerima daftar OPD dari luar
-    public $opdList;
-
-    // Method 'mount' akan berjalan sekali saat komponen pertama kali dimuat
-    public function mount($opdList)
-    {
-        $this->opdList = $opdList;
-    }
 
     // Reset paginasi setiap kali ada filter baru
     public function updating($property): void
@@ -35,17 +25,44 @@ class PortalInovasi extends Component
         }
     }
 
+    // Computed property untuk OPD list (menghindari masalah serialisasi Livewire v3)
+    #[Computed]
+    public function opdList()
+    {
+        return Cache::remember('portal_opd_list', now()->addHours(1), function () {
+            return Opd::select(['id', 'name'])->orderBy('name')->get();
+        });
+    }
+
+    // Reset semua filter ke default
+    public function resetFilters(): void
+    {
+        $this->reset(['search', 'opd', 'jenis']);
+    }
+
+    // Hitung jumlah filter aktif
+    public function getActiveFilterCountProperty(): int
+    {
+        return collect([$this->search, $this->opd, $this->jenis])
+            ->filter(fn($v) => !empty($v))->count();
+    }
+
     public function render()
     {
         $query = Inovasi::query()
-            ->whereNotNull('approved_at');
+            ->whereNotNull('approved_at')
+            ->select([
+                'id', 'nama_inovasi', 'slug', 'inisiator', 'nama_opd',
+                'jenis', 'tahapan', 'cover_image_path', 'cover_thumbnail_path',
+                'is_featured', 'created_at',
+            ]);
 
         // Terapkan filter hanya jika ada isinya
         if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('nama_inovasi', 'like', '%' . $this->search . '%')
-                    ->orWhere('inisiator', 'like', '%' . $this->search . '%');
-            });
+            $query->whereRaw(
+                "MATCH(nama_inovasi, inisiator) AGAINST(? IN BOOLEAN MODE)",
+                [$this->search . '*']
+            );
         }
 
         if ($this->opd) {

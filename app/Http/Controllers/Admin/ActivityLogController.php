@@ -3,13 +3,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Spatie\Activitylog\Models\Activity;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Models\User;
 
 class ActivityLogController extends Controller
 {
-    use AuthorizesRequests;
-
     public function index()
     {
         $this->authorize('viewAny', User::class); // Pastikan hanya admin

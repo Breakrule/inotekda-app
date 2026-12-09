@@ -23,6 +23,28 @@ class DocumentType extends Model
             ->generateSlugsFrom('name')
             ->saveSlugsTo('slug');
     }
+    /**
+     * Categories specific to this document type (each with its own score).
+     */
+    public function categories()
+    {
+        return $this->hasMany(DocumentCategory::class)->orderBy('score', 'desc');
+    }
+
+    /**
+     * Get the score for a specific category.
+     * Falls back to the default score if no category is specified.
+     */
+    public function getScoreForCategory($categoryId): int
+    {
+        if (!$categoryId) {
+            return $this->score;
+        }
+
+        $category = $this->categories->firstWhere('id', $categoryId);
+        return $category ? $category->score : $this->score;
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
